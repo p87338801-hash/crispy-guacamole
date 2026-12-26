@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>⚔️ 緋紅女武神 RPG</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg: #070a12;
+      --gold: #fde047;
+      --diamond: #38bdf8;
+      --stone: #e879f9;
+      --r-N: #4ade80;
+      --r-R: #38bdf8;
+      --r-SR: #c084fc;
+      --r-SSR: #fb923c;
+      --r-UR: #f43f5e;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    input, select, textarea { user-select: text; -webkit-user-select: text; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: #f8fafc; touch-action: manipulation;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", sans-serif;
+    }
+
+    .app {
+      display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+      max-width: 480px; margin: 0 auto; background: #090d18; position: relative; overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* 1. 頂部戰力與資源列（清爽不重疊） */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      padding: 7px 7px 6px; background: linear-gradient(180deg, #17213a, #0b101e);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.28); z-index: 10; flex-shrink: 0;
+      flex-wrap: nowrap; overflow: hidden;
+    }
+    .prof-box { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
+    .avatar-ring {
+      width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--gold);
+      background: radial-gradient(circle, #334155, #0f172a); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+    }
+    .prof-meta { flex: 1 1 auto; min-width: 0; }
+    .prof-top { display: flex; align-items: center; gap: 4px; }
+    .prof-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48px; }
+    .lv-tag { background: linear-gradient(135deg, #fde047, #d97706); color: #1c1917; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+    .cp-row { font-size: 10.5px; font-weight: 900; color: #fb923c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .curr-grp { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .curr-pill {
+      background: rgba(9, 13, 24, 0.92); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 99px; padding: 2px 5px; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums;
+      max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mini-btn {
+      width: 25px; height: 25px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #1e293b; color: #e2e8f0; font-size: 11.5px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .gm-btn {
+      display: none; background: linear-gradient(135deg, #f43f5e, #b91c1c);
+      border-color: #fde047; color: #fef08a; font-weight: 900; font-size: 10px;
+      width: auto; padding: 0 6px; box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+    }
+
+    /* 1.5 全服金色淡入輪播跑馬燈 */
+    .ticker-bar {
+      height: 22px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(250, 204, 21, 0.18);
+      display: flex; align-items: center; overflow: hidden; padding: 0 8px; gap: 6px; flex-shrink: 0;
+    }
+    .ticker-tag { font-size: 9.5px; font-weight: 900; color: #fef08a; background: #991b1b; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .ticker-wrap { flex: 1; overflow: hidden; display: flex; align-items: center; }
+    .ticker-txt {
+      font-size: 10.5px; font-weight: 700; color: #e2e8f0; width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .ticker-txt.fade { opacity: 0; transform: translateY(5px); }
+
+    /* 2. 動作級 Canvas 割草戰場 */
+    .stage-wrap { position: relative; flex: 1; min-height: 185px; overflow: hidden; background: #060912; cursor: pointer; }
+    canvas#gameCanvas { display: block; width: 100%; height: 100%; }
+
+    .stage-hud {
+      position: absolute; top: 6px; left: 8px; right: 8px; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 6;
+    }
+    .stage-pill {
+      background: rgba(8, 12, 22, 0.82); border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 99px; padding: 2px 9px; font-size: 10.5px; font-weight: 800; color: #fef08a;
+    }
+    .speed-pill {
+      background: rgba(8, 12, 22, 0.82); border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 99px; padding: 2px 8px; font-size: 10.5px; font-weight: 900; color: #7dd3fc;
+    }
+    .speed-pill.hot { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.9); }
+    .speed-pill.max { border-color: #fde047; color: #fef08a; background: linear-gradient(90deg, #dc2626, #ea580c); }
+
+    /* 戰力飆升懸浮膠囊（移至戰場內左上，不再擋跑馬燈） */
+    .cp-delta {
+      position: absolute; left: 54px; top: 32px; z-index: 12; pointer-events: none;
+      background: rgba(6, 78, 59, 0.92); border: 1px solid #4ade80; border-radius: 99px;
+      padding: 2px 8px; font-size: 10px; font-weight: 900; color: #86efac;
+      opacity: 0; transform: translateY(4px); transition: opacity 0.22s, transform 0.22s;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.55); white-space: nowrap;
+    }
+    .cp-delta.show { opacity: 1; transform: translateY(0); }
+
+    /* 戰場快捷控制膠囊（2倍速 ＋ 自動打王） */
+    .ctrl-pills {
+      position: absolute; top: 30px; right: 54px; z-index: 7;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    }
+    .ctrl-pill {
+      background: rgba(15, 23, 42, 0.84); border: 1px solid #475569; color: #94a3b8;
+      border-radius: 99px; padding: 2px 8px; font-size: 9.5px; font-weight: 900; cursor: pointer;
+    }
+    .ctrl-pill.on { background: rgba(185, 28, 28, 0.9); border-color: #fde047; color: #fef08a; }
+    .ctrl-pill.spd-on { background: linear-gradient(90deg, #0284c7, #7c3aed); border-color: #7dd3fc; color: #fff; }
+
+    /* 戰場左右兩側懸浮快捷入口 */
+    .side-dock { position: absolute; top: 34px; z-index: 7; display: flex; flex-direction: column; gap: 6px; }
+    .side-dock.left { left: 7px; }
+    .side-dock.right { right: 7px; }
+    .side-btn {
+      width: 40px; height: 40px; border-radius: 11px; border: 1.5px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(4px); color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; padding: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    }
+    .side-btn:active { transform: scale(0.92); }
+    .side-btn .si { font-size: 15px; line-height: 1; }
+    .side-btn .sl { font-size: 8.5px; font-weight: 900; margin-top: 1px; color: #fef08a; }
+    .side-btn.vip { border-color: #f43f5e; background: linear-gradient(160deg, rgba(136,19,55,0.88), rgba(15,23,42,0.9)); }
+
+    /* BOSS 血條 / 副本計時 / 重試 */
+    .boss-bar {
+      position: absolute; top: 32px; left: 50%; transform: translateX(-50%); width: 56%;
+      display: none; pointer-events: none; text-align: center; z-index: 6;
+    }
+    .boss-head { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #fca5a5; text-shadow: 0 1px 4px #000; margin-bottom: 2px; }
+    .boss-track { height: 9px; background: rgba(0, 0, 0, 0.78); border: 1px solid #f87171; border-radius: 99px; overflow: hidden; }
+    .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #991b1b, #ef4444, #fb923c); transition: width 0.1s; }
+
+    .dungeon-bar {
+      position: absolute; top: 32px; left: 50%; transform: translateX(-50%); width: 64%;
+      display: none; z-index: 8; background: rgba(15, 23, 42, 0.92); border: 1.5px solid #fde047;
+      border-radius: 10px; padding: 4px 8px; text-align: center; box-shadow: 0 0 16px rgba(250, 204, 21, 0.4);
+    }
+    .dung-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 900; color: #fef08a; }
+    .dung-exit { background: #dc2626; color: #fff; border: none; border-radius: 5px; font-size: 9.5px; font-weight: 900; padding: 2px 6px; cursor: pointer; }
+
+    .boss-retry {
+      position: absolute; top: 32px; left: 50%; transform: translateX(-50%); z-index: 7; display: none;
+      background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #fde047; color: #fef08a;
+      font-size: 10.5px; font-weight: 900; padding: 4px 11px; border-radius: 99px; cursor: pointer;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.8); animation: pulseCenter 1.1s infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+    @keyframes pulseCenter { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.06)} }
+
+    .combo-box {
+      position: absolute; right: 54px; top: 82px; pointer-events: none; text-align: right;
+      opacity: 0; transition: opacity 0.2s; z-index: 5;
+    }
+    .combo-box.show { opacity: 1; }
+    .combo-num { font-size: 25px; font-weight: 900; font-style: italic; color: #fde047; -webkit-text-stroke: 1.3px #9a3412; line-height: 1; text-shadow: 0 3px 10px rgba(0,0,0,0.9); }
+    .combo-lbl { font-size: 9px; font-weight: 900; color: #fb923c; letter-spacing: 1.3px; }
+
+    .boss-warn {
+      position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, rgba(185, 28, 28, 0.92), transparent);
+      border-top: 2px solid #fde047; border-bottom: 2px solid #fde047;
+      padding: 8px 0; text-align: center; z-index: 18; pointer-events: none; display: none;
+    }
+    .boss-warn.play { display: block; animation: warnFlash 1.2s ease-out forwards; }
+    @keyframes warnFlash { 0%{opacity:0;transform:translateY(-50%) scaleY(0.4)} 20%{opacity:1;transform:translateY(-50%) scaleY(1)} 80%{opacity:1} 100%{opacity:0} }
+    .boss-warn-t { font-size: 17px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 8px #000; }
+
+    .exp-strip { height: 4px; background: #0f172a; width: 100%; flex-shrink: 0; }
+    .exp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e); transition: width 0.2s; }
+
+    /* 3. 中間技能欄 ＋ 雙女武神卡片 & 8+1 裝備欄 */
+    .mid-dock {
+      padding: 6px 8px 5px; background: linear-gradient(180deg, #121a30, #0b101e);
+      border-top: 1px solid rgba(148, 163, 184, 0.2); display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+    }
+    .skill-bar { display: grid; grid-template-columns: repeat(5, 1fr) 40px; gap: 4px; }
+    .sk-slot {
+      position: relative; height: 42px; border-radius: 9px; overflow: hidden;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1.5px solid #475569; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .sk-slot.ready { border-color: #fde047; box-shadow: 0 0 6px rgba(250, 204, 21, 0.35); }
+    .sk-ico { font-size: 16px; line-height: 1; }
+    .sk-name { font-size: 8.5px; font-weight: 800; color: #e2e8f0; margin-top: 1px; }
+    .sk-lv { position: absolute; top: 1px; right: 2px; font-size: 8px; font-weight: 900; color: #7dd3fc; }
+    .sk-cd {
+      position: absolute; inset: 0; background: rgba(2, 6, 23, 0.74);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 900; color: #fde047; opacity: 0; pointer-events: none;
+    }
+    .sk-slot.on-cd .sk-cd { opacity: 1; }
+    .auto-btn {
+      height: 42px; border-radius: 9px; border: 1.5px solid #334155; background: #0f172a;
+      color: #94a3b8; font-size: 9px; font-weight: 900; cursor: pointer; line-height: 1.15; padding: 0;
+    }
+    .auto-btn.on { background: linear-gradient(180deg, #065f46, #064e3b); border-color: #34d399; color: #6ee7b7; }
+
+    .loadout-grid { display: grid; grid-template-columns: 96px 46px minmax(0, 1fr); gap: 4px; align-items: stretch; }
+    .hero-mini {
+      border-radius: 9px; padding: 4px 5px; border: 1.5px solid var(--r-N);
+      background: linear-gradient(160deg, #1e293b, #090d18); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    }
+    .hm-top { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+    .hm-pair { display: flex; align-items: center; gap: 2px; }
+    .hm-ico { width: 24px; height: 24px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 15px; background: rgba(15,23,42,0.7); }
+    .hm-sub-ico { width: 18px; height: 18px; border-radius: 50%; overflow: hidden; border: 1px solid #f472b6; background: #0f172a; display: none; }
+    .hm-star { font-size: 9px; font-weight: 900; color: #fde047; }
+    .hm-name { font-size: 10px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hm-style { font-size: 8px; color: #f9a8d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .main-wp-slot {
+      border-radius: 9px; border: 2px solid var(--r-N); background: radial-gradient(circle, #1e293b, #090d18);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 2px 1px;
+      min-width: 0; overflow: hidden;
+    }
+    .gear-8-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 3px; min-width: 0; overflow: hidden; }
+    .g-cell {
+      border-radius: 7px; border: 1.5px solid #475569; background: #0f172a;
+      display: flex; align-items: center; justify-content: center; gap: 1px;
+      padding: 2px 1px; cursor: pointer; font-size: 11px; min-width: 0; overflow: hidden;
+    }
+    .g-cell .glv { font-size: 8px; font-weight: 900; color: #fef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .g-cell.flash { animation: gearFlash 0.42s ease; }
+    @keyframes gearFlash { 0%{transform:scale(1.2);box-shadow:0 0 12px #fde047} 100%{transform:scale(1)} }
+
+    /* 4. 任務條 ＋ 手動開箱比對卡 */
+    .quest-bar {
+      margin: 4px 8px 3px; padding: 5px 9px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(90deg, #172554, #1e1b4b); border: 1px solid rgba(96, 165, 250, 0.48);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .quest-bar.done {
+      background: linear-gradient(90deg, #065f46, #047857); border-color: #fde047;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55); animation: pulse 1.1s infinite;
+    }
+    .q-left { font-size: 10.5px; font-weight: 800; color: #e2e8f0; }
+    .q-right { font-size: 10px; font-weight: 900; color: #fde047; white-space: nowrap; }
+
+    .drop-banner {
+      position: absolute; left: 10px; right: 10px; bottom: 80px; z-index: 45;
+      background: linear-gradient(180deg, #1e293b, #0b101e);
+      border: 2px solid #fde047; border-radius: 14px; padding: 10px 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85); display: none; animation: sheetUp 0.18s ease-out;
+    }
+    .drop-banner.show { display: block; }
+    .drop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .drop-diff { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; background: rgba(9,13,24,0.75); padding: 7px 9px; border-radius: 9px; margin-bottom: 8px; }
+    .drop-btns { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+    .dbtn { border: none; border-radius: 9px; padding: 8px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; }
+    .dbtn-sell { background: #475569; }
+    .dbtn-eq { background: linear-gradient(180deg, #22c55e, #15803d); box-shadow: 0 3px 0 #14532d; }
+
+    /* 5. 底部導覽列 ＋ 中央裝備球（支援 ×1/×10/×50） */
+    .bottom-nav {
+      padding: 6px 8px 10px; background: linear-gradient(180deg, #10182b, #060912);
+      border-top: 1px solid rgba(245, 197, 66, 0.3); flex-shrink: 0;
+      display: grid; grid-template-columns: 1fr 1fr 1.7fr 1fr 1fr; align-items: end; gap: 5px;
+    }
+    .nav-btn {
+      background: linear-gradient(180deg, #1e293b, #0f172a); border: 1px solid #334155;
+      border-radius: 10px; height: 46px; color: #e2e8f0; font-size: 10px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; position: relative;
+    }
+    .nav-btn .ni { font-size: 16px; line-height: 1; }
+    .nav-btn:active { transform: scale(0.95); }
+
+    .orb-zone { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .chest-orb {
+      width: 100%; height: 62px; margin-top: -16px; border-radius: 18px;
+      background: radial-gradient(circle at 50% 24%, #f0abfc 0%, #9333ea 45%, #3b0764 100%);
+      border: 2px solid #fde047; color: #fff; cursor: pointer; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.72), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+      transition: transform 0.08s;
+    }
+    .chest-orb:active { transform: scale(0.93); }
+    .chest-orb.auto-spin { animation: orbGlow 1.1s ease-in-out infinite; }
+    @keyframes orbGlow { 0%,100%{box-shadow:0 0 14px rgba(192,132,252,0.7)} 50%{box-shadow:0 0 28px rgba(250,204,21,0.95)} }
+    .orb-lv-btn {
+      position: absolute; top: -10px; left: -4px; z-index: 5;
+      background: linear-gradient(135deg, #fde047, #d97706); color: #1c1917;
+      border: 1.5px solid #fff; border-radius: 99px; padding: 1px 6px; font-size: 9px; font-weight: 900; cursor: pointer;
+    }
+    .orb-auto-btn {
+      position: absolute; top: -10px; right: -4px; z-index: 5;
+      background: #1e293b; color: #94a3b8; border: 1.5px solid #64748b;
+      border-radius: 99px; padding: 1px 6px; font-size: 9px; font-weight: 900; cursor: pointer;
+    }
+    .orb-auto-btn.on { background: #10b981; color: #052e16; border-color: #a7f3d0; }
+    .orb-batch-btn {
+      position: absolute; bottom: -5px; right: -4px; z-index: 5;
+      background: #2563eb; color: #fff; border: 1.5px solid #93c5fd;
+      border-radius: 99px; padding: 0 6px; font-size: 9px; font-weight: 900; cursor: pointer;
+    }
+    .orb-count { font-size: 13px; font-weight: 900; color: #fef08a; text-shadow: 0 1px 4px #000; line-height: 1.1; }
+    .orb-sub { font-size: 9px; font-weight: 800; color: #f5d0fe; }
+
+    .red-dot {
+      position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;
+      background: #ef4444; border: 1.5px solid #fff; display: none;
+    }
+    .red-dot.show { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 50px; left: 50%; transform: translateX(-50%); z-index: 180;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid #fde047; color: #fef08a;
+      padding: 6px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      pointer-events: none; opacity: 0; transition: opacity 0.22s; white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    }
+    .toast.show { opacity: 1; }
+
+    /* 彈窗與分頁標籤 */
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(5px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 95;
+    }
+    .modal.open { display: flex; }
+    .modal.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: linear-gradient(180deg, #172038, #0b101d);
+      border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55);
+      padding: 13px 13px 20px; animation: sheetUp 0.18s ease-out;
+    }
+    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 82vh; }
+    @keyframes sheetUp { from{transform:translateY(24px);opacity:0.4} to{transform:translateY(0);opacity:1} }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .sheet-title { font-size: 15px; font-weight: 900; color: #fef08a; }
+    .close-btn { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 5px 11px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
+
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+      border-radius: 9px; padding: 7px 6px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border-color: #60a5fa; }
+
+    .up-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px; padding: 9px 10px; margin-bottom: 7px;
+    }
+    .up-btn {
+      background: linear-gradient(180deg, #fde047, #d97706); color: #1c1917; border: none;
+      border-radius: 8px; padding: 7px 10px; font-weight: 900; font-size: 11px;
+      box-shadow: 0 3px 0 #92400e; cursor: pointer; min-width: 82px; flex-shrink: 0;
+    }
+    .up-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: default; }
+    .up-btn.danger { background: linear-gradient(180deg, #f43f5e, #be123c); color: #fff; box-shadow: 0 3px 0 #881337; }
+    .up-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+    .up-btn.green { background: linear-gradient(180deg, #34d399, #059669); color: #052e16; box-shadow: 0 3px 0 #064e3b; }
+
+    .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .h-card {
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155; border-radius: 12px;
+      padding: 8px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .h-card.locked { opacity: 0.45; filter: grayscale(0.8); }
+    .h-badge { font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; color: #090d16; }
+    .h-art-box {
+      height: 102px; border-radius: 9px;
+      background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(9,13,24,0.9));
+      display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 2px 0;
+    }
+    .h-art-box img { height: 98px; width: 98px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.85)); }
+    .h-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; }
+    .h-btn { width: 100%; border: none; border-radius: 8px; padding: 6px 4px; font-size: 10.5px; font-weight: 900; cursor: pointer; background: #2563eb; color: #fff; }
+    .h-btn.active { background: #10b981; }
+    .h-btn.sub { background: linear-gradient(180deg, #db2777, #9d174d); }
+    .h-btn.sub-on { background: #a855f7; color: #fff; }
+    .h-btn:disabled { opacity: 0.7; cursor: default; }
+
+    /* 11 連抽卡 */
+    .gacha-banner {
+      background: radial-gradient(circle at 50% 20%, #7e22ce 0%, #3b0764 55%, #11081f 100%);
+      border: 1.5px solid #f0abfc; border-radius: 13px; padding: 10px; text-align: center;
+    }
+    .gacha-btns { display: grid; grid-template-columns: 1fr 1.45fr; gap: 8px; margin-top: 9px; }
+    .pull-btn { border: none; border-radius: 11px; padding: 10px 6px; font-weight: 900; font-size: 13px; color: #fff; cursor: pointer; }
+    .pull-1 { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 4px 0 #075985; }
+    .pull-11 { background: linear-gradient(180deg, #f43f5e, #be123c); border: 1px solid #fde047; box-shadow: 0 4px 0 #881337, 0 0 14px rgba(244, 63, 94, 0.55); }
+    .pull-btn:disabled { opacity: 0.45; }
+
+    .gacha-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; perspective: 900px; }
+    .g-card {
+      width: calc(25% - 5px); height: 92px; border-radius: 10px; position: relative;
+      transform-style: preserve-3d; transform: rotateY(180deg);
+      transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.2, 1);
+    }
+    .g-card.single { width: 124px; height: 146px; }
+    .g-card.tease { animation: cardTease 0.38s ease-in-out infinite; box-shadow: 0 0 22px #fde047, 0 0 36px #f43f5e; }
+    @keyframes cardTease { 0%,100%{transform:rotateY(180deg) scale(1.06)} 50%{transform:rotateY(180deg) scale(1.16) rotate(2deg)} }
+    .g-card.flipped { transform: rotateY(0deg); }
+    .g-face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px; text-align: center;
+    }
+    .g-back { transform: rotateY(180deg); background: linear-gradient(135deg, #312e81, #0f172a); border: 1.5px solid #818cf8; font-size: 22px; }
+    .g-front { background: #0f172a; border: 2px solid #4ade80; }
+    .g-front.r-N { border-color: var(--r-N); background: linear-gradient(180deg, #052e16, #0f172a); }
+    .g-front.r-R { border-color: var(--r-R); background: linear-gradient(180deg, #0c4a6e, #0f172a); }
+    .g-front.r-SR { border-color: var(--r-SR); background: linear-gradient(180deg, #581c87, #0f172a); box-shadow: 0 0 10px rgba(192, 132, 252, 0.55); }
+    .g-front.r-SSR { border-color: var(--r-SSR); background: linear-gradient(180deg, #7c2d12, #0f172a); box-shadow: 0 0 15px rgba(251, 146, 60, 0.85); }
+    .g-front.r-UR { border-color: var(--r-UR); background: linear-gradient(180deg, #881337, #1c050d); box-shadow: 0 0 22px rgba(244, 63, 94, 1); }
+
+    /* 排行與表單 */
+    .rank-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 6px;
+    }
+    .rank-row.me { border-color: #fde047; background: rgba(120, 53, 15, 0.3); }
+    .rank-num { width: 26px; text-align: center; font-weight: 900; font-size: 14px; }
+    .rank-av { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; border: 1.5px solid #64748b; background: #0f172a; flex-shrink: 0; }
+    .f-input {
+      width: 100%; background: #090d18; border: 1.5px solid #475569; border-radius: 9px;
+      color: #f8fafc; padding: 8px 10px; font-size: 13px; font-weight: 700; outline: none;
+    }
+    .f-input:focus { border-color: #fde047; }
+    .gm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px; }
+    .gm-label { font-size: 10.5px; color: #94a3b8; font-weight: 800; margin-bottom: 3px; display: block; }
+    .gm-card { background: rgba(9, 13, 24, 0.72); border: 1px solid #334155; border-radius: 11px; padding: 10px; margin-bottom: 8px; }
+
+    /* 特效覆蓋層 */
+    .lightning-slash {
+      position: fixed; inset: 0; z-index: 160; pointer-events: none; opacity: 0;
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.94) 0%, rgba(244, 63, 94, 0.88) 46%, rgba(15, 23, 42, 0.96) 100%);
+    }
+    .lightning-slash.play { animation: slashReveal 0.95s ease-out forwards; }
+    @keyframes slashReveal { 0%{opacity:0} 10%{opacity:1} 26%{opacity:0.35} 40%{opacity:1} 100%{opacity:0} }
+    .slash-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .slash-art { position: relative; z-index: 2; width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 0 24px #fef08a); }
+    .slash-txt { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #fef08a; text-shadow: 0 0 24px #ef4444, 0 4px 10px #000; letter-spacing: 3px; text-align: center; }
+
+    .cutin-wrap {
+      position: fixed; left: 0; right: 0; top: 18%; height: 114px; z-index: 140;
+      pointer-events: none; overflow: hidden; display: none;
+      clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%);
+      background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%);
+      border-top: 2.5px solid #fef08a; border-bottom: 2.5px solid #fef08a;
+      box-shadow: 0 0 36px var(--ci-col, #f43f5e);
+    }
+    .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; animation: cutinAnim 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes cutinAnim {
+      0% { opacity: 0; transform: translateX(-100%) skewX(-12deg); }
+      18% { opacity: 1; transform: translateX(0) skewX(0); }
+      78% { opacity: 1; transform: translateX(0) scale(1.03); }
+      100% { opacity: 0; transform: translateX(65%) scale(1.08); }
+    }
+    .cutin-art { height: 130px; width: 130px; object-fit: contain; filter: drop-shadow(0 0 14px #fff); transform: scale(1.06); }
+    .cutin-txt { text-align: right; z-index: 2; }
+    .cutin-sub { font-size: 10.5px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 6px #000; }
+    .cutin-name { font-size: 24px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1.2px #0f172a; text-shadow: 0 0 18px #fef08a, 0 3px 8px #000; }
+
+    .ban-screen {
+      position: fixed; inset: 0; z-index: 200; background: rgba(7, 10, 18, 0.97);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .ban-screen.show { display: flex; }
+
+    .art-thumb { width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: inherit; }
+    .g-art { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85)); }
+    .g-card.single .g-art { width: 78px; height: 78px; }
+    .pet-badge-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; margin-right: 4px; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- 1. 頂部狀態與資源列 -->
+  <div class="top-bar">
+    <div class="prof-box">
+      <div class="avatar-ring" id="topAvatar">⚔️</div>
+      <div class="prof-meta">
+        <div class="prof-top">
+          <span class="prof-name" id="pName">載入中</span>
+          <span class="lv-tag" id="pLv">Lv.1</span>
+        </div>
+        <div class="cp-row" id="cpRow">⚡<span id="pCp">0</span></div>
+      </div>
+    </div>
+    <div class="curr-grp">
+      <div class="curr-pill" style="color:var(--gold)">💰<span id="pGold">0</span></div>
+      <div class="curr-pill" style="color:var(--diamond)">💎<span id="pDia">0</span></div>
+      <div class="curr-pill" style="color:var(--stone)">💠<span id="pStone">0</span></div>
+      <button class="mini-btn gm-btn" id="gmBtn" onclick="openModal('gmModal')">👑GM</button>
+      <button class="mini-btn" id="sfxBtn" onclick="toggleSfx()">🔊</button>
+      <button class="mini-btn" id="syncBtn" onclick="syncCloud(true)">☁️</button>
+    </div>
+  </div>
+
+  <!-- 1.5 全服金色輪播跑馬燈 -->
+  <div class="ticker-bar">
+    <span class="ticker-tag">全服</span>
+    <div class="ticker-wrap"><span class="ticker-txt" id="tickerText">🔥 連線雲端戰場中...</span></div>
+  </div>
+
+  <!-- 2. 滿版 Canvas 割草戰場 -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="stage-hud">
+      <div class="stage-pill" id="stagePill">📍 關卡 1-1 新手遺跡</div>
+      <div class="speed-pill" id="speedPill">AUTO 1.0x</div>
+    </div>
+
+    <!-- 戰力飆升膠囊（不擋跑馬燈） -->
+    <div class="cp-delta" id="cpDelta"></div>
+
+    <!-- 右上快捷開關：自動打王 ＋ 2倍極速 -->
+    <div class="ctrl-pills">
+      <button class="ctrl-pill" id="autoBossPill" onclick="toggleAutoBoss()">自動打王:關</button>
+      <button class="ctrl-pill" id="turboPill" onclick="toggleTurbo()">⚡ 1倍速</button>
+    </div>
+
+    <div class="side-dock left">
+      <button class="side-btn" onclick="openModal('dungeonModal')">
+        <span class="si">🏰</span><span class="sl">副本</span>
+        <span class="red-dot" id="dotDungeon"></span>
+      </button>
+      <button class="side-btn" onclick="openModal('dailyModal')">
+        <span class="si">📅</span><span class="sl">簽到</span>
+        <span class="red-dot" id="dotDaily"></span>
+      </button>
+      <button class="side-btn vip" onclick="openModal('shopModal')">
+        <span class="si">💎</span><span class="sl">儲值</span>
+      </button>
+    </div>
+
+    <div class="side-dock right">
+      <button class="side-btn" onclick="openModal('rankModal')">
+        <span class="si">🏆</span><span class="sl">排行</span>
+      </button>
+      <button class="side-btn" onclick="openModal('talentModal')">
+        <span class="si">💠</span><span class="sl">天賦</span>
+        <span class="red-dot" id="dotTalent"></span>
+      </button>
+    </div>
+
+    <div class="boss-bar" id="bossBar">
+      <div class="boss-head"><span id="bossName">👑 區域 BOSS</span><span id="bossTimer">⏱️ 30.0s</span></div>
+      <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+    </div>
+
+    <div class="dungeon-bar" id="dungeonBar">
+      <div class="dung-top">
+        <span id="dungTitle">🏰 黃金地精洞窟</span>
+        <span id="dungTimer" style="color:#4ade80">⏱️ 20.0s</span>
+        <button class="dung-exit" onclick="finishDungeon(false)">退出</button>
+      </div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:2px;" id="dungStats">已擊殺：0｜累計戰利品：0</div>
+    </div>
+
+    <button class="boss-retry" id="bossRetry" onclick="triggerBossNow()">🔥 挑戰 BOSS</button>
+
+    <div class="combo-box" id="comboBox">
+      <div class="combo-num" id="comboNum">0</div>
+      <div class="combo-lbl">COMBO</div>
+    </div>
+
+    <div class="boss-warn" id="bossWarn">
+      <div class="boss-warn-t" id="bossWarnTxt">⚠️ WARNING: BOSS APPROACHING ⚠️</div>
+    </div>
+  </div>
+  <div class="exp-strip"><div class="exp-fill" id="expFill"></div></div>
+
+  <!-- 3. 5 專屬流派技能 ＋ 雙女武神卡 & 8+1 裝備欄 -->
+  <div class="mid-dock">
+    <div class="skill-bar" id="skillBar"></div>
+    <div class="loadout-grid">
+      <div class="hero-mini" id="heroMini" onclick="openModal('heroModal')">
+        <div class="hm-top">
+          <div class="hm-pair">
+            <span class="hm-ico" id="hmIco">⚔️</span>
+            <span class="hm-sub-ico" id="hmSubIco"></span>
+          </div>
+          <span class="hm-star" id="hmStar">★1</span>
+        </div>
+        <div>
+          <div class="hm-name" id="hmName">見習女劍士</div>
+          <div class="hm-style" id="hmStyle">劍聖流｜雙將</div>
+        </div>
+      </div>
+      <div class="main-wp-slot" id="mainWpSlot" onclick="openGearInspect('weapon')"></div>
+      <div class="gear-8-grid" id="gear8Grid"></div>
+    </div>
+  </div>
+
+  <!-- 4. 無限微任務橫條 -->
+  <div class="quest-bar" id="questBar" onclick="claimQuest()">
+    <div class="q-left" id="questTxt">📜 載入任務中...</div>
+    <div class="q-right" id="questRew">💎 +150</div>
+  </div>
+
+  <!-- 手動開箱比對浮層 -->
+  <div class="drop-banner" id="dropBanner">
+    <div class="drop-head">
+      <span style="font-weight:900;font-size:13px;" id="dropTitle">🎁 獲得新裝備！</span>
+      <span style="font-size:11px;font-weight:900;" id="dropDelta"></span>
+    </div>
+    <div class="drop-diff" id="dropDiff"></div>
+    <div class="drop-btns">
+      <button class="dbtn dbtn-sell" onclick="resolvePendingDrop(false)">♻️ 分解換金幣</button>
+      <button class="dbtn dbtn-eq" onclick="resolvePendingDrop(true)">✨ 穿戴並分解舊裝</button>
+    </div>
+  </div>
+
+  <!-- 5. 底部導覽列 ＋ 中央裝備球 -->
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="openModal('upgradeModal')">
+      <span class="ni">💪</span><span>強化</span>
+      <span class="red-dot" id="dotUp"></span>
+    </button>
+    <button class="nav-btn" onclick="openModal('heroModal')">
+      <span class="ni">👑</span><span>變身</span>
+      <span class="red-dot" id="dotCodex"></span>
+    </button>
+    <div class="orb-zone">
+      <button class="orb-lv-btn" id="orbLvBtn" onclick="openModal('chestLvModal')">Lv.1</button>
+      <button class="orb-auto-btn" id="orbAutoBtn" onclick="toggleAutoChest()">自動</button>
+      <button class="orb-batch-btn" id="orbBatchBtn" onclick="cycleChestBatch()">×1</button>
+      <button class="chest-orb" id="chestOrb" onclick="openChestManual()">
+        <span style="font-size:19px;line-height:1;">🔮</span>
+        <span class="orb-count" id="orbCount">60</span>
+        <span class="orb-sub">開啟裝備箱</span>
+      </button>
+    </div>
+    <button class="nav-btn" onclick="openModal('gachaModal')">
+      <span class="ni">✨</span><span>召喚</span>
+      <span class="red-dot" id="dotGacha"></span>
+    </button>
+    <button class="nav-btn" onclick="openModal('petModal')">
+      <span class="ni">🐾</span><span>寵物</span>
+      <span class="red-dot" id="dotPet"></span>
+    </button>
+  </div>
+</div>
+
+<!-- Toast / 特寫 / 閃電 / 封鎖畫面 -->
+<div class="toast" id="toast"></div>
+
+<div class="cutin-wrap" id="cutinWrap">
+  <img class="cutin-art" id="cutinArt" src="" alt="" />
+  <div class="cutin-txt">
+    <div class="cutin-sub" id="cutinSub">ULTIMATE BURST</div>
+    <div class="cutin-name" id="cutinName">星辰劍雨</div>
+  </div>
+</div>
+
+<div class="lightning-slash" id="lightningSlash">
+  <svg class="slash-svg" viewBox="0 0 400 800" preserveAspectRatio="none">
+    <path d="M360 0 L190 280 L250 320 L40 800" stroke="#ffffff" stroke-width="18" fill="none"/>
+    <path d="M360 0 L190 280 L250 320 L40 800" stroke="#fde047" stroke-width="8" fill="none"/>
+  </svg>
+  <img class="slash-art" id="slashArt" src="" alt="" style="display:none;" />
+  <div class="slash-txt" id="slashTxt">⚡ 傳說降臨！⚡</div>
+</div>
+
+<div class="ban-screen" id="banScreen">
+  <div style="font-size:52px;margin-bottom:10px;">⛔</div>
+  <div style="font-size:20px;font-weight:900;color:#f43f5e;margin-bottom:8px;" id="banTitle">帳號已遭管理員停權</div>
+  <div style="font-size:13px;color:#cbd5e1;line-height:1.6;max-width:300px;" id="banMsg">如有疑問請聯繫管理員。</div>
+</div>
+
+<!-- 各功能彈窗 -->
+<div class="modal center" id="offlineModal">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🌙 離線掛機收益戰報</span><button class="close-btn" onclick="closeModals()">領取</button></div>
+    <div id="offlineBody"></div>
+    <button class="up-btn green" style="width:100%;padding:11px;font-size:13.5px;margin-top:8px;" onclick="closeModals()">✨ 收下全部戰利品</button>
+  </div>
+</div>
+
+<div class="modal" id="chestLvModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🔮 裝備召喚寶箱升級</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="chestLvBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="upgradeModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">💪 戰力養成中心</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabUpAttr" onclick="switchUpTab('attr')">⚔️ 基礎屬性</button>
+      <button class="tab-btn" id="tabUpSkill" onclick="switchUpTab('skill')">🔥 技能強化</button>
+    </div>
+    <div id="upgradeList"></div>
+  </div>
+</div>
+
+<div class="modal" id="heroModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">👑 女武神變身與圖鑑</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabHeroList" onclick="switchHeroTab('list')">⚡ 變身出戰</button>
+      <button class="tab-btn" id="tabHeroCodex" onclick="switchHeroTab('codex')">📖 收集圖鑑領鑽</button>
+    </div>
+    <div id="heroModalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="gachaModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">✨ 傳說女武神召喚聖殿（11 連抽）</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="gacha-banner">
+      <div style="font-size:13px;font-weight:900;color:#fef08a;">🔥 UR 緋紅雙女帝機率 UP｜11 連抽保底紫卡以上</div>
+      <div style="font-size:10px;color:#e9d5ff;margin-top:3px;">UR 2.8%｜SSR 8.2%｜SR 19%｜R 30%｜N 40%</div>
+      <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-top:5px;">持有：💎 <span id="gachaDia">0</span>｜累計：<span id="gachaTotal">0</span> 抽</div>
+      <div class="gacha-btns">
+        <button class="pull-btn pull-1" id="btnPull1" onclick="doGacha(1)">單次召喚<br><span style="font-size:10.5px;">💎 60</span></button>
+        <button class="pull-btn pull-11" id="btnPull11" onclick="doGacha(11)">⚡ 11 連召喚<br><span style="font-size:10.5px;">💎 500（送 1 抽）</span></button>
+      </div>
+    </div>
+    <div class="gacha-flex" id="gachaFlex"></div>
+    <button id="btnAutoHero" style="display:none;margin-top:10px;width:100%;padding:9px;border:none;border-radius:10px;background:linear-gradient(90deg,#10b981,#059669);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;" onclick="equipBestHero()">✨ 一鍵變身最強女武神</button>
+  </div>
+</div>
+
+<div class="modal" id="petModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🐾 隨行靈寵（獨立協戰＋輔助光環）</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="petList"></div>
+  </div>
+</div>
+
+<div class="modal" id="dungeonModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🏰 每日限時資源副本</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">每日自動補滿各 3 張入場券！獎勵隨最高關卡等比飆升！</div>
+    <div id="dungeonList"></div>
+  </div>
+</div>
+
+<div class="modal" id="dailyModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">📅 每日冒險簽到補給</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="dailyBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="rankModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🏆 全服女武神戰力榜</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="rankBody"><div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在讀取全服排名...</div></div>
+  </div>
+</div>
+
+<div class="modal" id="talentModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">💠 覺醒天賦（永久被動強化）</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="talentBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="shopModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">💎 儲值中心 ＆ 序號兌換</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="gm-card" style="border-color:#38bdf8;">
+      <span class="gm-label" style="color:#7dd3fc;">🎁 輸入儲值序號 / 活動禮包碼（開服碼：VIP666）</span>
+      <div style="display:flex;gap:6px;">
+        <input class="f-input" id="redeemInput" placeholder="輸入序號例如 VIP666" style="text-transform:uppercase;" />
+        <button class="up-btn blue" id="btnRedeem" onclick="submitRedeemCode()">立即兌換</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#fde047;font-weight:800;margin:8px 0 6px;">🔥 推薦儲值方案（點擊立即複製訂單傳給 LINE 管理員開通）</div>
+    <div class="up-row" style="border-color:#4ade80;">
+      <div><b style="color:#4ade80;">🌱 新手啟航禮包</b><br><span style="font-size:10.5px;color:#cbd5e1;">💎 1,500 鑽石 ＋ 🔮 100 裝備箱 ＋ 💠 15 覺醒石</span></div>
+      <button class="up-btn green" onclick="copyShopOrder('🌱 新手啟航禮包','NT$ 99')">NT$ 99</button>
+    </div>
+    <div class="up-row" style="border-color:#c084fc;">
+      <div><b style="color:#c084fc;">⚡ 十一連抽狂歡組</b><br><span style="font-size:10.5px;color:#cbd5e1;">💎 5,500 鑽石（110 抽）＋ 🔮 300 裝備箱</span></div>
+      <button class="up-btn" onclick="copyShopOrder('⚡ 十一連抽狂歡組','NT$ 290')">NT$ 290</button>
+    </div>
+    <div class="up-row" style="border-color:#f43f5e;">
+      <div><b style="color:#f43f5e;">👑 UR 女帝自選至尊禮包</b><br><span style="font-size:10.5px;color:#cbd5e1;">指定 UR 傳說女帝 ★3 ＋ 💎 15,000 鑽石 ＋ 🔮 1,000 箱</span></div>
+      <button class="up-btn danger" onclick="copyShopOrder('👑 UR 女帝自選至尊禮包','NT$ 890')">NT$ 890</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="gearInspectModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title" id="giTitle">裝備詳情</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="giBody"></div>
+  </div>
+</div>
+
+<!-- 👑 專屬 GM 全服控管後台 -->
+<div class="modal" id="gmModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title" style="color:#fda4af;">👑 GM 最高權限全服控制台</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="gmPinBox">
+      <div class="gm-card" style="border-color:#f43f5e;">
+        <span class="gm-label">🔒 請輸入管理密碼（GM_PIN）解鎖全服控管權限</span>
+        <div style="display:flex;gap:6px;">
+          <input type="password" class="f-input" id="gmPinInput" placeholder="輸入 GM_PIN（預設 8888）" />
+          <button class="up-btn danger" onclick="gmLogin()">驗證解鎖</button>
+        </div>
+      </div>
+    </div>
+    <div id="gmMainBox" style="display:none;">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabGmPlayers" onclick="switchGmTab('players')">👥 全服玩家</button>
+        <button class="tab-btn" id="tabGmCodes" onclick="switchGmTab('codes')">🎁 儲值序號</button>
+        <button class="tab-btn" id="tabGmBroad" onclick="switchGmTab('broad')">📢 全服公告</button>
+      </div>
+      <div id="gmPanePlayers">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select class="f-input" id="gmPlayerSel" onchange="gmRenderSelectedPlayer()"></select>
+          <button class="close-btn" onclick="gmRefreshData()">🔄</button>
+        </div>
+        <div id="gmPlayerInfo" class="gm-card" style="font-size:11.5px;line-height:1.65;color:#cbd5e1;"></div>
+        <div class="gm-card">
+          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">💰 物資加減（正數增加、負數扣除）</div>
+          <div class="gm-grid-2">
+            <div><span class="gm-label">💎 鑽石加減</span><input type="number" class="f-input" id="gmDiaDelta" placeholder="例: 5000 或 -500" /></div>
+            <div><span class="gm-label">💰 金幣加減</span><input type="number" class="f-input" id="gmGoldDelta" placeholder="例: 100000" /></div>
+            <div><span class="gm-label">🔮 裝備箱加減</span><input type="number" class="f-input" id="gmChestDelta" placeholder="例: 200 或 -50" /></div>
+            <div><span class="gm-label">💠 覺醒石加減</span><input type="number" class="f-input" id="gmStoneDelta" placeholder="例: 50" /></div>
+          </div>
+          <div class="gm-grid-2">
+            <div><span class="gm-label">⭐ 指定等級</span><input type="number" class="f-input" id="gmLvSet" placeholder="留空不改" /></div>
+            <div><span class="gm-label">📍 指定關卡</span><input type="number" class="f-input" id="gmStageSet" placeholder="留空不改" /></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="up-btn green" style="flex:1;" onclick="gmApplyResources(false)">✅ 套用物資異動</button>
+            <button class="up-btn blue" onclick="gmApplyResources(true)">🎫 補滿門票</button>
+          </div>
+        </div>
+        <div class="gm-card">
+          <div style="font-size:12px;font-weight:900;color:#c084fc;margin-bottom:6px;">👑 指定女角增刪／改星級</div>
+          <div class="gm-grid-2">
+            <div><span class="gm-label">選擇女武神</span><select class="f-input" id="gmHeroSel"></select></div>
+            <div><span class="gm-label">設定星級（★）</span><input type="number" class="f-input" id="gmHeroStar" value="1" min="1" max="99" /></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="up-btn" style="flex:1;" onclick="gmHeroOp('add')">➕ 發放／改星</button>
+            <button class="up-btn danger" style="flex:1;" onclick="gmHeroOp('remove')">🗑️ 刪除此女角</button>
+          </div>
+        </div>
+        <div class="gm-card" style="border-color:#f43f5e;">
+          <div style="font-size:12px;font-weight:900;color:#fda4af;margin-bottom:6px;">⚠️ 帳號管控（立即強制生效）</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <button class="up-btn" id="gmBanBtn" onclick="gmToggleBan()">🚫 封鎖帳號</button>
+            <button class="up-btn danger" onclick="gmResetPlayer()">♻️ 重置進度</button>
+            <button class="up-btn danger" style="background:#7f1d1d;" onclick="gmDeletePlayer()">💀 徹底刪號</button>
+          </div>
+        </div>
+      </div>
+      <div id="gmPaneCodes" style="display:none;">
+        <div class="gm-card">
+          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">🎁 建立新儲值序號／禮包碼</div>
+          <div class="gm-grid-2">
+            <div><span class="gm-label">序號代碼</span><input class="f-input" id="gmCodeId" placeholder="例: PAY888" style="text-transform:uppercase;" /></div>
+            <div><span class="gm-label">禮包名稱</span><input class="f-input" id="gmCodeTitle" placeholder="例: 290儲值禮包" /></div>
+            <div><span class="gm-label">💎 鑽石</span><input type="number" class="f-input" id="gmCodeDia" value="1000" /></div>
+            <div><span class="gm-label">💰 金幣</span><input type="number" class="f-input" id="gmCodeGold" value="0" /></div>
+            <div><span class="gm-label">🔮 裝備箱</span><input type="number" class="f-input" id="gmCodeChest" value="50" /></div>
+            <div><span class="gm-label">💠 覺醒石</span><input type="number" class="f-input" id="gmCodeStone" value="10" /></div>
+            <div><span class="gm-label">附贈女角</span><select class="f-input" id="gmCodeHero"></select></div>
+            <div><span class="gm-label">可用人數</span><input type="number" class="f-input" id="gmCodeUses" value="1" min="1" /></div>
+          </div>
+          <button class="up-btn green" style="width:100%;" onclick="gmCreateCode()">✨ 產生並上架序號</button>
+        </div>
+        <div id="gmCodeList"></div>
+      </div>
+      <div id="gmPaneBroad" style="display:none;">
+        <div class="gm-card">
+          <span class="gm-label">📢 輸入要推播到全服玩家頂部跑馬燈的公告內容</span>
+          <input class="f-input" id="gmBroadInput" placeholder="例：限時儲值雙倍活動開跑！" style="margin-bottom:8px;" />
+          <button class="up-btn" style="width:100%;" onclick="gmSendBroadcast()">📢 立即推播至全服</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========== 第 2 段請直接接貼在下方 ========== -->
+<script>
+// ================= 0. 連線設定（請填入你的 Apps Script /exec 網址） =================
+const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-WZBQVM7To8tNy5_fEeGk4tDIXMGY7_s0HRqjd-Bsch2_e/exec';
+const LIFF_ID = '2013436528-s6vnakLz';
+let UID = '';
+
+// 跨網域直連 Apps Script（採 text/plain 避開 CORS 預檢，附 12 秒逾時防卡死）
+async function callApi(api, payload = {}) {
+  if (!API_URL || !API_URL.startsWith('https://script.google.com/')) {
+    return { ok: false, error: '⚠️ 尚未在 index.html 填入正確的 Apps Script /exec 網址！' };
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(API_URL.trim(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api, uid: UID, ...payload }),
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    const txt = await res.text();
+    try { return JSON.parse(txt); }
+    catch (e) { return { ok: false, error: '⚠️ 後端回傳格式異常，請確認 Code.gs 已部署最新 doPost' }; }
+  } catch (err) {
+    return { ok: false, error: err.name === 'AbortError' ? '⏳ 連線逾時，請稍後重試' : '⚠️ 網路連線不穩' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 解析 LINE UserId（優先讀網址 ?uid=，無參數時自動透過 LIFF SDK 取得）
+async function resolveUid() {
+  const qs = new URLSearchParams(window.location.search);
+  let uid = qs.get('uid') || '';
+  if (!uid && qs.get('liff.state')) {
+    let st = qs.get('liff.state');
+    try { st = decodeURIComponent(st); } catch (e) {}
+    const m = st.match(/[?&]?uid=([^&#]+)/);
+    if (m) uid = m[1];
+  }
+  if (!uid && window.liff) {
+    try {
+      await liff.init({ liffId: LIFF_ID });
+      if (liff.isLoggedIn()) {
+        const prof = await liff.getProfile();
+        if (prof && prof.userId) uid = prof.userId;
+      }
+    } catch (e) {}
+  }
+  return uid;
+}
+
+// ================= 1. 高清圖片素材庫（全部 11 張直連） =================
+const ART_ASSETS = {
+  bgLava:       'https://i.ibb.co/ymVwyzFS/4103-EE8-B-BD04-461-D-8-F2-B-55955-CB00667.jpg',
+  heroDragon:   'https://i.ibb.co/bMJ2SvFD/70-F73-DBD-48-DC-4-BF4-9910-22348-FC47723.png',
+  heroThunder:  'https://i.ibb.co/7dKTX789/D713-E84-A-D8-D8-44-A0-BF2-C-B6-AA44-FF5-CA1.png',
+  heroVampire:  'https://i.ibb.co/JRSBzrHM/eb1ef2c4-1785-4e82-9d7f-7f65f2afca35.webp',
+  heroInferno:  'https://i.ibb.co/DD8c8PST/2d9b3daf-f240-4c48-857a-685d81de409d.webp',
+  heroValkyrie: 'https://i.ibb.co/hF0crNjJ/1ca78c88-4afe-4563-b6f4-29dc839e36de.webp',
+  heroFrost:    'https://i.ibb.co/hFw4K7Gy/954c6461-e661-4834-9432-ef22757f90e3.webp',
+  heroNovice:   'https://i.ibb.co/Z6rssJhF/4e57bfe2-d98e-4692-810b-e70c47d6c215.webp',
+  mobSkeleton:  'https://i.ibb.co/38GqDCL/48fa7a50-da58-4be7-ab7f-af2a32acf005.webp',
+  mobGolem:     'https://i.ibb.co/BV4PBYq2/edc62900-7121-487f-a9ec-a3d76f51f840.webp',
+  bossDragon:   'https://i.ibb.co/twpRBvHH/3c39d8a7-474d-47ab-8236-63fdd61d51a0.webp'
+};
+
+const HERO_IMG_MAP = {
+  H1:  ART_ASSETS.heroNovice,
+  H2:  ART_ASSETS.heroInferno,
+  H3:  ART_ASSETS.heroFrost,
+  H4:  ART_ASSETS.heroThunder,
+  H5:  ART_ASSETS.heroThunder,
+  H6:  ART_ASSETS.heroValkyrie,
+  H7:  ART_ASSETS.heroInferno,
+  H8:  ART_ASSETS.heroFrost,
+  H9:  ART_ASSETS.heroVampire,
+  H10: ART_ASSETS.heroDragon
+};
+
+function isValidImgUrl(url) { return !!url && /^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url.trim()); }
+const IMG_CACHE = {};
+function loadImg(url) {
+  if (!isValidImgUrl(url)) return null;
+  if (!IMG_CACHE[url]) { const im = new Image(); im.src = url.trim(); IMG_CACHE[url] = im; }
+  const img = IMG_CACHE[url];
+  return (img.complete && img.naturalWidth > 0) ? img : null;
+}
+function getMobImgUrl(m) {
+  if (m.isBoss) return ART_ASSETS.bossDragon;
+  return (m.mobKind === 1) ? ART_ASSETS.mobGolem : ART_ASSETS.mobSkeleton;
+}
+
+// ================= 2. 靜態資料庫 =================
+const RARITY = {
+  N:   { label:'普通', color:'#4ade80', mult:1.0,  rank:1 },
+  R:   { label:'精良', color:'#38bdf8', mult:1.45, rank:2 },
+  SR:  { label:'史詩', color:'#c084fc', mult:2.2,  rank:3 },
+  SSR: { label:'神話', color:'#fb923c', mult:3.4,  rank:4 },
+  UR:  { label:'傳說', color:'#f43f5e', mult:5.2,  rank:5 }
+};
+
+const GEAR_SLOTS = [
+  { key:'weapon', name:'主武器', ico:'🗡️', stat:'atk' },
+  { key:'helm',   name:'頭盔',   ico:'🪖', stat:'hp'  },
+  { key:'armor',  name:'胸甲',   ico:'🛡️', stat:'hp'  },
+  { key:'gloves', name:'護手',   ico:'🧤', stat:'atk' },
+  { key:'belt',   name:'腰帶',   ico:'🎗️', stat:'hp'  },
+  { key:'boots',  name:'戰靴',   ico:'👢', stat:'hp'  },
+  { key:'neck',   name:'項鍊',   ico:'📿', stat:'atk' },
+  { key:'ring',   name:'戒環',   ico:'💍', stat:'atk' },
+  { key:'charm',  name:'護符',   ico:'🔮', stat:'atk' }
+];
+const SUB_LABELS = { crit:'暴擊率', counter:'反擊率', spd:'攻速' };
+
+const SKILL_SETS = {
+  sword: {
+    name: '劍聖流',
+    skills: [
+      { id:'SW1', name:'旋風斬',   ico:'🌀', cd:4.0, mult:2.7, hits:2, color:'#38bdf8', fx:'whirl' },
+      { id:'SW2', name:'跳躍空斬', ico:'⚔️', cd:5.5, mult:3.5, hits:3, color:'#e0f2fe', fx:'jumpSlash' },
+      { id:'SW3', name:'穿刺突襲', ico:'💨', cd:7.0, mult:4.2, hits:2, color:'#60a5fa', fx:'dashPierce' },
+      { id:'SW4', name:'星辰劍雨', ico:'☄️', cd:9.5, mult:6.0, hits:4, color:'#fde047', fx:'swordRain' },
+      { id:'SW5', name:'劍神降臨', ico:'👑', cd:14,  mult:0,   hits:0, color:'#fde047', fx:'buff', buffDur:5.5 }
+    ]
+  },
+  flame: {
+    name: '煉獄流',
+    skills: [
+      { id:'FL1', name:'烈焰火浪', ico:'🔥', cd:4.2, mult:2.9, hits:2, color:'#f97316', fx:'fireWave' },
+      { id:'FL2', name:'炎獄跳斬', ico:'💥', cd:5.8, mult:3.7, hits:3, color:'#fb923c', fx:'jumpSlash' },
+      { id:'FL3', name:'地裂熔柱', ico:'🌋', cd:7.5, mult:4.6, hits:3, color:'#ef4444', fx:'lavaPillars' },
+      { id:'FL4', name:'滅世隕石', ico:'☄️', cd:10,  mult:6.5, hits:4, color:'#facc15', fx:'meteor' },
+      { id:'FL5', name:'血月狂暴', ico:'🩸', cd:14,  mult:0,   hits:0, color:'#f43f5e', fx:'buff', buffDur:5.5 }
+    ]
+  },
+  thunder: {
+    name: '雷影流',
+    skills: [
+      { id:'TH1', name:'瞬步影斬', ico:'💨', cd:3.8, mult:2.6, hits:3, color:'#c084fc', fx:'dashPierce' },
+      { id:'TH2', name:'連鎖閃電', ico:'⚡', cd:5.2, mult:3.5, hits:3, color:'#38bdf8', fx:'lightning' },
+      { id:'TH3', name:'雷暴旋渦', ico:'🌪️', cd:7.2, mult:4.4, hits:3, color:'#a855f7', fx:'whirl' },
+      { id:'TH4', name:'九天雷劫', ico:'🌩️', cd:9.8, mult:6.4, hits:5, color:'#f0abfc', fx:'lightning' },
+      { id:'TH5', name:'雷神覺醒', ico:'⚡', cd:14,  mult:0,   hits:0, color:'#c084fc', fx:'buff', buffDur:5.5 }
+    ]
+  }
+};
+
+const HEROES = [
+  { id:'H1',  name:'見習女劍士', r:'N',   style:'sword',   ico:'⚔️', ownAtk:4,   eqAtk:12,  wp:'#e2e8f0', aura:'' },
+  { id:'H2',  name:'烈火女戰姬', r:'N',   style:'flame',   ico:'🔥', ownAtk:6,   eqAtk:16,  wp:'#fb923c', aura:'' },
+  { id:'H3',  name:'蒼藍冰騎姬', r:'R',   style:'sword',   ico:'❄️', ownAtk:10,  eqAtk:32,  wp:'#38bdf8', aura:'#38bdf8' },
+  { id:'H4',  name:'迅雷影女忍', r:'R',   style:'thunder', ico:'⚡', ownAtk:12,  eqAtk:38,  wp:'#818cf8', aura:'#818cf8' },
+  { id:'H5',  name:'紫電女刺客', r:'SR',  style:'thunder', ico:'🌩️', ownAtk:18,  eqAtk:72,  wp:'#c084fc', aura:'#c084fc' },
+  { id:'H6',  name:'聖光女劍聖', r:'SR',  style:'sword',   ico:'⚜️', ownAtk:22,  eqAtk:84,  wp:'#fef08a', aura:'#fde047' },
+  { id:'H7',  name:'煉獄炎姬',   r:'SSR', style:'flame',   ico:'👹', ownAtk:38,  eqAtk:155, wp:'#f97316', aura:'#f97316' },
+  { id:'H8',  name:'雷鳴女戰神', r:'SSR', style:'thunder', ico:'🔱', ownAtk:45,  eqAtk:185, wp:'#fde047', aura:'#60a5fa' },
+  { id:'H9',  name:'緋紅血皇姬', r:'UR',  style:'flame',   ico:'🩸', ownAtk:80,  eqAtk:320, wp:'#f43f5e', aura:'#f43f5e' },
+  { id:'H10', name:'緋紅龍女帝', r:'UR',  style:'sword',   ico:'🐉', ownAtk:100, eqAtk:400, wp:'#fbbf24', aura:'#f59e0b' }
+];
+
+const PETS = [
+  { id:'P1', name:'翡翠靈史萊姆', r:'N',   ico:'🟢', color:'#4ade80', cost:0,     atkPct:10,  healSec:3,  desc:'發射翡翠光彈，持續回復少量生命' },
+  { id:'P2', name:'冰霜小精靈',   r:'R',   ico:'❄️', color:'#38bdf8', cost:800,   atkPct:25,  healSec:5,  desc:'高速冰晶飛彈，額外提升 5% 暴擊率' },
+  { id:'P3', name:'熾焰幼龍',     r:'SR',  ico:'🔥', color:'#fb923c', cost:3500,  atkPct:55,  healSec:8,  desc:'噴吐貫穿火球，全隊攻擊力大幅上升' },
+  { id:'P4', name:'血月不死鳳凰', r:'UR',  ico:'🦅', color:'#f43f5e', cost:15000, atkPct:120, healSec:14, desc:'釋放緋紅星羽，極大幅度強化戰力與續航' }
+];
+
+const THEMES = [
+  { name:'新手遺跡', tint:'rgba(14, 116, 144, 0.24)', mote:'#7dd3fc', mobs:['史萊姆','哥布林'], boss:'史萊姆王' },
+  { name:'幽暗古林', tint:'rgba(88, 28, 135, 0.30)',  mote:'#c084fc', mobs:['森林野狼','骷髏戰士'], boss:'骸骨領主' },
+  { name:'熔岩煉獄', tint:'rgba(154, 52, 18, 0.16)',  mote:'#fb923c', mobs:['熔岩魔像','暗影騎士'], boss:'炎獄魔神' },
+  { name:'血月龍殿', tint:'rgba(159, 18, 57, 0.28)',  mote:'#fda4af', mobs:['雙足飛龍','遠古紅龍'], boss:'滅世古龍' }
+];
+
+const DUNGEONS = {
+  gold:  { id:'gold',  name:'💰 黃金地精洞窟', dur:20, color:'#fde047', desc:'20 秒極速割草，每擊殺一隻掉落海量金幣！', rewardLbl:'金幣' },
+  dia:   { id:'dia',   name:'💎 鑽石古龍試煉', dur:25, color:'#38bdf8', desc:'25 秒討伐試煉古龍，每斬殺一隻掉鑽石與覺醒石！', rewardLbl:'鑽石' },
+  chest: { id:'chest', name:'🔮 秘寶狂潮秘境', dur:20, color:'#c084fc', desc:'20 秒寶箱狂潮，每擊殺魔物狂掉大量裝備箱！', rewardLbl:'裝備箱' }
+};
+
+const TALENTS = [
+  { key:'critDmg',  ico:'💥', name:'破界暴傷', max:30, step:'暴擊傷害 +12%/級', desc:'大幅強化每次暴擊與大絕的爆發威力' },
+  { key:'cdr',      ico:'⏱️', name:'極速詠唱', max:20, step:'技能冷卻 -2%/級',  desc:'最高縮短 40% 技能冷卻，大招連發不停' },
+  { key:'goldRate', ico:'💰', name:'點石成金', max:30, step:'金幣收益 +12%/級', desc:'打怪、副本與離線掛機金幣全面加成' },
+  { key:'luck',     ico:'🍀', name:'神話幸運', max:20, step:'高階裝備機率 +0.6%/級', desc:'開啟裝備箱時更容易出橘裝與紅裝' }
+];
+
+const CODEX_MILESTONES = [
+  { count:2,  dia:300,  stones:3,  title:'初試啼聲（收集 2 位女武神）' },
+  { count:4,  dia:600,  stones:6,  title:'精英小隊（收集 4 位女武神）' },
+  { count:6,  dia:1200, stones:10, title:'女武神軍團（收集 6 位女武神）' },
+  { count:8,  dia:2200, stones:18, title:'神話收藏家（收集 8 位女武神）' },
+  { count:10, dia:5000, stones:35, title:'全圖鑑霸主（集齊 10 位女武神）' }
+];
+
+const DAILY_REWARDS = [
+  { day:1, dia:300,  chests:20, stones:3 },
+  { day:2, dia:400,  chests:25, stones:4 },
+  { day:3, dia:500,  chests:35, stones:5 },
+  { day:4, dia:650,  chests:45, stones:6 },
+  { day:5, dia:800,  chests:55, stones:8 },
+  { day:6, dia:1000, chests:70, stones:10 },
+  { day:7, dia:1500, chests:100, stones:15 }
+];
+
+// ================= 3. 運行狀態（V4.3 滿版優化＋2倍速＋雙女武神錯位） =================
+const G = {
+  ready: false, isAdmin: false, data: null,
+  sfxOn: true, autoSkill: true, autoChest: false, autoChestTimer: 0, chestBatch: 1,
+  autoBoss: false, autoBossCd: 0, turbo: false,
+  subHero: '',
+  upTab: 'attr', heroTab: 'list', upBatch: 1,
+  pendingDrop: null, pendingBroadcast: '',
+  syncing: false, dirty: false, lastSyncMs: 0, lastSfxMs: 0, gachaBusy: false,
+  lastCp: 0, bossTimeLeft: 0, dungeon: null,
+  // 主戰女武神物理
+  heroHp: 200, heroAtb: 0,
+  heroX: 100, hx: 100, hy: 155, hStrikeX: 150,
+  hPhase: 'idle', hT: 0, hDur: 0.25,
+  hTilt: 0, hSx: 1, hSy: 1,
+  heroHitFlash: 0, counterShieldT: 0, heroTrail: [],
+  // 副戰女武神（錯開站位：較後方＋較高景深，不遮主戰翅膀與血條）
+  subX: 48, subY: 120, subT: 0, subAtkCd: 1.1, subStrikeX: 140, subTilt: 0,
+  // 靈寵與運鏡
+  petX: 28, petY: 96, petTrail: [], petAtkT: 0,
+  camZoom: 1, hitStop: 0, shakeT: 0, shakeP: 0,
+  buffTimer: 0, frenzy: 0, combo: 0, comboTimer: 0,
+  scrollX: 0, runTrans: 0, dustT: 0, reviveT: 0,
+  skillCds: [0, 0, 0, 0, 0],
+  mobs: [], fxList: [], projectiles: [], particles: [], floats: [], orbs: [], ambients: [],
+  floatSlot: 0, lastLvUpFxMs: 0,
+  tickerList: [], tickerIdx: 0,
+  uiDirty: false, gearDirty: true, lastUiMs: 0, lastHeroKeyUi: '',
+  gmPin: '', gmPlayers: [], gmCodes: []
+};
+
+let audioCtx = null;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let CW = 360, CH = 240;
+
+function damp(cur, target, lambda, dt) {
+  return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+}
+
+const NUM_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function fmt(n) {
+  if (typeof n !== 'number' || !isFinite(n) || isNaN(n)) return '0';
+  const abs = Math.abs(n);
+  if (abs < 1e4) return Math.floor(n).toLocaleString();
+  let u = 0, val = abs;
+  while (val >= 1000 && u < 120) { val /= 1000; u++; }
+  let unit = '';
+  if (u < NUM_UNITS.length) unit = NUM_UNITS[u];
+  else {
+    const idx = u - NUM_UNITS.length;
+    unit = String.fromCharCode(97 + (Math.floor(idx / 26) % 26)) + String.fromCharCode(97 + (idx % 26));
+  }
+  const out = val >= 100 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2);
+  return (n < 0 ? '-' : '') + out.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + unit;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function updateTicker(list) {
+  if (!Array.isArray(list) || list.length === 0) return;
+  G.tickerList = list;
+  const el = document.getElementById('tickerText');
+  el.textContent = G.tickerList[0];
+  G.tickerIdx = 0;
+  if (!updateTicker._timer) {
+    updateTicker._timer = setInterval(() => {
+      if (!G.tickerList.length) return;
+      G.tickerIdx = (G.tickerIdx + 1) % G.tickerList.length;
+      el.classList.add('fade');
+      setTimeout(() => { el.textContent = G.tickerList[G.tickerIdx]; el.classList.remove('fade'); }, 280);
+    }, 4500);
+  }
+}
+
+function showBanScreen(title, msg) {
+  G.ready = false;
+  document.getElementById('banTitle').textContent = title || '帳號已遭管理員停權';
+  document.getElementById('banMsg').textContent = msg || '如有疑問請聯繫管理員。';
+  document.getElementById('banScreen').classList.add('show');
+}
+
+// ================= 4. 合成音效 =================
+function initAudio() {
+  if (!G.sfxOn) return null;
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function toggleSfx() {
+  G.sfxOn = !G.sfxOn;
+  document.getElementById('sfxBtn').textContent = G.sfxOn ? '🔊' : '🔇';
+}
+function playSfx(type, pitch = 1) {
+  const nowMs = Date.now();
+  if ((type === 'slash' || type === 'chest' || type === 'pet') && nowMs - G.lastSfxMs < 85) return;
+  G.lastSfxMs = nowMs;
+  const ac = initAudio();
+  if (!ac) return;
+  const t = ac.currentTime;
+  const beep = (f1, f2, dur, wave, vol, d = 0) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = wave; o.frequency.setValueAtTime(f1 * pitch, t + d);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2 * pitch), t + d + dur);
+    g.gain.setValueAtTime(vol, t + d); g.gain.exponentialRampToValueAtTime(0.001, t + d + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + dur);
+  };
+  if (type === 'slash') beep(540, 140, 0.075, 'sawtooth', 0.055);
+  else if (type === 'pet') beep(880, 1320, 0.055, 'sine', 0.04);
+  else if (type === 'crit') { beep(240, 60, 0.12, 'sawtooth', 0.1); beep(1250, 520, 0.09, 'square', 0.055); }
+  else if (type === 'counter') beep(740, 1480, 0.11, 'triangle', 0.12);
+  else if (type === 'skill') { beep(260, 1250, 0.1, 'sawtooth', 0.09, 0); beep(1350, 140, 0.18, 'sawtooth', 0.13, 0.055); }
+  else if (type === 'buff') { beep(340, 680, 0.12, 'triangle', 0.11, 0); beep(680, 1020, 0.15, 'sine', 0.11, 0.075); }
+  else if (type === 'chest') beep(640, 960, 0.065, 'triangle', 0.075);
+  else if (type === 'equip') { beep(523, 784, 0.085, 'sine', 0.1, 0); beep(784, 1175, 0.13, 'sine', 0.1, 0.065); }
+  else if (type === 'flip') beep(740, 1100, 0.055, 'triangle', 0.075);
+  else if (type === 'tease') beep(220, 440, 0.32, 'sine', 0.11);
+  else if (type === 'warn') { beep(180, 140, 0.18, 'sawtooth', 0.12, 0); beep(180, 140, 0.2, 'sawtooth', 0.12, 0.22); }
+  else if (type === 'legend') [261, 392, 523, 784, 1046].forEach((f, i) => beep(f, f * 1.06, 0.24, 'sawtooth', 0.12, i * 0.06));
+  else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.11, i * 0.065));
+}
+
+// ================= 5. 數值與雙女武神連攜 =================
+function getHeroInfo(id) { return HEROES.find(h => h.id === id) || HEROES[0]; }
+function getPetInfo(id) { return PETS.find(p => p.id === id) || PETS[0]; }
+function expNeeded(lv) {
+  return Math.round(120 * Math.pow(1.06, Math.min(200, lv - 1)) + Math.max(0, lv - 200) * 24000);
+}
+
+function resolveSubHero() {
+  const d = G.data;
+  if (!d || !d.heroes) return '';
+  const owned = Object.keys(d.heroes).filter(k => d.heroes[k] > 0 && k !== d.activeHero);
+  if (owned.length === 0) { G.subHero = ''; return ''; }
+  if (G.subHero && owned.includes(G.subHero)) return G.subHero;
+  try {
+    const saved = localStorage.getItem('valk_sub_' + UID);
+    if (saved && owned.includes(saved)) { G.subHero = saved; return saved; }
+  } catch (e) {}
+  owned.sort((a, b) => getHeroInfo(b).eqAtk - getHeroInfo(a).eqAtk);
+  G.subHero = owned[0];
+  return G.subHero;
+}
+
+function calcDerived() {
+  const d = G.data;
+  let ownBonusPct = 0;
+  Object.keys(d.heroes || {}).forEach(hid => {
+    const star = d.heroes[hid] || 0;
+    if (star > 0) ownBonusPct += getHeroInfo(hid).ownAtk * (1 + (star - 1) * 0.35);
+  });
+
+  const active = getHeroInfo(d.activeHero);
+  const activeStar = d.heroes[active.id] || 1;
+  const activePct = active.eqAtk * (1 + (activeStar - 1) * 0.28);
+
+  const subId = resolveSubHero();
+  const subHero = subId ? getHeroInfo(subId) : null;
+  const subPct = subHero ? subHero.eqAtk * 0.5 * (1 + ((d.heroes[subId] || 1) - 1) * 0.2) : 0;
+
+  const pet = getPetInfo(d.activePet);
+  const petLv = (d.pets && d.pets[pet.id]) || 1;
+  const petAtkPct = pet.atkPct * (1 + (petLv - 1) * 0.22);
+
+  let gearAtk = 0, gearHp = 0, gearCrit = 0, gearCounter = 0, gearSpd = 0;
+  GEAR_SLOTS.forEach(s => {
+    const it = d.gears[s.key];
+    if (!it) return;
+    if (s.stat === 'atk') gearAtk += it.power; else gearHp += it.power * 5;
+    if (it.subType === 'crit') gearCrit += it.subVal;
+    if (it.subType === 'counter') gearCounter += it.subVal;
+    if (it.subType === 'spd') gearSpd += it.subVal;
+  });
+
+  const tl = d.talents || { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
+  const mult = 1 + (ownBonusPct + activePct + subPct + petAtkPct) / 100;
+  const rawAtk = 24 + (d.lv - 1) * 8 + d.upAtk * 7 + gearAtk;
+  const buffMult = G.buffTimer > 0 ? (1.65 + ((d.skillLv[4] || 1) - 1) * 0.04) : 1;
+  const atk = Math.round(rawAtk * mult * buffMult);
+  const maxHp = Math.round((220 + (d.lv - 1) * 45 + d.upHp * 40 + gearHp) * (1 + ownBonusPct / 160));
+  const critRate = Math.min(0.90, 0.18 + d.upCrit * 0.015 + gearCrit / 100 + (pet.id === 'P2' ? 0.05 : 0));
+  const critDmgMult = 1.85 + (tl.critDmg || 0) * 0.12;
+  const counterRate = Math.min(0.65, 0.12 + (d.upCounter || 0) * 0.015 + gearCounter / 100);
+  const cdrMult = Math.max(0.60, 1 - (tl.cdr || 0) * 0.02);
+  const goldMult = 1 + (tl.goldRate || 0) * 0.12;
+  const aspd = 1 + d.upSpd * 0.04 + gearSpd / 100 + (G.buffTimer > 0 ? 0.55 : 0);
+  const cp = Math.round(atk * 6.5 + maxHp * 0.55 + critRate * 1200 + counterRate * 900 + aspd * 220 + (tl.critDmg || 0) * 350);
+
+  return { atk, maxHp, critRate, critDmgMult, counterRate, cdrMult, goldMult, aspd, cp, active, activeStar, subHero, pet, petLv, ownBonusPct };
+}
+
+function checkLevelUp() {
+  const d = G.data;
+  let up = false, gainStones = 0, guard = 0;
+  while (d.exp >= expNeeded(d.lv) && guard < 20) {
+    d.exp -= expNeeded(d.lv);
+    d.lv += 1; d.chests += 1;
+    if (d.lv % 5 === 0) { d.awakeningStones = (d.awakeningStones || 0) + 1; gainStones++; }
+    up = true; guard++;
+  }
+  if (up) {
+    G.heroHp = calcDerived().maxHp;
+    const now = Date.now();
+    if (now - G.lastLvUpFxMs >= 2400) {
+      G.lastLvUpFxMs = now;
+      playSfx('lvup');
+      addFloat(G.hx, G.hy - 56, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#fde047', 13.5, true);
+      G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 22, color:'#fde047', maxR: 66, life: 0.34, maxLife: 0.34 });
+    }
+  }
+}
+
+// ================= 6. 中央裝備球（100% 精準機率 ＋ ×1 / ×10 / ×50 連開） =================
+function getChestOdds(lv) {
+  const luck = (G.data && G.data.talents && G.data.talents.luck) ? G.data.talents.luck : 0;
+  const wUR  = Math.max(0, (lv - 4) * 1.4) + luck * 0.35;
+  const wSSR = Math.max(1, (lv - 2) * 2.5) + luck * 0.6;
+  const wSR  = 6 + lv * 2.4;
+  const wR   = 22 + lv * 1.1;
+  const wN   = Math.max(4, 68 - lv * 4.2);
+  const sum  = wUR + wSSR + wSR + wR + wN;
+  const UR  = +(wUR / sum * 100).toFixed(1);
+  const SSR = +(wSSR / sum * 100).toFixed(1);
+  const SR  = +(wSR / sum * 100).toFixed(1);
+  const R   = +(wR / sum * 100).toFixed(1);
+  const N   = Math.max(0, +(100 - UR - SSR - SR - R).toFixed(1));
+  return { N, R, SR, SSR, UR };
+}
+function getChestUpgradeCost(lv) { return Math.round(400 * Math.pow(1.9, lv - 1)); }
+
+function rollChestGear() {
+  const d = G.data, slot = GEAR_SLOTS[Math.floor(Math.random() * GEAR_SLOTS.length)];
+  const odds = getChestOdds(d.chestLv), roll = Math.random() * 100;
+  let r = 'N';
+  if (roll < odds.UR) r = 'UR';
+  else if (roll < odds.UR + odds.SSR) r = 'SSR';
+  else if (roll < odds.UR + odds.SSR + odds.SR) r = 'SR';
+  else if (roll < odds.UR + odds.SSR + odds.SR + odds.R) r = 'R';
+
+  const capLv = Math.min(d.lv, d.stage * 15 + 15);
+  const gLv = Math.max(1, capLv + Math.floor(Math.random() * 3) - 1);
+  const basePow = (10 + gLv * 5.2 + d.chestLv * 4.2) * RARITY[r].mult;
+  const power = Math.max(5, Math.round(basePow * (0.9 + Math.random() * 0.25)));
+  const subs = ['crit', 'counter', 'spd'];
+  const subType = subs[Math.floor(Math.random() * subs.length)];
+  const subVal = Math.max(1, Math.round(RARITY[r].rank * (1.2 + Math.random() * 0.8)));
+  return { slotKey: slot.key, slotName: slot.name, ico: slot.ico, lv: gLv, r, power, subType, subVal };
+}
+
+function salvageGear(item) {
+  const st = calcDerived();
+  const gold = Math.round((15 + item.power * 0.85) * RARITY[item.r].rank * st.goldMult);
+  const rawExp = Math.round((14 + item.lv * 2.5) * RARITY[item.r].rank);
+  const exp = Math.min(rawExp, Math.max(15, Math.floor(expNeeded(G.data.lv) * 0.03)));
+  G.data.gold += gold; G.data.exp += exp;
+  checkLevelUp();
+  return { gold, exp };
+}
+
+function cycleChestBatch() {
+  initAudio();
+  G.chestBatch = G.chestBatch === 1 ? 10 : G.chestBatch === 10 ? 50 : 1;
+  document.getElementById('orbBatchBtn').textContent = '×' + G.chestBatch;
+  showToast(`🔮 已切換為單次連開 ×${G.chestBatch} 裝備箱`);
+}
+
+function openChestManual() {
+  initAudio();
+  if (G.pendingDrop) {
+    const oldG = G.data.gears[G.pendingDrop.slotKey];
+    resolvePendingDrop(G.pendingDrop.power > oldG.power);
+  }
+  if (G.chestBatch > 1) executeBatchChests(G.chestBatch);
+  else executeOpenChest(false);
+}
+
+function executeBatchChests(count) {
+  const d = G.data, actual = Math.min(count, d.chests);
+  if (actual <= 0) { showToast('🔮 裝備箱不足！挑戰秘寶秘境或打怪收集'); return; }
+  let equipped = 0, totalGold = 0;
+  for (let i = 0; i < actual; i++) {
+    d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1;
+    advanceQuest('chest', 1);
+    const item = rollChestGear(), oldG = d.gears[item.slotKey];
+    if (item.power > oldG.power) { equipNewGear(item); equipped++; }
+    else totalGold += salvageGear(item).gold;
+  }
+  G.dirty = true;
+  playSfx(equipped > 0 ? 'equip' : 'chest');
+  showToast(`🔮 連開 ${actual} 箱：🔺換裝 ${equipped} 件｜♻️分解 +${fmt(totalGold)}G`);
+  renderAllUI(equipped > 0);
+}
+
+function executeOpenChest(isAuto) {
+  const d = G.data;
+  if (d.chests <= 0) {
+    if (isAuto) { toggleAutoChest(false); showToast('🔮 裝備箱已開完！繼續打怪收集次數'); }
+    else showToast('🔮 裝備箱不足！打怪、副本與任務都會掉落');
+    return;
+  }
+  if (isAuto && G.chestBatch > 1) { executeBatchChests(G.chestBatch); return; }
+
+  d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; G.dirty = true;
+  advanceQuest('chest', 1);
+
+  const item = rollChestGear(), oldG = d.gears[item.slotKey], isBetter = item.power > oldG.power;
+  if (isAuto) {
+    if (isBetter) { equipNewGear(item); playSfx('equip'); showToast(`🔺 自動換裝【${RARITY[item.r].label} ${item.slotName} +${fmt(item.lv)}】`); renderAllUI(true); }
+    else { salvageGear(item); playSfx('chest'); G.uiDirty = true; }
+    return;
+  }
+
+  if (!isBetter && RARITY[item.r].rank <= 2) {
+    const rew = salvageGear(item); playSfx('chest');
+    showToast(`♻️ 開出 ${RARITY[item.r].label}${item.slotName}（自動分解 +${fmt(rew.gold)}G）`);
+    renderAllUI(false);
+  } else {
+    G.pendingDrop = item; playSfx(RARITY[item.r].rank >= 4 ? 'lvup' : 'chest');
+    showDropBanner(item, oldG); renderAllUI(false);
+  }
+}
+
+function showDropBanner(item, oldG) {
+  const col = RARITY[item.r].color, diff = item.power - oldG.power;
+  const banner = document.getElementById('dropBanner');
+  banner.style.borderColor = col;
+  document.getElementById('dropTitle').innerHTML = `<span style="color:${col}">[${RARITY[item.r].label}] ${item.ico} ${item.slotName} +${fmt(item.lv)}</span>`;
+  document.getElementById('dropDelta').innerHTML = diff >= 0 ? `<span style="color:#4ade80">▲ 戰力 +${fmt(diff * 6)}</span>` : `<span style="color:#f87171">▼ 戰力 ${fmt(diff * 6)}</span>`;
+  document.getElementById('dropDiff').innerHTML = `
+    <div><span style="color:#94a3b8">目前：</span><b style="color:${RARITY[oldG.r].color}">+${fmt(oldG.lv)} (${fmt(oldG.power)})</b></div>
+    <div>➜</div>
+    <div><span style="color:#94a3b8">新裝：</span><b style="color:${col}">+${fmt(item.lv)} (${fmt(item.power)})</b><br><span style="font-size:10px;color:#cbd5e1">${SUB_LABELS[item.subType]} +${item.subVal}%</span></div>`;
+  banner.classList.add('show');
+}
+
+function resolvePendingDrop(doEquip) {
+  if (!G.pendingDrop) return;
+  const item = G.pendingDrop; G.pendingDrop = null;
+  document.getElementById('dropBanner').classList.remove('show');
+  if (doEquip) { equipNewGear(item); playSfx('equip'); showToast(`✨ 裝備【${RARITY[item.r].label} ${item.slotName} +${fmt(item.lv)}】！`); renderAllUI(true); }
+  else { const rew = salvageGear(item); playSfx('chest'); showToast(`♻️ 分解獲得 💰+${fmt(rew.gold)}`); renderAllUI(false); }
+}
+
+function equipNewGear(item) {
+  const oldG = G.data.gears[item.slotKey];
+  if (oldG) salvageGear(oldG);
+  G.data.gears[item.slotKey] = { lv: item.lv, r: item.r, power: item.power, subType: item.subType, subVal: item.subVal };
+  G.gearDirty = true;
+  setTimeout(() => {
+    const el = document.getElementById('gslot_' + item.slotKey);
+    if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }, 30);
+}
+
+function toggleAutoChest(force) {
+  initAudio();
+  G.autoChest = (typeof force === 'boolean') ? force : !G.autoChest;
+  if (G.autoChest && G.pendingDrop) {
+    const oldG = G.data.gears[G.pendingDrop.slotKey];
+    resolvePendingDrop(G.pendingDrop.power > oldG.power);
+  }
+  const btn = document.getElementById('orbAutoBtn');
+  btn.classList.toggle('on', G.autoChest);
+  btn.textContent = G.autoChest ? '自動中' : '自動';
+  document.getElementById('chestOrb').classList.toggle('auto-spin', G.autoChest);
+}
+
+function toggleAutoBoss() {
+  initAudio();
+  G.autoBoss = !G.autoBoss;
+  try { localStorage.setItem('valk_autoboss_' + UID, G.autoBoss ? '1' : '0'); } catch (e) {}
+  const btn = document.getElementById('autoBossPill');
+  btn.classList.toggle('on', G.autoBoss);
+  btn.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
+  if (G.autoBoss && G.data && G.data.bossFarmMode && !G.dungeon) triggerBossNow();
+}
+
+function toggleTurbo() {
+  initAudio();
+  G.turbo = !G.turbo;
+  try { localStorage.setItem('valk_turbo_' + UID, G.turbo ? '1' : '0'); } catch (e) {}
+  const btn = document.getElementById('turboPill');
+  btn.classList.toggle('spd-on', G.turbo);
+  btn.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
+  showToast(G.turbo ? '⚡ 已啟動 2 倍極速掛機模式！' : '已切回 1 倍標準戰鬥速度');
+}
+
+// ================= 7. 三大限時資源副本 =================
+function renderDungeonModal() {
+  const t = G.data.tickets || { gold: 0, dia: 0, chest: 0 };
+  document.getElementById('dungeonList').innerHTML = Object.values(DUNGEONS).map(dg => {
+    const cnt = t[dg.id] || 0, busy = !!G.dungeon;
+    return `<div class="up-row" style="border-color:${dg.color}">
+      <div style="max-width:67%;">
+        <div style="font-weight:900;font-size:13.5px;color:${dg.color}">${dg.name}</div>
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${dg.desc}</div>
+        <div style="font-size:10.5px;color:#fde047;margin-top:3px;">今日剩餘門票：<b>${cnt} / 3</b> 張</div>
+      </div>
+      <button class="up-btn" ${cnt <= 0 || busy ? 'disabled' : ''} onclick="enterDungeon('${dg.id}')">${busy ? '進行中' : '進入挑戰'}</button>
+    </div>`;
+  }).join('');
+}
+
+function enterDungeon(id) {
+  const dg = DUNGEONS[id];
+  if (!dg || G.dungeon) return;
+  if (!G.data.tickets || (G.data.tickets[id] || 0) <= 0) { showToast('🎫 今日門票已用完，明天自動補滿 3 張！'); return; }
+  G.data.tickets[id] -= 1; G.dirty = true; closeModals();
+
+  G.dungeon = { id: id, timeLeft: dg.dur, kills: 0, reward: 0, bonusStones: 0 };
+  G.heroHp = calcDerived().maxHp; G.skillCds = [0, 0, 0, 0, 0];
+  document.getElementById('dungeonBar').style.display = 'block';
+  document.getElementById('dungTitle').textContent = dg.name;
+  document.getElementById('bossBar').style.display = 'none';
+  document.getElementById('bossRetry').style.display = 'none';
+  triggerBossWarn(`🏰 進入 ${dg.name}！`);
+  spawnDungeonWave(); renderAllUI(false);
+}
+
+function spawnDungeonWave() {
+  if (!G.dungeon) return;
+  const stg = G.data.stage, scale = Math.pow(1.34, stg - 1);
+  G.mobs = [];
+  if (G.dungeon.id === 'dia') {
+    const bHp = Math.round(420 * scale);
+    G.mobs.push({ name:'試煉古龍', isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, hp:bHp, maxHp:bHp, atk:Math.round(14*scale), size:1.5, hitFlash:0, atkT:1.4, dead:false, alpha:1, velX:0, tilt:0, squash:0 });
+  } else {
+    for (let i = 0; i < 5; i++) {
+      const mHp = Math.round(70 * scale);
+      G.mobs.push({ name:G.dungeon.id==='gold'?'黃金地精':'秘寶魔衛', isBoss:false, mobKind:i%2, x:CW+30+i*30, targetX:CW*0.48+i*18, y:CH*(0.62+(i%3)*0.08), hp:mHp, maxHp:mHp, atk:Math.round(6*scale), size:0.9, hitFlash:0, atkT:1.2+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0 });
+    }
+  }
+}
+
+function finishDungeon(completed) {
+  if (!G.dungeon) return;
+  const dg = DUNGEONS[G.dungeon.id], r = G.dungeon;
+  G.dungeon = null;
+  document.getElementById('dungeonBar').style.display = 'none';
+  if (r.reward > 0) {
+    if (r.id === 'gold') G.data.gold += r.reward;
+    if (r.id === 'dia') { G.data.diamonds += r.reward; G.data.awakeningStones += r.bonusStones; }
+    if (r.id === 'chest') G.data.chests += r.reward;
+    G.dirty = true; playSfx('lvup');
+    const extra = r.bonusStones > 0 ? `｜💠+${r.bonusStones}覺醒石` : '';
+    showToast(`🏆 ${dg.name} 結算：擊殺 ${r.kills}｜獲得 ${dg.rewardLbl} +${fmt(r.reward)}${extra}`);
+    syncCloud(false);
+  } else showToast(`已退出 ${dg.name}`);
+  G.heroHp = calcDerived().maxHp;
+  spawnWave(); renderAllUI(false);
+}
+
+// ================= 8. 任務 / 波次 / 傷害與中央拉回戰線 =================
+function getQuestDef(idx) {
+  const cycle = idx % 5, tier = Math.floor(idx / 5) + 1;
+  if (cycle === 0) return { type:'chest', target: 5 + Math.min(25, tier * 3), label:'開啟裝備寶箱', dia: 120 + tier * 15, chests: 10 };
+  if (cycle === 1) return { type:'kill',  target: 8 + Math.min(40, tier * 4), label:'擊殺魔物', dia: 130 + tier * 15, chests: 12 };
+  if (cycle === 2) return { type:'up',    target: 2 + Math.min(10, tier),     label:'強化屬性或技能', dia: 150 + tier * 20, chests: 15 };
+  if (cycle === 3) return { type:'pull',  target: 1, label:'進行女武神召喚', dia: 200 + tier * 20, chests: 15 };
+  return { type:'stage', target: tier + 1, label:`抵達關卡 ${tier + 1}`, dia: 260 + tier * 25, chests: 25 };
+}
+function advanceQuest(type, amt = 1) {
+  const d = G.data, q = getQuestDef(d.questIdx);
+  if (q.type === type) {
+    if (type === 'stage') d.questProg = Math.max(d.questProg, d.stage);
+    else d.questProg += amt;
+    G.uiDirty = true;
+  }
+}
+function renderQuestBar() {
+  const d = G.data, q = getQuestDef(d.questIdx);
+  const cur = q.type === 'stage' ? d.stage : d.questProg, done = cur >= q.target;
+  document.getElementById('questBar').classList.toggle('done', done);
+  document.getElementById('questTxt').textContent = done
+    ? `🎁 完成！點此領取【No.${d.questIdx + 1} ${q.label}】`
+    : `📜 No.${d.questIdx + 1}：${q.label} (${Math.min(cur, q.target)}/${q.target})`;
+  document.getElementById('questRew').textContent = `💎+${q.dia} 🔮+${q.chests}`;
+}
+function claimQuest() {
+  initAudio();
+  const d = G.data, q = getQuestDef(d.questIdx), cur = q.type === 'stage' ? d.stage : d.questProg;
+  if (cur < q.target) { showToast('繼續掛機、點紫球或打副本即可完成！'); return; }
+  d.diamonds += q.dia; d.chests += q.chests; d.questIdx += 1; d.questProg = 0; G.dirty = true;
+  playSfx('equip'); showToast(`🎉 領取獎勵！💎+${q.dia}｜🔮+${q.chests}箱`);
+  renderAllUI(false);
+}
+
+function triggerBossWarn(txt) {
+  const el = document.getElementById('bossWarn');
+  document.getElementById('bossWarnTxt').textContent = txt;
+  el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+  playSfx('warn');
+}
+
+function triggerSkillCutin(hero, skill) {
+  if (document.querySelector('.modal.open')) return;
+  const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt');
+  const imgUrl = HERO_IMG_MAP[hero.id];
+  wrap.style.setProperty('--ci-col', skill.color || '#f43f5e');
+  document.getElementById('cutinSub').textContent = `${hero.name}｜ULTIMATE`;
+  document.getElementById('cutinName').textContent = `${skill.ico} ${skill.name}`;
+  if (isValidImgUrl(imgUrl)) { art.src = imgUrl; art.style.display = 'block'; } else art.style.display = 'none';
+  wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('stageWrap'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  CW = wrap.clientWidth; CH = wrap.clientHeight;
+  canvas.width = Math.floor(CW * dpr); canvas.height = Math.floor(CH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  G.heroX = CW * 0.28;
+  if (!G.ready) {
+    G.hx = G.heroX; G.hy = CH * 0.72;
+    G.subX = G.heroX - 54; G.subY = CH * 0.57;
+    G.petX = G.heroX - 74; G.petY = CH * 0.44;
+  }
+  if (G.ambients.length === 0) {
+    for (let i = 0; i < 16; i++) {
+      G.ambients.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1.5 + Math.random() * 2.2, vy: -12 - Math.random() * 18, vx: -8 - Math.random() * 12, ph: Math.random() * 6 });
+    }
+  }
+}
+window.addEventListener('resize', resizeCanvas);
+
+function getTheme() { return THEMES[((G.data ? G.data.stage : 1) - 1) % THEMES.length]; }
+
+function spawnWave() {
+  if (G.dungeon) { spawnDungeonWave(); return; }
+  const d = G.data, theme = getTheme();
+  const isBoss = (d.wave === 5 && !d.bossFarmMode);
+  const scale = Math.pow(1.36, d.stage - 1);
+  G.mobs = [];
+
+  if (isBoss) {
+    const bHp = Math.round(720 * scale);
+    G.bossTimeLeft = 30.0;
+    G.mobs.push({
+      name: theme.boss, isBoss: true, mobKind: 0,
+      x: CW + 50, targetX: CW * 0.64, y: CH * 0.72,
+      hp: bHp, maxHp: bHp, atk: Math.round(26 * scale),
+      exp: Math.round(220 * scale), gold: Math.round(280 * scale),
+      size: 1.58, hitFlash: 0, atkT: 1.1, dead: false, alpha: 1, velX: 0, tilt: 0, squash: 0
+    });
+    document.getElementById('bossBar').style.display = 'block';
+    document.getElementById('bossName').textContent = `👑 ${theme.boss}`;
+    document.getElementById('bossFill').style.width = '100%';
+    triggerBossWarn(`⚠️ WARNING: ${theme.boss} 降臨 ⚠️`);
+  } else {
+    document.getElementById('bossBar').style.display = 'none';
+    const count = 4 + (d.wave % 2);
+    for (let i = 0; i < count; i++) {
+      const mHp = Math.round((95 + i * 14) * scale);
+      // 戰線拉回中央（48%~66%），避免魔物與暴擊數字貼死右邊界
+      G.mobs.push({
+        name: theme.mobs[i % theme.mobs.length], isBoss: false, mobKind: i % 2,
+        x: CW + 25 + i * 32, targetX: CW * 0.48 + i * 18 + (Math.random() - 0.5) * 6,
+        y: CH * (0.63 + (i % 3) * 0.08),
+        hp: mHp, maxHp: mHp, atk: Math.round(10 * scale),
+        exp: Math.round(32 * scale), gold: Math.round(28 * scale),
+        size: 0.9, hitFlash: 0, atkT: 0.9 + i * 0.3, dead: false, alpha: 1, velX: 0, tilt: 0, squash: 0
+      });
+    }
+  }
+  document.getElementById('bossRetry').style.display = d.bossFarmMode ? 'block' : 'none';
+  document.getElementById('stagePill').textContent = isBoss ? `🔥 關卡 ${d.stage} BOSS` : `📍 關卡 ${d.stage}-${d.wave} ${theme.name}`;
+}
+
+function triggerBossNow() {
+  if (G.dungeon) return;
+  initAudio();
+  G.data.bossFarmMode = false; G.data.wave = 5;
+  G.heroHp = calcDerived().maxHp;
+  spawnWave();
+}
+
+// 5 泳道寬距排字（同屏限 8 組，搭配中央戰線絕不糊成一團）
+const FLOAT_LANES_Y = [-56, -34, -14, -46, -24];
+const FLOAT_LANES_X = [-34, 24, -4, -22, 18];
+function addFloat(x, y, text, color, size = 13, isCrit = false) {
+  if (G.floats.length >= 8) G.floats.shift();
+  const s = G.floatSlot;
+  G.floatSlot = (G.floatSlot + 1) % 5;
+  const safeX = Math.max(46, Math.min(CW - 60, x + FLOAT_LANES_X[s]));
+  const safeY = Math.max(58, y + FLOAT_LANES_Y[s]);
+  G.floats.push({
+    x: safeX, y: safeY,
+    vx: FLOAT_LANES_X[s] * 0.6, vy: isCrit ? -64 : -46,
+    text, color, size, isCrit, life: 0.54, maxLife: 0.54
+  });
+}
+
+function addParticles(x, y, color, count = 6, speed = 105) {
+  for (let i = 0; i < count; i++) {
+    if (G.particles.length >= 60) G.particles.shift();
+    const ang = Math.random() * Math.PI * 2, sp = speed * (0.4 + Math.random() * 0.85);
+    G.particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 28, r: 1.8 + Math.random() * 2.4, color, life: 0.34, maxLife: 0.34 });
+  }
+}
+
+function damageMob(m, rawDmg, critRate, isSkill, tag) {
+  if (m.dead) return;
+  const st = calcDerived();
+  const isCrit = Math.random() < critRate;
+  const dmg = Math.max(1, Math.round(rawDmg * (0.88 + Math.random() * 0.24) * (isCrit ? st.critDmgMult : 1)));
+  m.hp = Math.max(0, m.hp - dmg);
+  m.hitFlash = 0.12;
+  m.velX += m.isBoss ? 42 : 120;
+  m.squash = 0.22;
+  m.tilt = m.isBoss ? 0.1 : 0.2;
+  G.combo += 1; G.comboTimer = 2.6;
+
+  if (tag === 'COUNTER') { addFloat(m.x, m.y, `🛡️${fmt(dmg)}`, '#7dd3fc', 14.5, true); addParticles(m.x, m.y - 12, '#38bdf8', 5, 110); }
+  else if (tag === 'SUB') { addFloat(m.x, m.y, `💖${fmt(dmg)}`, '#f472b6', 14, true); addParticles(m.x, m.y - 12, '#f472b6', 4, 100); }
+  else if (isCrit) { addFloat(m.x, m.y, `⚡${fmt(dmg)}`, '#fde047', 16, true); addParticles(m.x, m.y - 12, '#fde047', 4, 115); }
+  else { addFloat(m.x, m.y, fmt(dmg), isSkill ? '#f0abfc' : '#ffffff', 12.5, false); addParticles(m.x, m.y - 10, isSkill ? '#e879f9' : '#38bdf8', 3, 75); }
+
+  if (m.isBoss && !G.dungeon) document.getElementById('bossFill').style.width = Math.max(0, (m.hp / m.maxHp) * 100) + '%';
+  if (m.hp <= 0) { m.dead = true; m.velX += 155; onMobKilled(m); }
+}
+
+function onMobKilled(m) {
+  const d = G.data, st = calcDerived();
+  addParticles(m.x, m.y - 12, '#fde047', 9, 135);
+  G.orbs.push({ x: m.x, y: m.y - 10, tx: G.hx, ty: CH - 6, color: '#f0abfc', t: 0 });
+
+  if (G.dungeon) {
+    G.dungeon.kills += 1;
+    if (G.dungeon.id === 'gold') {
+      const gGain = Math.round((160 + d.stage * 95) * st.goldMult);
+      G.dungeon.reward += gGain; addFloat(m.x, m.y - 14, `+${fmt(gGain)}G`, '#fde047', 12, false);
+    } else if (G.dungeon.id === 'dia') {
+      const dGain = 65 + Math.min(200, d.stage * 5);
+      G.dungeon.reward += dGain; G.dungeon.bonusStones += 2; addFloat(m.x, m.y - 14, `💎+${dGain}`, '#38bdf8', 13, true);
+    } else {
+      const cGain = 2 + Math.floor(Math.random() * 3);
+      G.dungeon.reward += cGain; addFloat(m.x, m.y - 14, `🔮+${cGain}箱`, '#c084fc', 12, false);
+    }
+    return;
+  }
+
+  d.kills += 1;
+  d.gold += Math.round(m.gold * st.goldMult);
+  d.exp += m.exp;
+  if (m.isBoss) d.chests += 12;
+  else if (Math.random() < 0.52) d.chests += 1;
+  G.dirty = true; G.uiDirty = true;
+  advanceQuest('kill', 1);
+  checkLevelUp();
+
+  if (m.isBoss) {
+    const dia = 90 + d.stage * 12, stones = 2 + (d.stage % 5 === 0 ? 3 : 0);
+    d.diamonds += dia; d.awakeningStones = (d.awakeningStones || 0) + stones;
+    d.stage += 1; d.wave = 1; d.bossFarmMode = false;
+    advanceQuest('stage', d.stage);
+    playSfx('lvup');
+    showToast(`👑 討伐成功！關卡 ${d.stage}｜💎+${dia}｜💠+${stones}｜🔮+12箱`);
+    if (d.stage % 10 === 0) G.pendingBroadcast = `🔥【${d.name}】以戰力 ${fmt(st.cp)} 強勢突破第 ${d.stage} 關！`;
+    syncCloud(false); renderAllUI(false);
+  }
+}
+
+function performBasicAttack() {
+  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead);
+  if (alive.length === 0) return;
+  alive.sort((a, b) => a.x - b.x);
+  const front = alive[0];
+
+  const isJump = (G.combo % 4 === 3);
+  G.hPhase = isJump ? 'jump' : 'strike';
+  G.hDur = isJump ? 0.34 : 0.22;
+  G.hT = G.hDur;
+  G.hStrikeX = Math.max(G.heroX + 24, Math.min(CW * 0.54, front.x - 48));
+  G.hSx = isJump ? 0.86 : 1.22;
+  G.hSy = isJump ? 1.18 : 0.86;
+
+  alive.slice(0, 2).forEach(m => damageMob(m, st.atk, st.critRate, false, ''));
+  G.fxList.push({
+    type: 'crescent', x: front.x - 8, y: front.y - 16,
+    color: st.active.wp, ang: (G.combo % 2 === 0 ? -0.35 : 0.35),
+    flip: G.combo % 2 === 1, r: isJump ? 46 : 36, life: 0.2, maxLife: 0.2
+  });
+  playSfx(Math.random() < st.critRate ? 'crit' : 'slash', 1 + (G.frenzy / 100) * 0.35);
+}
+
+function performSubAttack() {
+  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead);
+  if (!st.subHero || alive.length === 0) return;
+  alive.sort((a, b) => a.x - b.x);
+  const target = alive[Math.min(1, alive.length - 1)];
+  G.subT = 0.26;
+  G.subStrikeX = Math.max(G.heroX + 8, Math.min(CW * 0.52, target.x - 46));
+  damageMob(target, st.atk * 0.72, st.critRate * 0.8, true, 'SUB');
+  G.fxList.push({
+    type: 'crescent', x: target.x - 6, y: target.y - 18,
+    color: st.subHero.wp || '#f472b6', ang: 0.45, flip: true, r: 34, life: 0.2, maxLife: 0.2
+  });
+}
+
+function castSkill(idx) {
+  if (!G.ready || G.reviveT > 0 || G.skillCds[idx] > 0) return;
+  const st = calcDerived(), sk = SKILL_SETS[st.active.style].skills[idx];
+  const alive = G.mobs.filter(m => !m.dead);
+  if (sk.fx !== 'buff' && alive.length === 0) return;
+
+  const skLv = (G.data.skillLv && G.data.skillLv[idx]) || 1;
+  G.skillCds[idx] = +(sk.cd * st.cdrMult).toFixed(2);
+  if (idx >= 3) { triggerSkillCutin(st.active, sk); G.camZoom = 1.055; G.hitStop = 0.025; }
+  else G.camZoom = 1.022;
+
+  if (sk.fx === 'buff') {
+    G.buffTimer = sk.buffDur + (skLv - 1) * 0.15;
+    G.hSx = 1.24; G.hSy = 0.82; playSfx('buff');
+    G.fxList.push({ type:'buff', x: G.hx, y: G.hy, color: sk.color, life: 0.5, maxLife: 0.5 });
+    G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 24, color: sk.color, maxR: 88, life: 0.4, maxLife: 0.4 });
+    addFloat(G.hx, G.hy - 28, `${sk.ico} ${sk.name}`, '#fda4af', 14, true);
+    addParticles(G.hx, G.hy, sk.color, 12, 125);
+    return;
+  }
+
+  alive.sort((a, b) => a.x - b.x);
+  const frontX = alive[0] ? alive[0].x : CW * 0.56;
+  G.hStrikeX = Math.max(G.heroX + 32, Math.min(CW * 0.56, frontX - 42));
+  if (sk.fx === 'jumpSlash') { G.hPhase = 'jump'; G.hDur = 0.4; G.hT = 0.4; G.hSx = 0.84; G.hSy = 1.22; }
+  else if (sk.fx === 'dashPierce') { G.hPhase = 'dash'; G.hDur = 0.34; G.hT = 0.34; G.hSx = 1.28; G.hSy = 0.78; }
+  else { G.hPhase = 'strike'; G.hDur = 0.28; G.hT = 0.28; G.hSx = 1.22; G.hSy = 0.84; }
+
+  playSfx('skill'); G.shakeT = 0.2; G.shakeP = idx >= 2 ? 6 : 3.8;
+  G.fxList.push({ type: sk.fx, x: G.hStrikeX, y: CH * 0.68, color: sk.color, life: 0.42, maxLife: 0.42 });
+
+  const lvScale = 1 + (skLv - 1) * 0.10, hits = sk.hits || 2;
+  const perHit = (st.atk * sk.mult * lvScale) / hits;
+  for (let h = 0; h < hits; h++) {
+    setTimeout(() => {
+      if (!G.ready) return;
+      G.mobs.filter(m => !m.dead).forEach(m => damageMob(m, perHit, st.critRate + 0.14, true, ''));
+    }, h * 65);
+  }
+}
+
+// ================= 9. 60fps 繪製引擎 =================
+function drawScene(nowSec) {
+  const bgImg = loadImg(ART_ASSETS.bgLava), theme = getTheme();
+  if (bgImg) {
+    const scale = Math.max(CW / bgImg.width, CH / bgImg.height) * 1.16;
+    const dw = bgImg.width * scale, dh = bgImg.height * scale;
+    const shiftX = -((G.scrollX * 0.28) % Math.max(1, dw - CW));
+    ctx.drawImage(bgImg, shiftX, CH - dh, dw, dh);
+    ctx.fillStyle = G.dungeon ? 'rgba(59, 7, 100, 0.36)' : theme.tint;
+    ctx.fillRect(0, 0, CW, CH);
+    const vig = ctx.createLinearGradient(0, 0, 0, CH);
+    vig.addColorStop(0, 'rgba(6,9,18,0.40)'); vig.addColorStop(0.55, 'rgba(6,9,18,0.05)'); vig.addColorStop(1, 'rgba(6,9,18,0.52)');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
+  } else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, CW, CH); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = theme.mote;
+  G.ambients.forEach(a => {
+    ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(nowSec * 2 + a.ph));
+    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawPet(nowSec) {
+  const st = calcDerived(), pet = st.pet;
+  const px = G.petX, py = G.petY + Math.sin(nowSec * 5.2) * 5;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < G.petTrail.length; i++) {
+    const tp = G.petTrail[i];
+    ctx.fillStyle = pet.color; ctx.globalAlpha = (i + 1) / (G.petTrail.length + 1) * 0.42;
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.8 + i * 0.55, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 0.4;
+  const glow = ctx.createRadialGradient(px, py, 2, px, py, 18);
+  glow.addColorStop(0, pet.color); glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.85; ctx.strokeStyle = pet.color; ctx.lineWidth = 1.5;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(nowSec * 3.2);
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.rotate(-nowSec * 5.4 + 1.1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.ellipse(0, 0, 11, 3.8, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawSubHero(nowSec) {
+  const st = calcDerived();
+  if (!st.subHero) return;
+  const sprite = loadImg(HERO_IMG_MAP[st.subHero.id]);
+  if (!sprite) return;
+  const x = G.subX, y = G.subY + Math.sin(nowSec * 5.2 + 1.6) * 3.5;
+
+  ctx.save();
+  if (G.reviveT > 0) ctx.globalAlpha = 0.2;
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 22, 22, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  const auraCol = st.subHero.aura || '#f472b6';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const rad = ctx.createRadialGradient(x, CH * 0.60 + 18, 3, x, CH * 0.60 + 18, 32);
+  rad.addColorStop(0, auraCol + '55'); rad.addColorStop(1, 'transparent');
+  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 18, 32, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.save(); ctx.translate(x, y);
+  const breathe = 1 + Math.sin(nowSec * 4.8 + 1) * 0.02;
+  ctx.rotate(G.subTilt); ctx.scale(breathe, 2 - breathe);
+  ctx.drawImage(sprite, -45, -56, 94, 94);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawHero(nowSec) {
+  const st = calcDerived(), h = st.active;
+  const baseGroundY = CH * 0.74 + 28;
+  const x = G.hx, y = G.hy + (G.hPhase === 'idle' && G.runTrans <= 0 ? Math.sin(nowSec * 5.5) * 3.5 : 0);
+  const sprite = loadImg(HERO_IMG_MAP[h.id]);
+
+  ctx.save();
+  if (G.reviveT > 0) ctx.globalAlpha = 0.25;
+  const alt = Math.max(0, CH * 0.72 - G.hy);
+  const shScale = Math.max(0.45, 1 - alt / 110);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath(); ctx.ellipse(x, baseGroundY, 32 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+  const auraCol = G.buffTimer > 0 ? '#f43f5e' : (h.aura || '#f97316');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const rad = ctx.createRadialGradient(x, baseGroundY - 6, 4, x, baseGroundY - 6, 46);
+  rad.addColorStop(0, auraCol + '66'); rad.addColorStop(1, 'transparent');
+  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 6, 46, 16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (sprite) {
+    for (let i = 0; i < G.heroTrail.length; i++) {
+      const tr = G.heroTrail[i];
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, (tr.life / 0.18) * 0.45);
+      ctx.translate(tr.x, tr.y); ctx.rotate(tr.tilt);
+      ctx.drawImage(sprite, -60, -76, 124, 124); ctx.restore();
+    }
+    ctx.save(); ctx.translate(x, y);
+    const breathe = 1 + Math.sin(nowSec * 5) * 0.02;
+    ctx.rotate(G.hTilt); ctx.scale(G.hSx * breathe, G.hSy * (2 - breathe));
+    ctx.drawImage(sprite, -62, -78, 128, 128);
+    if (G.heroHitFlash > 0) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
+      ctx.drawImage(sprite, -62, -78, 128, 128);
+    }
+    ctx.restore();
+  }
+
+  if (G.counterShieldT > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.25, 1.25); ctx.stroke();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.95;
+    ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.2, 1.2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 主戰血條移到腳底正下方（清爽不壓到頭頂與副戰立繪）
+  const hpPct = Math.max(0, Math.min(1, G.heroHp / st.maxHp));
+  ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 26, baseGroundY + 5, 52, 5);
+  ctx.fillStyle = hpPct > 0.35 ? '#4ade80' : '#ef4444'; ctx.fillRect(x - 26, baseGroundY + 5, 52 * hpPct, 5);
+  ctx.restore();
+}
+
+function drawMonsters(nowSec) {
+  G.mobs.forEach((m, idx) => {
+    ctx.save(); ctx.globalAlpha = m.alpha;
+    const bounce = m.dead ? 0 : Math.abs(Math.sin(nowSec * 6.5 + idx)) * (m.isBoss ? 3.5 : 5);
+    const x = m.x, y = m.y - bounce;
+    const sprite = loadImg(getMobImgUrl(m));
+    if (sprite) {
+      const sz = m.isBoss ? 148 : 88;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath(); ctx.ellipse(x, m.y + (m.isBoss ? 36 : 24), m.isBoss ? 46 : 24, m.isBoss ? 10 : 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(m.tilt);
+      const breathe = 1 + Math.sin(nowSec * 4.5 + idx) * 0.025;
+      ctx.scale((1 - m.squash * 0.65) * breathe, (1 + m.squash * 0.75) * (2 - breathe));
+      ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz);
+      if (m.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.72; ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz); }
+      ctx.restore();
+      if (!m.dead && !m.isBoss) {
+        const pct = Math.max(0, m.hp / m.maxHp);
+        ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(x - 20, y - sz * 0.62 - 6, 40, 4.5);
+        ctx.fillStyle = '#f87171'; ctx.fillRect(x - 20, y - sz * 0.62 - 6, 40 * pct, 4.5);
+      }
+    }
+    ctx.restore();
+  });
+}
+
+function glowLine(x1, y1, x2, y2, col, w) {
+  ctx.strokeStyle = col; ctx.lineWidth = w * 2.4; ctx.globalAlpha *= 0.38;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.75; ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.5);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+
+function drawCrescent(x, y, r, col, ang, flip, alpha) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  if (flip) ctx.scale(1, -1);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.75;
+  ctx.beginPath(); ctx.arc(0, 0, r, -1.25, 1.25, false); ctx.arc(-r * 0.34, 0, r * 0.88, 1.05, -1.05, true); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.92;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.92, -1.05, 1.05, false); ctx.arc(-r * 0.22, 0, r * 0.86, 0.9, -0.9, true); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawFx() {
+  G.projectiles.forEach(pr => {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = pr.color; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(pr.x, pr.y, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  G.orbs.forEach(o => {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = o.color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(o.x, o.y, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef08a'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  G.fxList.forEach(fx => {
+    const p = 1 - fx.life / fx.maxLife, a = Math.max(0, 1 - p);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (fx.type === 'crescent') drawCrescent(fx.x, fx.y, fx.r * (0.85 + p * 0.35), fx.color, fx.ang + p * 0.5, fx.flip, a);
+    else if (fx.type === 'shockwave') {
+      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 5 * a;
+      ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p + 12, (fx.maxR * p + 12) * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (fx.type === 'whirl') {
+      const cx = G.hx + 34, cy = CH * 0.68;
+      drawCrescent(cx, cy, 38 + p * 44, fx.color, p * Math.PI * 5, false, a);
+      drawCrescent(cx, cy, 32 + p * 38, '#ffffff', p * Math.PI * 5 + Math.PI, true, a * 0.8);
+    } else if (fx.type === 'jumpSlash') {
+      drawCrescent(fx.x + 28, CH * 0.64, 48 + p * 44, fx.color, -0.5 + p * 1.1, false, a);
+      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.7; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(fx.x + 36, CH * 0.76, 20 + p * 72, 6 + p * 20, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (fx.type === 'dashPierce') {
+      const endX = G.heroX + CW * 0.64 * Math.min(1, p * 2.2);
+      ctx.globalAlpha = a; glowLine(G.heroX, CH * 0.68, endX, CH * 0.68, fx.color, 7 * a);
+      glowLine(G.heroX + 14, CH * 0.64, endX - 10, CH * 0.64, fx.color, 3 * a);
+    } else if (fx.type === 'fireWave') {
+      const wx = G.heroX + p * (CW * 0.82);
+      drawCrescent(wx, CH * 0.68, 62, '#f97316', 0, false, a);
+      drawCrescent(wx - 14, CH * 0.68, 48, '#fde047', 0, false, a * 0.8);
+    } else if (fx.type === 'lavaPillars') {
+      [0.45, 0.60, 0.75].forEach(r => {
+        const h = Math.sin(p * Math.PI) * CH * 0.68;
+        ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.fillRect(CW * r - 18, CH * 0.78 - h, 36, h);
+        ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.9;  ctx.fillRect(CW * r - 7,  CH * 0.78 - h, 14, h);
+      });
+    } else if (fx.type === 'meteor') {
+      const mx = CW * 0.60 - (1 - p) * 90, my = p * CH * 0.72;
+      ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(mx, my, 34 + p * 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(mx, my, 15 + p * 12, 0, Math.PI * 2); ctx.fill();
+    } else if (fx.type === 'lightning') {
+      G.mobs.forEach(m => {
+        const pts = [[m.x + 12, 0], [m.x - 16, CH * 0.25], [m.x + 14, CH * 0.48], [m.x, m.y]];
+        ctx.strokeStyle = fx.color; ctx.lineWidth = 11 * a; ctx.globalAlpha = a * 0.45;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.globalAlpha = a;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke();
+      });
+    } else if (fx.type === 'swordRain') {
+      for (let i = 0; i < 7; i++) {
+        const sx = CW * (0.36 + i * 0.08) + (1 - p) * 44, sy = p * CH * 0.78 - (i % 3) * 20;
+        ctx.globalAlpha = a; glowLine(sx + 20, sy - 38, sx, sy, '#fde047', 3.2);
+      }
+    } else if (fx.type === 'buff') {
+      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 6 * a;
+      ctx.beginPath(); ctx.arc(G.hx, G.hy, 18 + p * 68, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
+  G.particles.forEach(pt => {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  });
+  G.floats.forEach(f => {
+    const prog = 1 - f.life / f.maxLife;
+    const pop = prog < 0.16 ? (0.65 + (prog / 0.16) * 0.48) : (prog < 0.32 ? 1.13 - ((prog - 0.16) / 0.16) * 0.13 : 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, (f.life / f.maxLife) * 1.6));
+    ctx.translate(f.x, f.y); ctx.scale(pop, pop);
+    ctx.font = `900 ${f.size}px -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = f.isCrit ? 3 : 2.1;
+    ctx.strokeStyle = '#090d16'; ctx.strokeText(f.text, 0, 0);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
+    ctx.restore();
+  });
+}
+
+// ================= 10. 60fps 主迴圈（含 2 倍極速＋右邊界防撞牆） =================
+let lastTs = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!G.ready) { lastTs = ts; return; }
+  const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+  const nowSec = ts / 1000;
+  const st = calcDerived();
+
+  if (G.hitStop > 0) { G.hitStop = Math.max(0, G.hitStop - rawDt); renderCanvasFrame(nowSec); return; }
+  const dt = rawDt;
+  const simDt = dt * (G.turbo ? 1.75 : 1.0); // 2倍極速節奏
+
+  if (G.frenzy > 0) G.frenzy = Math.max(0, G.frenzy - 26 * dt);
+  if (G.heroHitFlash > 0) G.heroHitFlash = Math.max(0, G.heroHitFlash - dt);
+  if (G.counterShieldT > 0) G.counterShieldT = Math.max(0, G.counterShieldT - dt);
+  if (G.buffTimer > 0) G.buffTimer = Math.max(0, G.buffTimer - dt);
+  if (G.shakeT > 0) G.shakeT = Math.max(0, G.shakeT - dt);
+  G.camZoom = damp(G.camZoom, 1, 9, dt);
+  if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
+  for (let i = 0; i < 5; i++) if (G.skillCds[i] > 0) G.skillCds[i] = Math.max(0, G.skillCds[i] - simDt);
+
+  G.ambients.forEach(a => {
+    a.x += a.vx * dt; a.y += a.vy * dt;
+    if (a.y < -8) { a.y = CH + 8; a.x = Math.random() * CW; }
+    if (a.x < -8) a.x = CW + 8;
+  });
+
+  // 主戰女武神物理
+  const homeX = G.heroX, homeY = CH * 0.72;
+  let targetX = homeX, targetY = homeY, targetTilt = Math.sin(nowSec * 3.5) * 0.03;
+
+  if (G.hT > 0) {
+    G.hT = Math.max(0, G.hT - dt);
+    const p = 1 - G.hT / Math.max(0.05, G.hDur);
+    if (G.hPhase === 'strike') { targetX = p < 0.55 ? G.hStrikeX : homeX; targetTilt = p < 0.5 ? 0.24 : -0.05; }
+    else if (G.hPhase === 'jump') {
+      targetX = p < 0.78 ? G.hStrikeX + 14 : homeX;
+      targetY = homeY - Math.sin(p * Math.PI) * 64;
+      targetTilt = -0.16 + p * 0.45;
+      if (G.hT === 0) { G.hSx = 1.22; G.hSy = 0.8; G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.74 + 24, color:'#fef08a', maxR: 52, life: 0.25, maxLife: 0.25 }); }
+    } else if (G.hPhase === 'dash') { targetX = p < 0.62 ? Math.min(CW * 0.70, G.hStrikeX + 64) : homeX; targetTilt = p < 0.6 ? 0.3 : -0.08; }
+    if (G.hT === 0) G.hPhase = 'idle';
+  } else if (G.runTrans > 0) {
+    targetTilt = 0.14; targetY = homeY - Math.abs(Math.sin(nowSec * 16)) * 8;
+    G.dustT += dt;
+    if (G.dustT >= 0.09) { G.dustT = 0; addParticles(G.hx - 14, CH * 0.76 + 18, '#fbbf24', 2, 42); }
+  }
+
+  const prevHx = G.hx, prevHy = G.hy;
+  G.hx = damp(G.hx, targetX, 18, dt); G.hy = damp(G.hy, targetY, 18, dt);
+  G.hTilt = damp(G.hTilt, targetTilt, 16, dt);
+  G.hSx = damp(G.hSx, 1, 13, dt); G.hSy = damp(G.hSy, 1, 13, dt);
+
+  if (Math.hypot(G.hx - prevHx, G.hy - prevHy) / dt > 150) {
+    G.heroTrail.push({ x: G.hx, y: G.hy, tilt: G.hTilt, life: 0.18 });
+    if (G.heroTrail.length > 5) G.heroTrail.shift();
+  }
+  for (let i = G.heroTrail.length - 1; i >= 0; i--) { G.heroTrail[i].life -= dt; if (G.heroTrail[i].life <= 0) G.heroTrail.splice(i, 1); }
+
+  // 副戰女武神（錯開站位在後上方）
+  const subHomeX = Math.max(36, G.heroX - 54), subHomeY = CH * 0.58;
+  if (G.subT > 0) {
+    G.subT = Math.max(0, G.subT - dt);
+    const sp = 1 - G.subT / 0.26;
+    G.subX = damp(G.subX, sp < 0.55 ? G.subStrikeX : subHomeX, 18, dt);
+    G.subTilt = damp(G.subTilt, sp < 0.5 ? 0.24 : -0.04, 16, dt);
+  } else {
+    G.subX = damp(G.subX, subHomeX, 10, dt);
+    G.subTilt = damp(G.subTilt, G.runTrans > 0 ? 0.12 : 0, 12, dt);
+  }
+  G.subY = damp(G.subY, subHomeY, 12, dt);
+
+  G.petX = damp(G.petX, Math.max(22, G.subX - 24), 6.5, dt);
+  G.petY = damp(G.petY, Math.max(66, G.subY - 34), 6.5, dt);
+  if (Math.random() < 0.45) { G.petTrail.push({ x: G.petX, y: G.petY + Math.sin(nowSec * 5.2) * 5 }); if (G.petTrail.length > 6) G.petTrail.shift(); }
+
+  if (G.autoChest) { G.autoChestTimer += dt; if (G.autoChestTimer >= 0.45) { G.autoChestTimer = 0; executeOpenChest(true); } }
+
+  if (G.autoBoss && G.data.bossFarmMode && !G.dungeon && G.reviveT <= 0) {
+    G.autoBossCd += dt;
+    if (G.autoBossCd >= 10) { G.autoBossCd = 0; triggerBossNow(); }
+  }
+
+  if (G.dungeon) {
+    G.dungeon.timeLeft -= dt;
+    const dg = DUNGEONS[G.dungeon.id];
+    document.getElementById('dungTimer').textContent = `⏱️ ${Math.max(0, G.dungeon.timeLeft).toFixed(1)}s`;
+    document.getElementById('dungStats').textContent = `已擊殺：${G.dungeon.kills}｜累計 ${dg.rewardLbl}：+${fmt(G.dungeon.reward)}`;
+    if (G.dungeon.timeLeft <= 0) finishDungeon(true);
+  } else if (G.data.wave === 5 && !G.data.bossFarmMode && G.reviveT <= 0) {
+    G.bossTimeLeft -= dt;
+    document.getElementById('bossTimer').textContent = `⏱️ ${Math.max(0, G.bossTimeLeft).toFixed(1)}s`;
+    if (G.bossTimeLeft <= 0) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('⏱️ 討伐超時！先強化後再挑戰 BOSS'); spawnWave(); }
+  }
+
+  const speedMult = (1 + (G.frenzy / 100) * 3.0) * (G.turbo ? 1.6 : 1.0);
+  updateSpeedAndCombo(speedMult);
+  if (G.reviveT <= 0) G.heroHp = Math.min(st.maxHp, G.heroHp + st.pet.healSec * st.petLv * dt);
+
+  if (G.reviveT > 0) {
+    G.reviveT -= dt;
+    if (G.reviveT <= 0) { G.heroHp = st.maxHp; spawnWave(); }
+  } else {
+    let anyAlive = false;
+    const maxMobX = CW - 54; // 右邊界防撞牆，絕不擠出畫面
+    G.mobs.forEach(m => {
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+      m.squash = damp(m.squash, 0, 14, dt);
+      if (m.dead) { m.x = Math.min(CW + 20, m.x + m.velX * dt); m.velX *= Math.pow(0.05, dt); m.tilt += 4.2 * dt; m.alpha = Math.max(0, m.alpha - dt * 3.0); return; }
+      anyAlive = true;
+      if (Math.abs(m.velX) > 1) { m.x = Math.min(maxMobX, m.x + m.velX * dt); m.velX *= Math.pow(0.0015, dt); }
+      m.tilt = damp(m.tilt, 0, 12, dt);
+      if (m.x > m.targetX + 2) m.x = damp(m.x, m.targetX, 6.8, dt);
+      else {
+        m.atkT -= simDt;
+        if (m.atkT <= 0) {
+          m.atkT = m.isBoss ? 1.55 : 2.15; m.velX -= 80;
+          if (Math.random() < st.counterRate) { G.counterShieldT = 0.35; playSfx('counter'); damageMob(m, st.atk * 1.45, st.critRate, true, 'COUNTER'); }
+          else {
+            const dmg = Math.max(1, Math.round(m.atk * (0.85 + Math.random() * 0.3)));
+            G.heroHp = Math.max(0, G.heroHp - dmg); G.heroHitFlash = 0.12;
+            addFloat(G.hx, G.hy - 20, `-${fmt(dmg)}`, '#fca5a5', 11, false);
+            if (G.heroHp <= 0) {
+              if (G.dungeon) { finishDungeon(false); return; }
+              if (G.data.wave === 5) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('💀 BOSS 太強！先開箱強化再戰'); }
+              else showToast('💀 體力耗盡，營地快速復活...');
+              G.reviveT = 2.0; syncCloud(false);
+            }
+          }
+        }
+      }
+    });
+
+    if (anyAlive) {
+      G.scrollX += 24 * simDt;
+      if (G.autoSkill) { for (let i = 0; i < 5; i++) if (G.skillCds[i] <= 0) { castSkill(i); break; } }
+      G.heroAtb += (1 / 0.90) * st.aspd * speedMult * dt;
+      if (G.heroAtb >= 1) { G.heroAtb = Math.min(0.35, G.heroAtb - 1); performBasicAttack(); }
+      if (st.subHero) {
+        G.subAtkCd -= dt * speedMult;
+        if (G.subAtkCd <= 0) { G.subAtkCd = 1.45; performSubAttack(); }
+      }
+      G.petAtkT += simDt;
+      if (G.petAtkT >= 1.5) {
+        G.petAtkT = 0;
+        const target = G.mobs.find(m => !m.dead);
+        if (target) { G.projectiles.push({ x: G.petX + 8, y: G.petY, target, color: st.pet.color, dmg: Math.round(st.atk * (0.45 + st.petLv * 0.08)) }); playSfx('pet'); }
+      }
+    } else {
+      G.scrollX += 260 * simDt; G.runTrans += simDt;
+      if (G.runTrans >= (G.dungeon ? 0.22 : 0.42)) {
+        G.runTrans = 0;
+        if (G.dungeon) spawnDungeonWave();
+        else {
+          if (!G.data.bossFarmMode) G.data.wave = G.data.wave >= 5 ? 1 : G.data.wave + 1;
+          else G.data.wave = (G.data.wave % 4) + 1;
+          G.heroHp = Math.min(st.maxHp, G.heroHp + Math.round(st.maxHp * 0.25));
+          spawnWave();
+        }
+      }
+    }
+  }
+
+  G.projectiles = G.projectiles.filter(pr => {
+    const dx = pr.target.x - pr.x, dy = (pr.target.y - 10) - pr.y, dist = Math.hypot(dx, dy);
+    if (dist < 14 || pr.target.dead) { if (!pr.target.dead) damageMob(pr.target, pr.dmg, st.critRate * 0.5, false, ''); addParticles(pr.x, pr.y, pr.color, 4, 70); return false; }
+    pr.x += (dx / dist) * 380 * dt; pr.y += (dy / dist) * 380 * dt; return true;
+  });
+  G.orbs = G.orbs.filter(o => { o.t += dt * 2.5; o.x = damp(o.x, o.tx, 8, dt); o.y = damp(o.y, o.ty, 8, dt); return o.t < 0.7; });
+  G.fxList = G.fxList.filter(f => { f.life -= dt; return f.life > 0; });
+  G.particles = G.particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 195 * dt; p.life -= dt; return p.life > 0; });
+  G.floats = G.floats.filter(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.life -= dt; return f.life > 0; });
+
+  renderCanvasFrame(nowSec);
+  updateSkillCdUI();
+
+  if ((G.uiDirty || G.gearDirty) && ts - G.lastUiMs >= 120) {
+    G.lastUiMs = ts; renderAllUI(G.gearDirty); G.uiDirty = false;
+  }
+  if ((G.dirty || G.pendingBroadcast) && !G.syncing && Date.now() - G.lastSyncMs >= 15000) syncCloud(false);
+}
+
+function renderCanvasFrame(nowSec) {
+  ctx.save();
+  if (G.camZoom > 1.001) { ctx.translate(CW * 0.5, CH * 0.55); ctx.scale(G.camZoom, G.camZoom); ctx.translate(-CW * 0.5, -CH * 0.55); }
+  if (G.shakeT > 0) ctx.translate((Math.random() - 0.5) * G.shakeP * 2, (Math.random() - 0.5) * G.shakeP * 2);
+  drawScene(nowSec); drawPet(nowSec); drawSubHero(nowSec); drawMonsters(nowSec); drawHero(nowSec); drawFx();
+  ctx.restore();
+}
+
+document.getElementById('stageWrap').addEventListener('pointerdown', e => {
+  if (!G.ready) return;
+  initAudio();
+  const rect = canvas.getBoundingClientRect();
+  G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34;
+  addParticles(e.clientX - rect.left, e.clientY - rect.top, '#fde047', 5, 100);
+});
+
+// ================= 11. 高效節流 UI 與雙女武神卡片 =================
+let renderedStyle = '';
+function buildSkillBarDOM(style) {
+  renderedStyle = style;
+  const list = SKILL_SETS[style].skills, lvs = (G.data && G.data.skillLv) || [1, 1, 1, 1, 1];
+  document.getElementById('skillBar').innerHTML = list.map((s, i) => `
+    <div class="sk-slot ready" id="sk_${i}" onclick="initAudio();castSkill(${i})">
+      <span class="sk-lv" id="sklv_${i}">L${lvs[i] || 1}</span>
+      <div class="sk-ico">${s.ico}</div>
+      <div class="sk-name">${s.name}</div>
+      <div class="sk-cd" id="skcd_${i}"></div>
+    </div>
+  `).join('') + `<button class="auto-btn ${G.autoSkill ? 'on' : ''}" id="autoBtn" onclick="toggleAutoSkill()">AUTO<br>${G.autoSkill ? '開啟' : '關閉'}</button>`;
+}
+
+function updateSkillCdUI() {
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById('sk_' + i), cdEl = document.getElementById('skcd_' + i);
+    if (!el) continue;
+    const cd = G.skillCds[i];
+    el.classList.toggle('on-cd', cd > 0); el.classList.toggle('ready', cd <= 0);
+    if (cd > 0) cdEl.textContent = cd.toFixed(1);
+  }
+}
+
+function toggleAutoSkill() {
+  G.autoSkill = !G.autoSkill;
+  const b = document.getElementById('autoBtn');
+  b.classList.toggle('on', G.autoSkill);
+  b.innerHTML = G.autoSkill ? 'AUTO<br>開啟' : 'AUTO<br>關閉';
+}
+
+function updateSpeedAndCombo(mult) {
+  const p = document.getElementById('speedPill');
+  p.classList.remove('hot', 'max');
+  if (mult >= 3.2) { p.textContent = `⚡ 極速 ${mult.toFixed(1)}x`; p.classList.add('max'); }
+  else if (mult >= 1.6) { p.textContent = `🔥 加速 ${mult.toFixed(1)}x`; p.classList.add('hot'); }
+  else p.textContent = `AUTO ${mult.toFixed(1)}x`;
+  const cb = document.getElementById('comboBox');
+  cb.classList.toggle('show', G.combo >= 2);
+  if (G.combo >= 2) document.getElementById('comboNum').textContent = G.combo;
+}
+
+function renderAllUI(forceGear = true) {
+  const d = G.data;
+  if (!d) return;
+  const st = calcDerived();
+
+  if (renderedStyle !== st.active.style) buildSkillBarDOM(st.active.style);
+  for (let i = 0; i < 5; i++) { const lvEl = document.getElementById('sklv_' + i); if (lvEl) lvEl.textContent = 'L' + ((d.skillLv && d.skillLv[i]) || 1); }
+
+  if (G.lastCp > 0 && st.cp > G.lastCp) {
+    const deltaEl = document.getElementById('cpDelta');
+    deltaEl.textContent = `▲ 戰力 +${fmt(st.cp - G.lastCp)}`;
+    deltaEl.classList.add('show');
+    clearTimeout(renderAllUI._cpT);
+    renderAllUI._cpT = setTimeout(() => deltaEl.classList.remove('show'), 1600);
+  }
+  G.lastCp = st.cp;
+
+  document.getElementById('pName').textContent = d.name;
+  document.getElementById('pLv').textContent = 'Lv.' + fmt(d.lv);
+  document.getElementById('pCp').textContent = fmt(st.cp);
+  document.getElementById('pGold').textContent = fmt(d.gold);
+  document.getElementById('pDia').textContent = fmt(d.diamonds);
+  document.getElementById('pStone').textContent = fmt(d.awakeningStones || 0);
+  document.getElementById('expFill').style.width = Math.min(100, (d.exp / expNeeded(d.lv)) * 100) + '%';
+
+  const heroKey = st.active.id + '_' + (st.subHero ? st.subHero.id : '');
+  if (G.lastHeroKeyUi !== heroKey) {
+    G.lastHeroKeyUi = heroKey;
+    const hImg = HERO_IMG_MAP[st.active.id];
+    const topAv = document.getElementById('topAvatar');
+    topAv.style.borderColor = RARITY[st.active.r].color;
+    topAv.innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
+
+    const hm = document.getElementById('heroMini');
+    hm.style.borderColor = RARITY[st.active.r].color;
+    document.getElementById('hmIco').innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
+    const subEl = document.getElementById('hmSubIco');
+    if (st.subHero && isValidImgUrl(HERO_IMG_MAP[st.subHero.id])) {
+      subEl.innerHTML = `<img class="art-thumb" src="${HERO_IMG_MAP[st.subHero.id]}" alt="">`;
+      subEl.style.display = 'block';
+    } else subEl.style.display = 'none';
+
+    document.getElementById('hmName').textContent = st.active.name;
+    document.getElementById('hmName').style.color = RARITY[st.active.r].color;
+    document.getElementById('hmStyle').textContent = st.subHero ? `💖${st.subHero.name}` : `${SKILL_SETS[st.active.style].name}｜變身`;
+  }
+  document.getElementById('hmStar').textContent = '★' + st.activeStar;
+
+  if (forceGear || G.gearDirty) {
+    G.gearDirty = false;
+    const wp = d.gears.weapon;
+    const wpEl = document.getElementById('mainWpSlot');
+    wpEl.style.borderColor = RARITY[wp.r].color;
+    wpEl.innerHTML = `<span style="font-size:19px;line-height:1;">🗡️</span><span style="font-size:8.5px;font-weight:900;color:${RARITY[wp.r].color};white-space:nowrap;">+${fmt(wp.lv)}</span>`;
+    document.getElementById('gear8Grid').innerHTML = GEAR_SLOTS.slice(1).map(s => {
+      const it = d.gears[s.key];
+      return `<div class="g-cell" id="gslot_${s.key}" style="border-color:${RARITY[it.r].color}" onclick="openGearInspect('${s.key}')">
+        <span>${s.ico}</span><span class="glv">+${fmt(it.lv)}</span></div>`;
+    }).join('');
+  }
+
+  document.getElementById('orbLvBtn').textContent = 'Lv.' + d.chestLv;
+  document.getElementById('orbCount').textContent = fmt(d.chests);
+
+  const tk = d.tickets || {};
+  document.getElementById('dotDungeon').classList.toggle('show', (tk.gold || 0) + (tk.dia || 0) + (tk.chest || 0) > 0);
+  document.getElementById('dotDaily').classList.toggle('show', !d.dailySigned);
+
+  const tl = d.talents || {};
+  const canTalent = TALENTS.some(t => { const lv = tl[t.key] || 0; return lv < t.max && (d.awakeningStones || 0) >= (1 + Math.floor(lv / 2)); });
+  document.getElementById('dotTalent').classList.toggle('show', canTalent);
+
+  const canUpAttr = d.gold >= getUpCost('atk') || d.gold >= getUpCost('hp') || d.gold >= getUpCost('spd');
+  const canUpSkill = (d.skillLv || [1,1,1,1,1]).some(lv => lv < 50 && d.gold >= getSkillUpCost(lv));
+  document.getElementById('dotUp').classList.toggle('show', canUpAttr || canUpSkill);
+
+  document.getElementById('dotGacha').classList.toggle('show', d.diamonds >= 500);
+  const ownedCnt = Object.keys(d.heroes || {}).length;
+  const hasCodex = CODEX_MILESTONES.some(m => ownedCnt >= m.count && !(d.codexClaimed && d.codexClaimed[m.count]));
+  document.getElementById('dotCodex').classList.toggle('show', hasCodex);
+  const nextPet = PETS.find(pt => !(d.pets && d.pets[pt.id]) && d.gold >= pt.cost);
+  document.getElementById('dotPet').classList.toggle('show', !!nextPet);
+
+  renderQuestBar();
+}
+
+// ================= 12. 彈窗系統 =================
+function openModal(id) {
+  initAudio(); closeModals();
+  document.getElementById(id).classList.add('open');
+  if (id === 'upgradeModal') renderUpgradeModal();
+  if (id === 'heroModal') renderHeroModal();
+  if (id === 'gachaModal') renderGachaHeader();
+  if (id === 'petModal') renderPetModal();
+  if (id === 'chestLvModal') renderChestLvModal();
+  if (id === 'dungeonModal') renderDungeonModal();
+  if (id === 'dailyModal') renderDailyModal();
+  if (id === 'talentModal') renderTalentModal();
+  if (id === 'rankModal') loadLeaderboard();
+  if (id === 'gmModal') initGmModal();
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+function copyShopOrder(packName, price) {
+  const txt = `【緋紅女武神 儲值申請】\n方案：${packName} (${price})\n玩家暱稱：${G.data ? G.data.name : ''}\n帳號尾碼：${UID.slice(-6)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      playSfx('equip'); showToast('✅ 已複製儲值單！請貼回 LINE 傳給管理員開通！');
+    }).catch(() => prompt('請複製以下訊息傳給 LINE 管理員：', txt));
+  } else prompt('請複製以下訊息傳給 LINE 管理員：', txt);
+}
+
+function openGearInspect(key) {
+  const meta = GEAR_SLOTS.find(s => s.key === key), it = G.data.gears[key], col = RARITY[it.r].color;
+  document.getElementById('giTitle').innerHTML = `${meta.ico} <span style="color:${col}">[${RARITY[it.r].label}] ${meta.name} +${fmt(it.lv)}</span>`;
+  document.getElementById('giBody').innerHTML = `
+    <div class="up-row" style="border-color:${col}">
+      <div>
+        <div style="font-size:13px;font-weight:900;">主屬性：${meta.stat === 'atk' ? '攻擊力 +' + fmt(it.power) : '最大生命 +' + fmt(it.power * 5)}</div>
+        <div style="font-size:12px;color:#7dd3fc;margin-top:4px;">隨機詞條：${SUB_LABELS[it.subType]} +${it.subVal}%</div>
+      </div><span style="font-size:26px;">${meta.ico}</span>
+    </div>`;
+  openModal('gearInspectModal');
+}
+
+function renderChestLvModal() {
+  const d = G.data, odds = getChestOdds(d.chestLv), cost = getChestUpgradeCost(d.chestLv), maxLv = d.chestLv >= 15;
+  document.getElementById('chestLvBody').innerHTML = `
+    <div class="up-row" style="border-color:#fde047">
+      <div><div style="font-size:14px;font-weight:900;color:#fef08a;">寶箱等級：Lv.${d.chestLv} / 15</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">累計開啟：${fmt(d.chestOpened)} 次（總機率 100.0%）</div></div>
+      <button class="up-btn" ${maxLv || d.gold < cost ? 'disabled' : ''} onclick="upgradeChestLv()">${maxLv ? '已滿級' : '升級 💰' + fmt(cost)}</button>
+    </div>
+    <div style="background:rgba(15,23,42,0.8);border-radius:11px;padding:10px;font-size:12px;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:4px;">
+      <div style="color:var(--r-N)">普通<br><b>${odds.N.toFixed(1)}%</b></div>
+      <div style="color:var(--r-R)">精良<br><b>${odds.R.toFixed(1)}%</b></div>
+      <div style="color:var(--r-SR)">史詩<br><b>${odds.SR.toFixed(1)}%</b></div>
+      <div style="color:var(--r-SSR)">神話<br><b>${odds.SSR.toFixed(1)}%</b></div>
+      <div style="color:var(--r-UR)">傳說<br><b>${odds.UR.toFixed(1)}%</b></div>
+    </div>`;
+}
+function upgradeChestLv() {
+  const d = G.data, cost = getChestUpgradeCost(d.chestLv);
+  if (d.chestLv >= 15 || d.gold < cost) return;
+  d.gold -= cost; d.chestLv += 1; G.dirty = true; playSfx('lvup');
+  showToast(`🔮 寶箱升級至 Lv.${d.chestLv}！`); renderAllUI(false); renderChestLvModal();
+}
+
+function switchUpTab(tab) {
+  G.upTab = tab;
+  document.getElementById('tabUpAttr').classList.toggle('active', tab === 'attr');
+  document.getElementById('tabUpSkill').classList.toggle('active', tab === 'skill');
+  renderUpgradeModal();
+}
+function setUpBatch(n) { G.upBatch = n; renderUpgradeModal(); }
+function getUpCost(type) {
+  const d = G.data, lv = type === 'atk' ? d.upAtk : type === 'hp' ? d.upHp : type === 'crit' ? d.upCrit : type === 'counter' ? (d.upCounter || 0) : d.upSpd;
+  return Math.round(55 * Math.pow(1.23, lv));
+}
+function getBatchCost(key, times) {
+  const d = G.data, baseLv = key === 'atk' ? d.upAtk : key === 'hp' ? d.upHp : key === 'crit' ? d.upCrit : key === 'counter' ? (d.upCounter || 0) : d.upSpd;
+  let total = 0; for (let i = 0; i < times; i++) total += Math.round(55 * Math.pow(1.23, baseLv + i)); return total;
+}
+function getSkillUpCost(lv) { return Math.round(140 * Math.pow(1.34, lv - 1)); }
+
+function renderUpgradeModal() {
+  const d = G.data, st = calcDerived();
+  if (G.upTab === 'skill') {
+    const list = SKILL_SETS[st.active.style].skills;
+    document.getElementById('upgradeList').innerHTML = `<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b>（技能等級跨流派共通保留）</div>` + list.map((s, i) => {
+      const lv = (d.skillLv && d.skillLv[i]) || 1, cost = getSkillUpCost(lv), maxed = lv >= 50;
+      const desc = s.fx === 'buff' ? `狂暴攻幅 +${Math.round((0.65 + (lv - 1) * 0.04) * 100)}%` : `傷害倍率 ${(s.mult * (1 + (lv - 1) * 0.1)).toFixed(1)}x`;
+      return `<div class="up-row">
+        <div><div style="font-weight:900;font-size:13px;">${s.ico} ${s.name} <span style="color:#7dd3fc">Lv.${lv}</span></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${desc}｜每級威力 +10%</div></div>
+        <button class="up-btn" ${maxed || d.gold < cost ? 'disabled' : ''} onclick="upgradeSkill(${i})">${maxed ? '已滿級' : '升級 💰' + fmt(cost)}</button>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  const rows = [
+    { key:'atk',     ico:'⚔️', name:'攻擊力', lv:d.upAtk,        val:`目前 ${fmt(st.atk)}`,                 desc:'每級基礎攻 +7', capped: false },
+    { key:'hp',      ico:'❤️', name:'生命值', lv:d.upHp,         val:`目前 ${fmt(st.maxHp)}`,               desc:'每級基礎血 +40', capped: false },
+    { key:'crit',    ico:'💥', name:'暴擊率', lv:d.upCrit,       val:`目前 ${(st.critRate*100).toFixed(1)}%`, desc:'上限 90%', capped: st.critRate >= 0.90 },
+    { key:'counter', ico:'🛡️', name:'反擊率', lv:d.upCounter||0, val:`目前 ${(st.counterRate*100).toFixed(1)}%`, desc:'上限 65%', capped: st.counterRate >= 0.65 },
+    { key:'spd',     ico:'⚡', name:'攻速',   lv:d.upSpd,        val:`目前 ${(st.aspd*100).toFixed(0)}%`,   desc:'每級攻速 +4%', capped: false }
+  ];
+  const bar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span style="font-size:11.5px;color:#cbd5e1;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b></span>
+    <div style="display:flex;gap:5px;">
+      <button class="close-btn" style="background:${G.upBatch===1?'#2563eb':'#334155'}" onclick="setUpBatch(1)">×1 單升</button>
+      <button class="close-btn" style="background:${G.upBatch===10?'#ea580c':'#334155'}" onclick="setUpBatch(10)">×10 連升</button>
+    </div></div>`;
+  document.getElementById('upgradeList').innerHTML = bar + rows.map(r => {
+    const cost = getBatchCost(r.key, G.upBatch), dis = r.capped || d.gold < cost;
+    return `<div class="up-row">
+      <div><div style="font-weight:900;font-size:13px;">${r.ico} ${r.name} <span style="color:#fde047">Lv.${r.lv}</span></div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${r.val}｜${r.desc}</div></div>
+      <button class="up-btn" ${dis ? 'disabled' : ''} onclick="buyUpgrade('${r.key}')">${r.capped ? '✅ 已滿級' : `+${G.upBatch} 💰${fmt(cost)}`}</button>
+    </div>`;
+  }).join('');
+}
+
+function buyUpgrade(key) {
+  const d = G.data, st = calcDerived();
+  if ((key === 'crit' && st.critRate >= 0.90) || (key === 'counter' && st.counterRate >= 0.65)) return;
+  const cost = getBatchCost(key, G.upBatch);
+  if (d.gold < cost) return;
+  d.gold -= cost;
+  if (key === 'atk') d.upAtk += G.upBatch;
+  if (key === 'hp') { d.upHp += G.upBatch; G.heroHp += 40 * G.upBatch; }
+  if (key === 'crit') d.upCrit += G.upBatch;
+  if (key === 'counter') d.upCounter = (d.upCounter || 0) + G.upBatch;
+  if (key === 'spd') d.upSpd += G.upBatch;
+  G.dirty = true; advanceQuest('up', G.upBatch); playSfx('equip');
+  renderAllUI(false); renderUpgradeModal();
+}
+
+function upgradeSkill(idx) {
+  const d = G.data;
+  if (!Array.isArray(d.skillLv)) d.skillLv = [1, 1, 1, 1, 1];
+  const lv = d.skillLv[idx] || 1, cost = getSkillUpCost(lv);
+  if (lv >= 50 || d.gold < cost) return;
+  d.gold -= cost; d.skillLv[idx] = lv + 1; G.dirty = true;
+  advanceQuest('up', 1); playSfx('equip'); renderAllUI(false); renderUpgradeModal();
+}
+
+function switchHeroTab(tab) {
+  G.heroTab = tab;
+  document.getElementById('tabHeroList').classList.toggle('active', tab === 'list');
+  document.getElementById('tabHeroCodex').classList.toggle('active', tab === 'codex');
+  renderHeroModal();
+}
+function renderHeroModal() {
+  const d = G.data, body = document.getElementById('heroModalBody');
+  if (G.heroTab === 'codex') {
+    const owned = Object.keys(d.heroes || {}).length;
+    body.innerHTML = `<div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:8px;">📖 目前已解鎖女武神：${owned} / ${HEROES.length} 位</div>` + CODEX_MILESTONES.map(m => {
+      const done = owned >= m.count, claimed = !!(d.codexClaimed && d.codexClaimed[m.count]);
+      return `<div class="up-row" style="border-color:${done && !claimed ? '#fde047' : '#334155'}">
+        <div><div style="font-weight:900;font-size:13px;">${m.title}</div>
+        <div style="font-size:11px;color:#7dd3fc;margin-top:2px;">獎勵：💎+${m.dia} 鑽石｜💠+${m.stones} 覺醒石</div></div>
+        <button class="up-btn ${done && !claimed ? 'green' : ''}" ${!done || claimed ? 'disabled' : ''} onclick="claimCodex(${m.count})">${claimed ? '✅已領' : (done ? '領取' : `${owned}/${m.count}`)}</button>
+      </div>`;
+    }).join('');
+    return;
+  }
+  const subId = resolveSubHero();
+  body.innerHTML = `<div style="font-size:11px;color:#f9a8d4;margin-bottom:8px;">💖 支援「雙女武神並肩作戰」：設定主戰＋副戰援護，兩位女角同時登陸戰場連攜突襲！</div><div class="hero-grid">` + HEROES.slice().reverse().map(h => {
+    const star = d.heroes[h.id] || 0, owned = star > 0, active = d.activeHero === h.id, isSub = subId === h.id, col = RARITY[h.r].color;
+    const imgUrl = HERO_IMG_MAP[h.id];
+    const artHtml = isValidImgUrl(imgUrl) ? `<img src="${imgUrl}" alt="">` : `<span style="font-size:36px;">${h.ico}</span>`;
+    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="h-badge" style="background:${col}">${h.r} ${RARITY[h.r].label}</span>
+        <span style="font-size:10.5px;color:#fde047;font-weight:800;">${owned ? '★' + star : '未解鎖'}</span>
+      </div>
+      <div class="h-art-box">${artHtml}</div>
+      <div style="font-size:12.5px;font-weight:900;">${h.name}</div>
+      <div style="font-size:10px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>
+      ${owned ? `<div class="h-btn-row">
+        <button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅ 主戰' : '⚡ 主戰'}</button>
+        <button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖 援護中' : '💖 援護'}</button>
+      </div>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}
+    </div>`;
+  }).join('') + `</div>`;
+}
+function claimCodex(cnt) {
+  const d = G.data, m = CODEX_MILESTONES.find(x => x.count === cnt);
+  if (!m || Object.keys(d.heroes || {}).length < cnt || (d.codexClaimed && d.codexClaimed[cnt])) return;
+  if (!d.codexClaimed) d.codexClaimed = {};
+  d.codexClaimed[cnt] = true; d.diamonds += m.dia; d.awakeningStones = (d.awakeningStones || 0) + m.stones;
+  G.dirty = true; playSfx('lvup'); showToast(`🎉 圖鑑獎勵：💎+${m.dia}｜💠+${m.stones}覺醒石！`);
+  renderAllUI(false); renderHeroModal();
+}
+function switchHero(hid) {
+  if (!G.data.heroes[hid]) return;
+  if (G.subHero === hid) G.subHero = G.data.activeHero;
+  G.data.activeHero = hid; G.skillCds = [0, 0, 0, 0, 0]; G.dirty = true; G.lastHeroKeyUi = '';
+  try { localStorage.setItem('valk_sub_' + UID, G.subHero); } catch (e) {}
+  const h = getHeroInfo(hid); playSfx('buff');
+  showToast(`✨ 主戰切換為【${h.name}】！`);
+  renderAllUI(false); renderHeroModal();
+}
+function setSubHero(hid) {
+  if (!G.data.heroes[hid] || hid === G.data.activeHero) return;
+  G.subHero = hid; G.lastHeroKeyUi = '';
+  try { localStorage.setItem('valk_sub_' + UID, hid); } catch (e) {}
+  const h = getHeroInfo(hid); playSfx('equip');
+  showToast(`💖【${h.name}】加入副戰援護！雙女武神並肩開戰！`);
+  renderAllUI(false); renderHeroModal();
+}
+function equipBestHero() {
+  let bestId = G.data.activeHero, bestScore = -1;
+  Object.keys(G.data.heroes).forEach(hid => {
+    const h = getHeroInfo(hid), sc = h.eqAtk * (1 + (G.data.heroes[hid] - 1) * 0.28);
+    if (sc > bestScore) { bestScore = sc; bestId = hid; }
+  });
+  switchHero(bestId); closeModals();
+}
+
+function renderPetModal() {
+  const d = G.data;
+  document.getElementById('petList').innerHTML = PETS.map(pt => {
+    const lv = (d.pets && d.pets[pt.id]) || 0, owned = lv > 0, active = d.activePet === pt.id;
+    const upCost = owned ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost, col = RARITY[pt.r].color;
+    return `<div class="up-row" style="border-color:${owned ? col : '#334155'}">
+      <div style="max-width:65%;">
+        <div style="font-weight:900;font-size:13px;color:${col}"><span class="pet-badge-ico" style="background:${col}33;border:1px solid ${col};">${pt.ico}</span>${pt.name} ${owned ? 'Lv.' + lv : ''}</div>
+        <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${pt.desc}（攻+${fmt(Math.round(pt.atkPct*(1+(Math.max(1,lv)-1)*0.22)))}%）</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:86px;">
+        ${owned ? `<button class="up-btn" style="padding:5px 8px;background:${active?'#10b981':'#2563eb'};color:#fff;box-shadow:none;" ${active?'disabled':''} onclick="selectPet('${pt.id}')">${active?'出戰中':'帶上戰場'}</button>
+        <button class="up-btn" style="padding:5px 8px;" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">升級 💰${fmt(upCost)}</button>`
+        : `<button class="up-btn" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">解鎖 💰${fmt(upCost)}</button>`}
+      </div></div>`;
+  }).join('');
+}
+function selectPet(pid) { G.data.activePet = pid; G.dirty = true; playSfx('equip'); renderPetModal(); renderAllUI(false); }
+function upgradePet(pid) {
+  const d = G.data, pt = getPetInfo(pid), lv = (d.pets && d.pets[pid]) || 0;
+  const cost = lv > 0 ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost;
+  if (d.gold < cost) return;
+  d.gold -= cost; d.pets[pid] = lv + 1; if (lv === 0) d.activePet = pid; G.dirty = true; playSfx('lvup');
+  renderPetModal(); renderAllUI(false);
+}
+
+function renderDailyModal() {
+  const d = G.data, curIdx = (d.loginStreak || 0) % 7, todayRew = DAILY_REWARDS[curIdx];
+  document.getElementById('dailyBody').innerHTML = `
+    <div class="gm-card" style="text-align:center;border-color:#fde047;">
+      <div style="font-size:14px;font-weight:900;color:#fef08a;">已累計簽到：${d.loginStreak || 0} 天（今日第 ${todayRew.day} 日獎勵）</div>
+      <div style="font-size:12.5px;color:#cbd5e1;margin:8px 0;">💎 +${todayRew.dia} 鑽石｜🔮 +${todayRew.chests} 裝備箱｜💠 +${todayRew.stones} 覺醒石</div>
+      <button class="up-btn green" style="width:100%;padding:10px;font-size:13px;" ${d.dailySigned ? 'disabled' : ''} onclick="claimDailySign()">${d.dailySigned ? '✅ 今日已簽到完畢' : '🎁 立即領取今日簽到補給'}</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">` + DAILY_REWARDS.map((r, i) => `
+      <div style="background:rgba(15,23,42,0.85);border:1.5px solid ${i===curIdx?'#fde047':'#334155'};border-radius:9px;padding:6px;text-align:center;font-size:10px;">
+        <b style="color:#fde047">第${r.day}天</b><br>💎${r.dia}<br>🔮${r.chests}
+      </div>`).join('') + `</div>`;
+}
+function claimDailySign() {
+  const d = G.data; if (d.dailySigned) return;
+  const r = DAILY_REWARDS[(d.loginStreak || 0) % 7];
+  d.dailySigned = true; d.loginStreak = (d.loginStreak || 0) + 1;
+  d.diamonds += r.dia; d.chests += r.chests; d.awakeningStones = (d.awakeningStones || 0) + r.stones;
+  G.dirty = true; playSfx('lvup'); showToast(`📅 簽到成功！💎+${r.dia}｜🔮+${r.chests}箱｜💠+${r.stones}`);
+  renderAllUI(false); renderDailyModal(); syncCloud(false);
+}
+
+function renderTalentModal() {
+  const d = G.data, tl = d.talents || { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
+  document.getElementById('talentBody').innerHTML = `<div style="font-size:12px;color:#e879f9;font-weight:900;margin-bottom:8px;">💠 持有覺醒石：${fmt(d.awakeningStones || 0)}（擊敗 BOSS、每升 5 級、簽到與鑽石副本獲得）</div>` + TALENTS.map(t => {
+    const lv = tl[t.key] || 0, cost = 1 + Math.floor(lv / 2), maxed = lv >= t.max;
+    return `<div class="up-row" style="border-color:#a855f7">
+      <div style="max-width:67%;">
+        <div style="font-weight:900;font-size:13px;">${t.ico} ${t.name} <span style="color:#e879f9">Lv.${lv}/${t.max}</span></div>
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${t.step}｜${t.desc}</div>
+      </div>
+      <button class="up-btn" ${maxed || (d.awakeningStones || 0) < cost ? 'disabled' : ''} onclick="upgradeTalent('${t.key}')">${maxed ? '已滿級' : '覺醒 💠' + cost}</button>
+    </div>`;
+  }).join('');
+}
+function upgradeTalent(key) {
+  const d = G.data, t = TALENTS.find(x => x.key === key);
+  if (!d.talents) d.talents = { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
+  const lv = d.talents[key] || 0, cost = 1 + Math.floor(lv / 2);
+  if (!t || lv >= t.max || (d.awakeningStones || 0) < cost) return;
+  d.awakeningStones -= cost; d.talents[key] = lv + 1; G.dirty = true; playSfx('lvup');
+  renderAllUI(false); renderTalentModal();
+}
+
+async function loadLeaderboard() {
+  const box = document.getElementById('rankBody');
+  box.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在同步全服最新戰力榜...</div>';
+  const res = await callApi('leaderboardV4');
+  if (!res || !res.ok) { box.innerHTML = `<div style="text-align:center;padding:20px;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
+  const medals = ['🥇', '🥈', '🥉'];
+  const head = `<div style="font-size:11.5px;color:#fde047;font-weight:800;margin-bottom:8px;">全服共 ${res.totalPlayers} 位冒險者｜你的目前排名：第 <b>${res.myRank || '-'}</b> 名</div>`;
+  box.innerHTML = head + (res.list.length ? res.list.map(it => {
+    const imgUrl = HERO_IMG_MAP[it.activeHero];
+    const av = isValidImgUrl(imgUrl) ? `<img class="art-thumb" src="${imgUrl}" alt="">` : '⚔️';
+    return `<div class="rank-row ${it.isMe ? 'me' : ''}">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="rank-num">${medals[it.rank - 1] || it.rank}</span>
+        <div class="rank-av">${av}</div>
+        <div><div style="font-size:12.5px;font-weight:900;">${it.name} ${it.isMe ? '<span style="color:#fde047">(你)</span>' : ''}</div>
+        <div style="font-size:10px;color:#94a3b8;">Lv.${fmt(it.lv)}｜關卡 ${it.stage}</div></div>
+      </div>
+      <div style="font-size:12.5px;font-weight:900;color:#fb923c;">⚡${fmt(it.cp)}</div>
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:18px;color:#94a3b8;">暫無排名紀錄</div>');
+}
+
+async function submitRedeemCode() {
+  const inp = document.getElementById('redeemInput'), btn = document.getElementById('btnRedeem');
+  const code = inp.value.trim();
+  if (!code) { showToast('⚠️ 請先輸入序號！'); return; }
+  btn.disabled = true; btn.textContent = '驗證中...';
+  const res = await callApi('redeemCode', { code });
+  btn.disabled = false; btn.textContent = '立即兌換';
+  if (!res || !res.ok) { showToast(res ? res.error : '❌ 兌換失敗'); return; }
+  inp.value = '';
+  if (res.state) { G.data = res.state; G.heroHp = calcDerived().maxHp; G.gearDirty = true; }
+  playSfx('legend'); showToast(res.msg); renderAllUI(true);
+}
+
+// ================= 13. 戲劇化 11 連抽 =================
+function renderGachaHeader() {
+  document.getElementById('gachaDia').textContent = fmt(G.data.diamonds);
+  document.getElementById('gachaTotal').textContent = G.data.totalPulls;
+  document.getElementById('btnPull1').disabled = G.gachaBusy || G.data.diamonds < 60;
+  document.getElementById('btnPull11').disabled = G.gachaBusy || G.data.diamonds < 500;
+}
+function rollOneHero(guaranteeSR) {
+  const r = Math.random() * 100;
+  let tier = 'N';
+  if (r < 2.8) tier = 'UR'; else if (r < 11) tier = 'SSR'; else if (r < 30 || guaranteeSR) tier = 'SR'; else if (r < 60) tier = 'R';
+  const pool = HEROES.filter(h => h.r === tier);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+async function triggerSlashReveal(hero) {
+  const ov = document.getElementById('lightningSlash'), art = document.getElementById('slashArt'), imgUrl = HERO_IMG_MAP[hero.id];
+  if (isValidImgUrl(imgUrl)) { art.src = imgUrl; art.style.display = 'block'; } else art.style.display = 'none';
+  document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
+  ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play');
+  playSfx('legend');
+  await new Promise(r => setTimeout(r, 680));
+}
+async function doGacha(count) {
+  if (G.gachaBusy) return;
+  const cost = count === 11 ? 500 : 60;
+  if (G.data.diamonds < cost) { showToast('💎 鑽石不足！挑戰鑽石試煉或輸入禮包碼'); return; }
+  initAudio(); G.gachaBusy = true; G.data.diamonds -= cost; G.data.totalPulls += count; G.dirty = true;
+  advanceQuest('pull', 1);
+
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const guar = (count === 11 && i === 10 && !results.some(x => RARITY[x.hero.r].rank >= 3));
+    const hero = rollOneHero(guar), isNew = !G.data.heroes[hero.id];
+    G.data.heroes[hero.id] = (G.data.heroes[hero.id] || 0) + 1;
+    results.push({ hero, isNew, star: G.data.heroes[hero.id] });
+    if (hero.r === 'UR') G.pendingBroadcast = `👑 歐皇降臨！【${G.data.name}】在召喚聖殿抽中 UR 傳說【${hero.name}】！`;
+  }
+  renderAllUI(false); renderGachaHeader();
+
+  document.getElementById('gachaFlex').innerHTML = results.map((item, idx) => {
+    const imgUrl = HERO_IMG_MAP[item.hero.id];
+    const visual = isValidImgUrl(imgUrl) ? `<img class="g-art" src="${imgUrl}" alt="">` : `<span style="font-size:${count===1?38:23}px;">${item.hero.ico}</span>`;
+    return `<div class="g-card ${count === 1 ? 'single' : ''}" id="gc_${idx}">
+      <div class="g-face g-back">🔮</div>
+      <div class="g-face g-front r-${item.hero.r}">
+        <span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>
+        ${visual}<span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span>
+        <span style="font-size:8px;color:#fde047">★${item.star}</span>
+      </div></div>`;
+  }).join('');
+
+  for (let i = 0; i < results.length; i++) {
+    const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
+    if (rank >= 4) {
+      el.classList.add('tease'); playSfx('tease'); await new Promise(r => setTimeout(r, 400));
+      el.classList.remove('tease'); await triggerSlashReveal(results[i].hero); el.classList.add('flipped');
+    } else if (rank === 3) {
+      el.classList.add('tease'); await new Promise(r => setTimeout(r, 200));
+      el.classList.remove('tease'); el.classList.add('flipped'); playSfx('lvup');
+    } else {
+      await new Promise(r => setTimeout(r, 60)); el.classList.add('flipped'); playSfx('flip');
+    }
+  }
+  document.getElementById('btnAutoHero').style.display = 'block';
+  G.gachaBusy = false; renderGachaHeader(); syncCloud(false);
+}
+
+// ================= 14. 專屬 GM 全服控管後台 =================
+function initGmModal() {
+  const heroOpts = HEROES.map(h => `<option value="${h.id}">[${h.r}] ${h.id} ${h.name}</option>`).join('');
+  document.getElementById('gmHeroSel').innerHTML = heroOpts;
+  document.getElementById('gmCodeHero').innerHTML = `<option value="">不附贈女角</option>` + heroOpts;
+  if (G.gmPin) {
+    document.getElementById('gmPinBox').style.display = 'none';
+    document.getElementById('gmMainBox').style.display = 'block';
+    gmRefreshData();
+  }
+}
+async function gmLogin() {
+  const pin = document.getElementById('gmPinInput').value.trim();
+  if (!pin) { showToast('⚠️ 請輸入管理密碼'); return; }
+  const res = await callApi('gmListAll', { pin });
+  if (!res || !res.ok) { showToast(res ? res.error : '❌ 驗證失敗'); return; }
+  G.gmPin = pin;
+  document.getElementById('gmPinBox').style.display = 'none';
+  document.getElementById('gmMainBox').style.display = 'block';
+  gmHydrateLists(res); showToast('👑 GM 權限已解鎖！');
+}
+async function gmRefreshData() {
+  if (!G.gmPin) return;
+  const res = await callApi('gmListAll', { pin: G.gmPin });
+  if (res && res.ok) { gmHydrateLists(res); showToast('🔄 已重新整理全服玩家資料'); }
+}
+function gmHydrateLists(res) {
+  G.gmPlayers = res.players || []; G.gmCodes = res.codes || [];
+  const prevUid = document.getElementById('gmPlayerSel').value;
+  document.getElementById('gmPlayerSel').innerHTML = G.gmPlayers.map(p =>
+    `<option value="${p.uid}">${p.banned ? '[停權] ' : ''}${p.name} (Lv.${fmt(p.lv)}｜💎${fmt(p.diamonds)})</option>`
+  ).join('');
+  if (prevUid && G.gmPlayers.some(p => p.uid === prevUid)) document.getElementById('gmPlayerSel').value = prevUid;
+  gmRenderSelectedPlayer(); gmRenderCodeList();
+}
+function switchGmTab(tab) {
+  ['players', 'codes', 'broad'].forEach(k => {
+    document.getElementById('tabGm' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === tab);
+    document.getElementById('gmPane' + k.charAt(0).toUpperCase() + k.slice(1)).style.display = k === tab ? 'block' : 'none';
+  });
+}
+function gmRenderSelectedPlayer() {
+  const uid = document.getElementById('gmPlayerSel').value, p = G.gmPlayers.find(x => x.uid === uid);
+  if (!p) { document.getElementById('gmPlayerInfo').textContent = '尚無玩家資料'; return; }
+  const hList = Object.keys(p.heroes || {}).map(k => `${k}★${p.heroes[k]}`).join('、');
+  document.getElementById('gmPlayerInfo').innerHTML = `
+    <div><b style="color:#fde047">${p.name}</b> ${p.banned ? '<span style="color:#f43f5e">[已封鎖]</span>' : '<span style="color:#4ade80">[正常]</span>'}｜UID尾碼：${p.uid.slice(-6)}</div>
+    <div>⚡戰力 ${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜版本 v${p.adminVer}</div>
+    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${p.stones}石</div>
+    <div style="font-size:10.5px;color:#94a3b8;">持有女角：${hList || '無'}</div>`;
+  const banBtn = document.getElementById('gmBanBtn');
+  banBtn.textContent = p.banned ? '🔓 解除封鎖' : '🚫 封鎖帳號';
+  banBtn.className = p.banned ? 'up-btn green' : 'up-btn';
+}
+async function gmExecModify(ops) {
+  const targetUid = document.getElementById('gmPlayerSel').value;
+  if (!targetUid) return;
+  const res = await callApi('gmModifyPlayer', { pin: G.gmPin, targetUid, ops });
+  if (!res || !res.ok) { showToast(res ? res.error : '❌ 操作失敗'); return; }
+  showToast(res.msg);
+  if (targetUid === UID && res.updatedState) { G.data = res.updatedState; G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = ''; renderAllUI(true); }
+  gmRefreshData();
+}
+function gmApplyResources(refillOnly) {
+  if (refillOnly) { gmExecModify({ refillTickets: true }); return; }
+  const ops = {
+    diaDelta: Number(document.getElementById('gmDiaDelta').value) || 0,
+    goldDelta: Number(document.getElementById('gmGoldDelta').value) || 0,
+    chestDelta: Number(document.getElementById('gmChestDelta').value) || 0,
+    stoneDelta: Number(document.getElementById('gmStoneDelta').value) || 0,
+    lvSet: Number(document.getElementById('gmLvSet').value) || 0,
+    stageSet: Number(document.getElementById('gmStageSet').value) || 0
+  };
+  ['gmDiaDelta','gmGoldDelta','gmChestDelta','gmStoneDelta','gmLvSet','gmStageSet'].forEach(id => document.getElementById(id).value = '');
+  gmExecModify(ops);
+}
+function gmHeroOp(mode) {
+  const hid = document.getElementById('gmHeroSel').value, star = Number(document.getElementById('gmHeroStar').value) || 1;
+  if (mode === 'add') gmExecModify({ addHeroId: hid, addHeroStar: star }); else gmExecModify({ removeHeroId: hid });
+}
+function gmToggleBan() {
+  const p = G.gmPlayers.find(x => x.uid === document.getElementById('gmPlayerSel').value);
+  if (!p) return;
+  if (!p.banned && p.uid === UID) { showToast('⚠️ 無法封鎖管理員自己'); return; }
+  gmExecModify({ banned: !p.banned, banReason: '管理員已暫停此帳號權限' });
+}
+function gmResetPlayer() {
+  if (!confirm('確定要將此玩家的所有進度、資源與女角重置回 Lv.1 嗎？')) return;
+  gmExecModify({ resetAll: true });
+}
+async function gmDeletePlayer() {
+  const targetUid = document.getElementById('gmPlayerSel').value;
+  if (!targetUid || targetUid === UID) { showToast('⚠️ 無法刪除管理員自己'); return; }
+  if (!confirm('⚠️ 警告：將徹底刪除此玩家試算表存檔並強制踢線，確定執行？')) return;
+  const res = await callApi('gmDeletePlayer', { pin: G.gmPin, targetUid });
+  showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 刪除失敗'));
+  gmRefreshData();
+}
+async function gmCreateCode() {
+  const cfg = {
+    code: document.getElementById('gmCodeId').value.trim(), title: document.getElementById('gmCodeTitle').value.trim(),
+    dia: Number(document.getElementById('gmCodeDia').value) || 0, gold: Number(document.getElementById('gmCodeGold').value) || 0,
+    chests: Number(document.getElementById('gmCodeChest').value) || 0, stones: Number(document.getElementById('gmCodeStone').value) || 0,
+    heroId: document.getElementById('gmCodeHero').value, maxUses: Number(document.getElementById('gmCodeUses').value) || 1
+  };
+  const res = await callApi('gmCreateCode', { pin: G.gmPin, cfg });
+  showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 建立失敗'));
+  if (res && res.ok) { document.getElementById('gmCodeId').value = ''; gmRefreshData(); }
+}
+function gmRenderCodeList() {
+  document.getElementById('gmCodeList').innerHTML = G.gmCodes.map(c => `
+    <div class="up-row">
+      <div style="font-size:11px;">
+        <b style="color:#fde047;font-size:12.5px;">${c.code}</b>（${c.title}）｜剩餘 <b>${c.remain}</b> 次<br>
+        <span style="color:#94a3b8;">💎${fmt(c.dia)} 💰${fmt(c.gold)} 🔮${c.chests} 💠${c.stones} ${c.heroId ? '👑'+c.heroId : ''}</span>
+      </div>
+      <button class="up-btn danger" style="min-width:54px;padding:6px;" onclick="gmDeleteCode('${c.code}')">刪除</button>
+    </div>`).join('');
+}
+async function gmDeleteCode(code) {
+  const res = await callApi('gmDeleteCode', { pin: G.gmPin, code });
+  showToast(res && res.ok ? res.msg : '❌ 刪除失敗');
+  gmRefreshData();
+}
+async function gmSendBroadcast() {
+  const msg = document.getElementById('gmBroadInput').value.trim();
+  if (!msg) return;
+  const res = await callApi('gmBroadcast', { pin: G.gmPin, msg });
+  showToast(res && res.ok ? res.msg : '❌ 發送失敗');
+  if (res && res.ok) { document.getElementById('gmBroadInput').value = ''; updateTicker(res.broadcasts); }
+}
+
+// ================= 15. 雲端同步（含防卡死機制）與啟動 =================
+async function syncCloud(showMsg) {
+  if (!G.ready || G.syncing) return;
+  G.syncing = true; G.lastSyncMs = Date.now();
+  const btn = document.getElementById('syncBtn');
+  btn.textContent = '⏳';
+
+  const payload = { ...G.data, cp: calcDerived().cp };
+  const bMsg = G.pendingBroadcast; G.pendingBroadcast = '';
+
+  const res = await callApi('syncGameV4', { state: payload, broadcast: bMsg });
+  G.syncing = false;
+  if (!res || !res.ok) {
+    btn.textContent = '⚠️';
+    if (showMsg) showToast(res ? res.error : '⚠️ 存檔連線不穩，稍後自動重試');
+    return;
+  }
+  G.dirty = false;
+  btn.textContent = '☁️';
+  if (res.broadcasts) updateTicker(res.broadcasts);
+  if (res.forceDeleted) { showBanScreen('帳號存檔已被管理員清除', '請關閉視窗後重新進入即可重新開始冒險。'); return; }
+  if (res.forceReload && res.state) {
+    G.data = res.state;
+    if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
+    G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = '';
+    renderAllUI(true); showToast('🔄 已即時同步管理員調整的帳號資料！');
+    return;
+  }
+  if (showMsg) showToast('☁️ 進度已安全同步至雲端試算表！');
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && G.dirty) syncCloud(false);
+});
+
+window.onload = async () => {
+  resizeCanvas();
+  Object.values(ART_ASSETS).forEach(url => loadImg(url));
+
+  UID = await resolveUid();
+  if (!UID) { showToast('⚠️ 請從 LINE 聊天室輸入「動畫打怪」點擊按鈕開啟！'); return; }
+
+  // 還原本地快捷開關設定
+  try {
+    G.autoBoss = localStorage.getItem('valk_autoboss_' + UID) === '1';
+    G.turbo = localStorage.getItem('valk_turbo_' + UID) === '1';
+  } catch (e) {}
+  const ab = document.getElementById('autoBossPill');
+  ab.classList.toggle('on', G.autoBoss);
+  ab.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
+  const tb = document.getElementById('turboPill');
+  tb.classList.toggle('spd-on', G.turbo);
+  tb.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
+
+  const res = await callApi('getGameV4');
+  if (!res || !res.ok) { showToast(res ? res.error : '❌ 載入存檔失敗'); return; }
+  if (res.broadcasts) updateTicker(res.broadcasts);
+  G.isAdmin = !!res.isAdmin;
+  if (G.isAdmin) document.getElementById('gmBtn').style.display = 'flex';
+
+  G.data = res.state;
+  if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
+
+  resolveSubHero();
+  G.heroHp = calcDerived().maxHp;
+  G.lastCp = calcDerived().cp;
+  G.hx = G.heroX; G.hy = CH * 0.72;
+  G.subX = Math.max(36, G.heroX - 54); G.subY = CH * 0.58;
+  G.petX = Math.max(22, G.subX - 24); G.petY = Math.max(66, G.subY - 34);
+  G.lastSyncMs = Date.now();
+  G.ready = true;
+
+  spawnWave();
+  renderAllUI(true);
+
+  if (res.offlineReward) {
+    const r = res.offlineReward;
+    document.getElementById('offlineBody').innerHTML = `
+      <div style="text-align:center;font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">
+        離線自動掛機 <b style="color:#fde047">${r.mins} 分鐘</b>，共斬殺 <b>${fmt(r.kills)}</b> 隻魔物！
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12.5px;font-weight:900;">
+        <div class="gm-card" style="margin:0;color:#fde047;">💰 金幣 +${fmt(r.gold)}</div>
+        <div class="gm-card" style="margin:0;color:#38bdf8;">💎 鑽石 +${fmt(r.diamonds)}</div>
+        <div class="gm-card" style="margin:0;color:#c084fc;">🔮 裝備箱 +${fmt(r.chests)}</div>
+        <div class="gm-card" style="margin:0;color:#e879f9;">💠 覺醒石 +${r.stones}</div>
+      </div>`;
+    openModal('offlineModal');
+  } else {
+    showToast('🔥 V4.3 滿版無橫幅引擎就緒！支援 2 倍極速與 ×50 連開！');
+  }
+  requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
