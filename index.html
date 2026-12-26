@@ -31,7 +31,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* 1. 頂部戰力與資源列（清爽不重疊） */
+    /* 1. 頂部戰力與資源列 */
     .top-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 4px;
       padding: 7px 7px 6px; background: linear-gradient(180deg, #17213a, #0b101e);
@@ -45,9 +45,14 @@
       display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
     }
     .prof-meta { flex: 1 1 auto; min-width: 0; }
-    .prof-top { display: flex; align-items: center; gap: 4px; }
-    .prof-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48px; }
-    .lv-tag { background: linear-gradient(135deg, #fde047, #d97706); color: #1c1917; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+    .prof-top { display: flex; align-items: center; gap: 3px; }
+    .prof-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46px; }
+    .vip-tag {
+      display: none; background: linear-gradient(135deg, #f43f5e, #d97706); color: #fef08a;
+      font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 4px;
+      border: 1px solid #fde047; white-space: nowrap; flex-shrink: 0;
+    }
+    .lv-tag { background: linear-gradient(135deg, #fde047, #d97706); color: #1c1917; font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
     .cp-row { font-size: 10.5px; font-weight: 900; color: #fb923c; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .curr-grp { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
@@ -55,19 +60,20 @@
       background: rgba(9, 13, 24, 0.92); border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 99px; padding: 2px 5px; font-size: 10px; font-weight: 800;
       display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums;
-      max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .mini-btn {
       width: 25px; height: 25px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.28);
       background: #1e293b; color: #e2e8f0; font-size: 11.5px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
     }
+    /* GM 按鈕預設完全隱藏，非管理員載入後直接從 DOM 銷毀 */
     .gm-btn {
       display: none; background: linear-gradient(135deg, #f43f5e, #b91c1c);
       border-color: #fde047; color: #fef08a; font-weight: 900; font-size: 10px;
       width: auto; padding: 0 6px; box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
     }
 
-    /* 1.5 全服金色淡入輪播跑馬燈 */
+    /* 1.5 全服輪播跑馬燈 */
     .ticker-bar {
       height: 22px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(250, 204, 21, 0.18);
       display: flex; align-items: center; overflow: hidden; padding: 0 8px; gap: 6px; flex-shrink: 0;
@@ -80,6 +86,18 @@
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
     .ticker-txt.fade { opacity: 0; transform: translateY(5px); }
+
+    /* 全服緊急置頂大橫幅（GM 推播時觸發） */
+    .urgent-banner {
+      position: fixed; top: 44px; left: 50%; transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 20px); max-width: 460px; z-index: 175;
+      background: linear-gradient(90deg, #7f1d1d, #dc2626, #991b1b);
+      border: 2px solid #fde047; border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 10px 30px rgba(220, 38, 38, 0.75);
+      display: flex; align-items: center; gap: 8px;
+      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.3s; opacity: 0; pointer-events: none;
+    }
+    .urgent-banner.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
 
     /* 2. 動作級 Canvas 割草戰場 */
     .stage-wrap { position: relative; flex: 1; min-height: 185px; overflow: hidden; background: #060912; cursor: pointer; }
@@ -100,7 +118,6 @@
     .speed-pill.hot { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.9); }
     .speed-pill.max { border-color: #fde047; color: #fef08a; background: linear-gradient(90deg, #dc2626, #ea580c); }
 
-    /* 戰力飆升懸浮膠囊（移至戰場內左上，不再擋跑馬燈） */
     .cp-delta {
       position: absolute; left: 54px; top: 32px; z-index: 12; pointer-events: none;
       background: rgba(6, 78, 59, 0.92); border: 1px solid #4ade80; border-radius: 99px;
@@ -110,7 +127,6 @@
     }
     .cp-delta.show { opacity: 1; transform: translateY(0); }
 
-    /* 戰場快捷控制膠囊（2倍速 ＋ 自動打王） */
     .ctrl-pills {
       position: absolute; top: 30px; right: 54px; z-index: 7;
       display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
@@ -122,7 +138,6 @@
     .ctrl-pill.on { background: rgba(185, 28, 28, 0.9); border-color: #fde047; color: #fef08a; }
     .ctrl-pill.spd-on { background: linear-gradient(90deg, #0284c7, #7c3aed); border-color: #7dd3fc; color: #fff; }
 
-    /* 戰場左右兩側懸浮快捷入口 */
     .side-dock { position: absolute; top: 34px; z-index: 7; display: flex; flex-direction: column; gap: 6px; }
     .side-dock.left { left: 7px; }
     .side-dock.right { right: 7px; }
@@ -135,9 +150,8 @@
     .side-btn:active { transform: scale(0.92); }
     .side-btn .si { font-size: 15px; line-height: 1; }
     .side-btn .sl { font-size: 8.5px; font-weight: 900; margin-top: 1px; color: #fef08a; }
-    .side-btn.vip { border-color: #f43f5e; background: linear-gradient(160deg, rgba(136,19,55,0.88), rgba(15,23,42,0.9)); }
+    .side-btn.vip { border-color: #f43f5e; background: linear-gradient(160deg, rgba(136,19,55,0.9), rgba(15,23,42,0.92)); box-shadow: 0 0 10px rgba(244,63,94,0.45); }
 
-    /* BOSS 血條 / 副本計時 / 重試 */
     .boss-bar {
       position: absolute; top: 32px; left: 50%; transform: translateX(-50%); width: 56%;
       display: none; pointer-events: none; text-align: center; z-index: 6;
@@ -268,7 +282,7 @@
     .dbtn-sell { background: #475569; }
     .dbtn-eq { background: linear-gradient(180deg, #22c55e, #15803d); box-shadow: 0 3px 0 #14532d; }
 
-    /* 5. 底部導覽列 ＋ 中央裝備球（支援 ×1/×10/×50） */
+    /* 5. 底部導覽列 ＋ 中央裝備球 */
     .bottom-nav {
       padding: 6px 8px 10px; background: linear-gradient(180deg, #10182b, #060912);
       border-top: 1px solid rgba(245, 197, 66, 0.3); flex-shrink: 0;
@@ -322,7 +336,7 @@
 
     /* Toast */
     .toast {
-      position: fixed; top: 50px; left: 50%; transform: translateX(-50%); z-index: 180;
+      position: fixed; top: 50px; left: 50%; transform: translateX(-50%); z-index: 185;
       background: rgba(15, 23, 42, 0.96); border: 1px solid #fde047; color: #fef08a;
       padding: 6px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
       pointer-events: none; opacity: 0; transition: opacity 0.22s; white-space: nowrap;
@@ -331,7 +345,7 @@
     }
     .toast.show { opacity: 1; }
 
-    /* 彈窗與分頁標籤 */
+    /* 彈窗與元件 */
     .modal {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(5px);
       display: none; align-items: flex-end; justify-content: center; z-index: 95;
@@ -353,7 +367,7 @@
     .tab-bar { display: flex; gap: 6px; margin-bottom: 10px; }
     .tab-btn {
       flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155;
-      border-radius: 9px; padding: 7px 6px; font-size: 12px; font-weight: 900; cursor: pointer;
+      border-radius: 9px; padding: 7px 6px; font-size: 11.5px; font-weight: 900; cursor: pointer;
     }
     .tab-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border-color: #60a5fa; }
 
@@ -365,25 +379,38 @@
     .up-btn {
       background: linear-gradient(180deg, #fde047, #d97706); color: #1c1917; border: none;
       border-radius: 8px; padding: 7px 10px; font-weight: 900; font-size: 11px;
-      box-shadow: 0 3px 0 #92400e; cursor: pointer; min-width: 82px; flex-shrink: 0;
+      box-shadow: 0 3px 0 #92400e; cursor: pointer; min-width: 78px; flex-shrink: 0;
     }
     .up-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: default; }
     .up-btn.danger { background: linear-gradient(180deg, #f43f5e, #be123c); color: #fff; box-shadow: 0 3px 0 #881337; }
     .up-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
     .up-btn.green { background: linear-gradient(180deg, #34d399, #059669); color: #052e16; box-shadow: 0 3px 0 #064e3b; }
+    .up-btn.purple { background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; box-shadow: 0 3px 0 #581c87; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .chip-btn {
+      flex: 1; min-width: 64px; background: #1e293b; border: 1px solid #475569; color: #fde047;
+      border-radius: 8px; padding: 5px 6px; font-size: 10.5px; font-weight: 900; cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+
+    /* VIP 進度條與首儲標籤 */
+    .vip-card {
+      background: linear-gradient(135deg, #3b0764, #1e1b4b 60%, #450a0a);
+      border: 1.5px solid #fde047; border-radius: 12px; padding: 10px; margin-bottom: 9px;
+    }
+    .vip-track { height: 8px; background: rgba(0,0,0,0.65); border-radius: 99px; overflow: hidden; margin: 6px 0; border: 1px solid rgba(253,224,71,0.35); }
+    .vip-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde047, #f43f5e); transition: width 0.25s; }
+    .double-badge {
+      display: inline-block; background: linear-gradient(90deg, #dc2626, #ea580c); color: #fef08a;
+      font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle;
+    }
 
     .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .h-card {
-      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155; border-radius: 12px;
-      padding: 8px; display: flex; flex-direction: column; gap: 4px;
-    }
+    .h-card { background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
     .h-card.locked { opacity: 0.45; filter: grayscale(0.8); }
     .h-badge { font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; color: #090d16; }
-    .h-art-box {
-      height: 102px; border-radius: 9px;
-      background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(9,13,24,0.9));
-      display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 2px 0;
-    }
+    .h-art-box { height: 102px; border-radius: 9px; background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(9,13,24,0.9)); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 2px 0; }
     .h-art-box img { height: 98px; width: 98px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.85)); }
     .h-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; }
     .h-btn { width: 100%; border: none; border-radius: 8px; padding: 6px 4px; font-size: 10.5px; font-weight: 900; cursor: pointer; background: #2563eb; color: #fff; }
@@ -393,10 +420,7 @@
     .h-btn:disabled { opacity: 0.7; cursor: default; }
 
     /* 11 連抽卡 */
-    .gacha-banner {
-      background: radial-gradient(circle at 50% 20%, #7e22ce 0%, #3b0764 55%, #11081f 100%);
-      border: 1.5px solid #f0abfc; border-radius: 13px; padding: 10px; text-align: center;
-    }
+    .gacha-banner { background: radial-gradient(circle at 50% 20%, #7e22ce 0%, #3b0764 55%, #11081f 100%); border: 1.5px solid #f0abfc; border-radius: 13px; padding: 10px; text-align: center; }
     .gacha-btns { display: grid; grid-template-columns: 1fr 1.45fr; gap: 8px; margin-top: 9px; }
     .pull-btn { border: none; border-radius: 11px; padding: 10px 6px; font-weight: 900; font-size: 13px; color: #fff; cursor: pointer; }
     .pull-1 { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 4px 0 #075985; }
@@ -404,19 +428,12 @@
     .pull-btn:disabled { opacity: 0.45; }
 
     .gacha-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; perspective: 900px; }
-    .g-card {
-      width: calc(25% - 5px); height: 92px; border-radius: 10px; position: relative;
-      transform-style: preserve-3d; transform: rotateY(180deg);
-      transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.2, 1);
-    }
+    .g-card { width: calc(25% - 5px); height: 92px; border-radius: 10px; position: relative; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.2, 1); }
     .g-card.single { width: 124px; height: 146px; }
     .g-card.tease { animation: cardTease 0.38s ease-in-out infinite; box-shadow: 0 0 22px #fde047, 0 0 36px #f43f5e; }
     @keyframes cardTease { 0%,100%{transform:rotateY(180deg) scale(1.06)} 50%{transform:rotateY(180deg) scale(1.16) rotate(2deg)} }
     .g-card.flipped { transform: rotateY(0deg); }
-    .g-face {
-      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px; text-align: center;
-    }
+    .g-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px; text-align: center; }
     .g-back { transform: rotateY(180deg); background: linear-gradient(135deg, #312e81, #0f172a); border: 1.5px solid #818cf8; font-size: 22px; }
     .g-front { background: #0f172a; border: 2px solid #4ade80; }
     .g-front.r-N { border-color: var(--r-N); background: linear-gradient(180deg, #052e16, #0f172a); }
@@ -425,61 +442,34 @@
     .g-front.r-SSR { border-color: var(--r-SSR); background: linear-gradient(180deg, #7c2d12, #0f172a); box-shadow: 0 0 15px rgba(251, 146, 60, 0.85); }
     .g-front.r-UR { border-color: var(--r-UR); background: linear-gradient(180deg, #881337, #1c050d); box-shadow: 0 0 22px rgba(244, 63, 94, 1); }
 
-    /* 排行與表單 */
-    .rank-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px;
-      padding: 8px 10px; margin-bottom: 6px;
-    }
+    /* 排行與 GM 表單 */
+    .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
     .rank-row.me { border-color: #fde047; background: rgba(120, 53, 15, 0.3); }
     .rank-num { width: 26px; text-align: center; font-weight: 900; font-size: 14px; }
     .rank-av { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; border: 1.5px solid #64748b; background: #0f172a; flex-shrink: 0; }
-    .f-input {
-      width: 100%; background: #090d18; border: 1.5px solid #475569; border-radius: 9px;
-      color: #f8fafc; padding: 8px 10px; font-size: 13px; font-weight: 700; outline: none;
-    }
+    .f-input { width: 100%; background: #090d18; border: 1.5px solid #475569; border-radius: 9px; color: #f8fafc; padding: 7px 9px; font-size: 12.5px; font-weight: 700; outline: none; }
     .f-input:focus { border-color: #fde047; }
     .gm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px; }
-    .gm-label { font-size: 10.5px; color: #94a3b8; font-weight: 800; margin-bottom: 3px; display: block; }
-    .gm-card { background: rgba(9, 13, 24, 0.72); border: 1px solid #334155; border-radius: 11px; padding: 10px; margin-bottom: 8px; }
+    .gm-label { font-size: 10px; color: #94a3b8; font-weight: 800; margin-bottom: 3px; display: block; }
+    .gm-card { background: rgba(9, 13, 24, 0.72); border: 1px solid #334155; border-radius: 11px; padding: 9px; margin-bottom: 8px; }
 
     /* 特效覆蓋層 */
-    .lightning-slash {
-      position: fixed; inset: 0; z-index: 160; pointer-events: none; opacity: 0;
-      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.94) 0%, rgba(244, 63, 94, 0.88) 46%, rgba(15, 23, 42, 0.96) 100%);
-    }
+    .lightning-slash { position: fixed; inset: 0; z-index: 160; pointer-events: none; opacity: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: radial-gradient(circle, rgba(255, 255, 255, 0.94) 0%, rgba(244, 63, 94, 0.88) 46%, rgba(15, 23, 42, 0.96) 100%); }
     .lightning-slash.play { animation: slashReveal 0.95s ease-out forwards; }
     @keyframes slashReveal { 0%{opacity:0} 10%{opacity:1} 26%{opacity:0.35} 40%{opacity:1} 100%{opacity:0} }
     .slash-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .slash-art { position: relative; z-index: 2; width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 0 24px #fef08a); }
     .slash-txt { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #fef08a; text-shadow: 0 0 24px #ef4444, 0 4px 10px #000; letter-spacing: 3px; text-align: center; }
 
-    .cutin-wrap {
-      position: fixed; left: 0; right: 0; top: 18%; height: 114px; z-index: 140;
-      pointer-events: none; overflow: hidden; display: none;
-      clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%);
-      background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%);
-      border-top: 2.5px solid #fef08a; border-bottom: 2.5px solid #fef08a;
-      box-shadow: 0 0 36px var(--ci-col, #f43f5e);
-    }
+    .cutin-wrap { position: fixed; left: 0; right: 0; top: 18%; height: 114px; z-index: 140; pointer-events: none; overflow: hidden; display: none; clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%); border-top: 2.5px solid #fef08a; border-bottom: 2.5px solid #fef08a; box-shadow: 0 0 36px var(--ci-col, #f43f5e); }
     .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; animation: cutinAnim 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes cutinAnim {
-      0% { opacity: 0; transform: translateX(-100%) skewX(-12deg); }
-      18% { opacity: 1; transform: translateX(0) skewX(0); }
-      78% { opacity: 1; transform: translateX(0) scale(1.03); }
-      100% { opacity: 0; transform: translateX(65%) scale(1.08); }
-    }
+    @keyframes cutinAnim { 0% { opacity: 0; transform: translateX(-100%) skewX(-12deg); } 18% { opacity: 1; transform: translateX(0) skewX(0); } 78% { opacity: 1; transform: translateX(0) scale(1.03); } 100% { opacity: 0; transform: translateX(65%) scale(1.08); } }
     .cutin-art { height: 130px; width: 130px; object-fit: contain; filter: drop-shadow(0 0 14px #fff); transform: scale(1.06); }
     .cutin-txt { text-align: right; z-index: 2; }
     .cutin-sub { font-size: 10.5px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 6px #000; }
     .cutin-name { font-size: 24px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1.2px #0f172a; text-shadow: 0 0 18px #fef08a, 0 3px 8px #000; }
 
-    .ban-screen {
-      position: fixed; inset: 0; z-index: 200; background: rgba(7, 10, 18, 0.97);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
-    }
+    .ban-screen { position: fixed; inset: 0; z-index: 200; background: rgba(7, 10, 18, 0.97); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .ban-screen.show { display: flex; }
 
     .art-thumb { width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: inherit; }
@@ -497,6 +487,7 @@
       <div class="prof-meta">
         <div class="prof-top">
           <span class="prof-name" id="pName">載入中</span>
+          <span class="vip-tag" id="pVip">V0</span>
           <span class="lv-tag" id="pLv">Lv.1</span>
         </div>
         <div class="cp-row" id="cpRow">⚡<span id="pCp">0</span></div>
@@ -527,10 +518,8 @@
       <div class="speed-pill" id="speedPill">AUTO 1.0x</div>
     </div>
 
-    <!-- 戰力飆升膠囊（不擋跑馬燈） -->
     <div class="cp-delta" id="cpDelta"></div>
 
-    <!-- 右上快捷開關：自動打王 ＋ 2倍極速 -->
     <div class="ctrl-pills">
       <button class="ctrl-pill" id="autoBossPill" onclick="toggleAutoBoss()">自動打王:關</button>
       <button class="ctrl-pill" id="turboPill" onclick="toggleTurbo()">⚡ 1倍速</button>
@@ -659,7 +648,15 @@
   </div>
 </div>
 
-<!-- Toast / 特寫 / 閃電 / 封鎖畫面 -->
+<!-- 全服緊急大橫幅 / Toast / 特寫 / 閃電 / 封鎖畫面 -->
+<div class="urgent-banner" id="urgentBanner" onclick="this.classList.remove('show')">
+  <span style="font-size:22px;">🚨</span>
+  <div style="flex:1;min-width:0;">
+    <div style="font-size:10px;font-weight:900;color:#fef08a;letter-spacing:1px;">全服緊急公告</div>
+    <div style="font-size:12.5px;font-weight:900;color:#fff;word-break:break-word;" id="urgentTxt"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <div class="cutin-wrap" id="cutinWrap">
@@ -685,7 +682,7 @@
   <div style="font-size:13px;color:#cbd5e1;line-height:1.6;max-width:300px;" id="banMsg">如有疑問請聯繫管理員。</div>
 </div>
 
-<!-- 各功能彈窗 -->
+<!-- 一般玩家功能彈窗 -->
 <div class="modal center" id="offlineModal">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title">🌙 離線掛機收益戰報</span><button class="close-btn" onclick="closeModals()">領取</button></div>
@@ -729,10 +726,10 @@
     <div class="gacha-banner">
       <div style="font-size:13px;font-weight:900;color:#fef08a;">🔥 UR 緋紅雙女帝機率 UP｜11 連抽保底紫卡以上</div>
       <div style="font-size:10px;color:#e9d5ff;margin-top:3px;">UR 2.8%｜SSR 8.2%｜SR 19%｜R 30%｜N 40%</div>
-      <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-top:5px;">持有：💎 <span id="gachaDia">0</span>｜累計：<span id="gachaTotal">0</span> 抽</div>
+      <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-top:5px;">持有：💎 <span id="gachaDia">0</span>｜累計：<span id="gachaTotal">0</span> 抽 <span id="gachaDiscountTag" style="color:#fde047;"></span></div>
       <div class="gacha-btns">
-        <button class="pull-btn pull-1" id="btnPull1" onclick="doGacha(1)">單次召喚<br><span style="font-size:10.5px;">💎 60</span></button>
-        <button class="pull-btn pull-11" id="btnPull11" onclick="doGacha(11)">⚡ 11 連召喚<br><span style="font-size:10.5px;">💎 500（送 1 抽）</span></button>
+        <button class="pull-btn pull-1" id="btnPull1" onclick="doGacha(1)">單次召喚<br><span style="font-size:10.5px;" id="pull1CostTxt">💎 60</span></button>
+        <button class="pull-btn pull-11" id="btnPull11" onclick="doGacha(11)">⚡ 11 連召喚<br><span style="font-size:10.5px;" id="pull11CostTxt">💎 500（送 1 抽）</span></button>
       </div>
     </div>
     <div class="gacha-flex" id="gachaFlex"></div>
@@ -750,7 +747,7 @@
 <div class="modal" id="dungeonModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title">🏰 每日限時資源副本</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">每日自動補滿各 3 張入場券！獎勵隨最高關卡等比飆升！</div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">每日自動補滿門票（VIP2 起每日 4 張）！獎勵隨最高關卡等比飆升！</div>
     <div id="dungeonList"></div>
   </div>
 </div>
@@ -776,9 +773,11 @@
   </div>
 </div>
 
+<!-- 升級版：VIP 累儲特權 ＋ 首儲雙倍 ＋ 儲值序號兌換中心 -->
 <div class="modal" id="shopModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title">💎 儲值中心 ＆ 序號兌換</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="sheet-head"><span class="sheet-title">💎 VIP 儲值中心 ＆ 序號兌換</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="vipBox"></div>
     <div class="gm-card" style="border-color:#38bdf8;">
       <span class="gm-label" style="color:#7dd3fc;">🎁 輸入儲值序號 / 活動禮包碼（開服碼：VIP666）</span>
       <div style="display:flex;gap:6px;">
@@ -786,19 +785,15 @@
         <button class="up-btn blue" id="btnRedeem" onclick="submitRedeemCode()">立即兌換</button>
       </div>
     </div>
-    <div style="font-size:11px;color:#fde047;font-weight:800;margin:8px 0 6px;">🔥 推薦儲值方案（點擊立即複製訂單傳給 LINE 管理員開通）</div>
-    <div class="up-row" style="border-color:#4ade80;">
-      <div><b style="color:#4ade80;">🌱 新手啟航禮包</b><br><span style="font-size:10.5px;color:#cbd5e1;">💎 1,500 鑽石 ＋ 🔮 100 裝備箱 ＋ 💠 15 覺醒石</span></div>
-      <button class="up-btn green" onclick="copyShopOrder('🌱 新手啟航禮包','NT$ 99')">NT$ 99</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0 6px;">
+      <span style="font-size:11px;color:#fde047;font-weight:800;">🔥 儲值方案（首儲鑽石雙倍）</span>
+      <select class="f-input" id="payMethodSel" style="width:auto;padding:4px 8px;font-size:11px;">
+        <option value="LINE Pay">LINE Pay</option>
+        <option value="街口支付">街口支付</option>
+        <option value="銀行轉帳">銀行轉帳</option>
+      </select>
     </div>
-    <div class="up-row" style="border-color:#c084fc;">
-      <div><b style="color:#c084fc;">⚡ 十一連抽狂歡組</b><br><span style="font-size:10.5px;color:#cbd5e1;">💎 5,500 鑽石（110 抽）＋ 🔮 300 裝備箱</span></div>
-      <button class="up-btn" onclick="copyShopOrder('⚡ 十一連抽狂歡組','NT$ 290')">NT$ 290</button>
-    </div>
-    <div class="up-row" style="border-color:#f43f5e;">
-      <div><b style="color:#f43f5e;">👑 UR 女帝自選至尊禮包</b><br><span style="font-size:10.5px;color:#cbd5e1;">指定 UR 傳說女帝 ★3 ＋ 💎 15,000 鑽石 ＋ 🔮 1,000 箱</span></div>
-      <button class="up-btn danger" onclick="copyShopOrder('👑 UR 女帝自選至尊禮包','NT$ 890')">NT$ 890</button>
-    </div>
+    <div id="shopPackList"></div>
   </div>
 </div>
 
@@ -809,7 +804,7 @@
   </div>
 </div>
 
-<!-- 👑 專屬 GM 全服控管後台 -->
+<!-- 👑 專屬 GM 全服控管後台（非管理員帳號載入時自動從 DOM 徹底移除） -->
 <div class="modal" id="gmModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title" style="color:#fda4af;">👑 GM 最高權限全服控制台</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
@@ -817,7 +812,7 @@
       <div class="gm-card" style="border-color:#f43f5e;">
         <span class="gm-label">🔒 請輸入管理密碼（GM_PIN）解鎖全服控管權限</span>
         <div style="display:flex;gap:6px;">
-          <input type="password" class="f-input" id="gmPinInput" placeholder="輸入 GM_PIN（預設 8888）" />
+          <input type="password" class="f-input" id="gmPinInput" placeholder="輸入 GM_PIN" />
           <button class="up-btn danger" onclick="gmLogin()">驗證解鎖</button>
         </div>
       </div>
@@ -828,84 +823,146 @@
         <button class="tab-btn" id="tabGmCodes" onclick="switchGmTab('codes')">🎁 儲值序號</button>
         <button class="tab-btn" id="tabGmBroad" onclick="switchGmTab('broad')">📢 全服公告</button>
       </div>
+
+      <!-- GM 分頁 1：全服玩家深度管控 -->
       <div id="gmPanePlayers">
+        <div class="gm-grid-2" style="margin-bottom:6px;">
+          <input class="f-input" id="gmSearchInput" placeholder="🔍 搜尋暱稱或UID尾碼" oninput="gmFilterPlayers()" />
+          <select class="f-input" id="gmSortSel" onchange="gmFilterPlayers()">
+            <option value="cp">排序：戰力高→低</option>
+            <option value="vip">排序：儲值 VIP 高→低</option>
+            <option value="lv">排序：等級高→低</option>
+          </select>
+        </div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <select class="f-input" id="gmPlayerSel" onchange="gmRenderSelectedPlayer()"></select>
           <button class="close-btn" onclick="gmRefreshData()">🔄</button>
         </div>
         <div id="gmPlayerInfo" class="gm-card" style="font-size:11.5px;line-height:1.65;color:#cbd5e1;"></div>
+
         <div class="gm-card">
-          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">💰 物資加減（正數增加、負數扣除）</div>
+          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">💰 物資加減（正數加、負數扣）</div>
+          <div class="chip-row">
+            <button class="chip-btn" onclick="gmQuickGive('dia',1000)">+1K💎</button>
+            <button class="chip-btn" onclick="gmQuickGive('dia',5000)">+5K💎</button>
+            <button class="chip-btn" onclick="gmQuickGive('chest',500)">+500🔮</button>
+            <button class="chip-btn" onclick="gmQuickGive('stone',50)">+50💠</button>
+          </div>
           <div class="gm-grid-2">
             <div><span class="gm-label">💎 鑽石加減</span><input type="number" class="f-input" id="gmDiaDelta" placeholder="例: 5000 或 -500" /></div>
             <div><span class="gm-label">💰 金幣加減</span><input type="number" class="f-input" id="gmGoldDelta" placeholder="例: 100000" /></div>
             <div><span class="gm-label">🔮 裝備箱加減</span><input type="number" class="f-input" id="gmChestDelta" placeholder="例: 200 或 -50" /></div>
             <div><span class="gm-label">💠 覺醒石加減</span><input type="number" class="f-input" id="gmStoneDelta" placeholder="例: 50" /></div>
-          </div>
-          <div class="gm-grid-2">
+            <div><span class="gm-label">💵 VIP累儲加減(NT)</span><input type="number" class="f-input" id="gmVipDelta" placeholder="例: 290 或 -99" /></div>
             <div><span class="gm-label">⭐ 指定等級</span><input type="number" class="f-input" id="gmLvSet" placeholder="留空不改" /></div>
             <div><span class="gm-label">📍 指定關卡</span><input type="number" class="f-input" id="gmStageSet" placeholder="留空不改" /></div>
+            <div><span class="gm-label">✏️ 修改暱稱</span><input class="f-input" id="gmRenameInput" placeholder="留空不改" /></div>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="up-btn green" style="flex:1;" onclick="gmApplyResources(false)">✅ 套用物資異動</button>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <button class="up-btn green" style="flex:1;" onclick="gmApplyResources(false)">✅ 套用物資與設定</button>
             <button class="up-btn blue" onclick="gmApplyResources(true)">🎫 補滿門票</button>
           </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button class="chip-btn" style="color:#7dd3fc;" onclick="gmExecModify({gearUpgradeAll:true})">⚔️全裝+100</button>
+            <button class="chip-btn" style="color:#fda4af;" onclick="gmExecModify({gearAllUr:true})">🔥全套UR裝</button>
+            <button class="chip-btn" style="color:#86efac;" onclick="gmExecModify({petAllMax:true})">🐾滿級全寵</button>
+          </div>
         </div>
+
         <div class="gm-card">
           <div style="font-size:12px;font-weight:900;color:#c084fc;margin-bottom:6px;">👑 指定女角增刪／改星級</div>
           <div class="gm-grid-2">
             <div><span class="gm-label">選擇女武神</span><select class="f-input" id="gmHeroSel"></select></div>
-            <div><span class="gm-label">設定星級（★）</span><input type="number" class="f-input" id="gmHeroStar" value="1" min="1" max="99" /></div>
+            <div><span class="gm-label">設定星級（★）</span><input type="number" class="f-input" id="gmHeroStar" value="1" min="1" max="999" /></div>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="up-btn" style="flex:1;" onclick="gmHeroOp('add')">➕ 發放／改星</button>
-            <button class="up-btn danger" style="flex:1;" onclick="gmHeroOp('remove')">🗑️ 刪除此女角</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button class="up-btn" style="min-width:0;padding:7px 4px;" onclick="gmHeroOp('add')">➕ 發放改星</button>
+            <button class="up-btn purple" style="min-width:0;padding:7px 4px;" onclick="gmHeroOp('main')">⚡ 設為主戰</button>
+            <button class="up-btn danger" style="min-width:0;padding:7px 4px;" onclick="gmHeroOp('remove')">🗑️ 刪除女角</button>
           </div>
         </div>
+
         <div class="gm-card" style="border-color:#f43f5e;">
           <div style="font-size:12px;font-weight:900;color:#fda4af;margin-bottom:6px;">⚠️ 帳號管控（立即強制生效）</div>
+          <input class="f-input" id="gmBanReason" placeholder="封鎖理由（可留空使用預設）" style="margin-bottom:6px;" />
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-            <button class="up-btn" id="gmBanBtn" onclick="gmToggleBan()">🚫 封鎖帳號</button>
-            <button class="up-btn danger" onclick="gmResetPlayer()">♻️ 重置進度</button>
-            <button class="up-btn danger" style="background:#7f1d1d;" onclick="gmDeletePlayer()">💀 徹底刪號</button>
+            <button class="up-btn" id="gmBanBtn" style="min-width:0;" onclick="gmToggleBan()">🚫 封鎖帳號</button>
+            <button class="up-btn danger" style="min-width:0;" onclick="gmResetPlayer()">♻️ 重置進度</button>
+            <button class="up-btn danger" style="min-width:0;background:#7f1d1d;" onclick="gmDeletePlayer()">💀 徹底刪號</button>
           </div>
         </div>
+
+        <div class="gm-card" style="border-color:#10b981;">
+          <div style="font-size:12px;font-weight:900;color:#6ee7b7;margin-bottom:6px;">🎁 全服一鍵發放補償（所有正常玩家同時入帳）</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px;">
+            <div><span class="gm-label">💎 鑽石</span><input type="number" class="f-input" id="gmAllDia" value="500" /></div>
+            <div><span class="gm-label">🔮 裝備箱</span><input type="number" class="f-input" id="gmAllChest" value="30" /></div>
+            <div><span class="gm-label">💠 覺醒石</span><input type="number" class="f-input" id="gmAllStone" value="5" /></div>
+          </div>
+          <button class="up-btn green" style="width:100%;" onclick="gmGiveAllPlayers()">🎁 立即發放全服福利並播報</button>
+        </div>
       </div>
+
+      <!-- GM 分頁 2：儲值序號一鍵產生與複製發貨 -->
       <div id="gmPaneCodes" style="display:none;">
         <div class="gm-card">
-          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">🎁 建立新儲值序號／禮包碼</div>
+          <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:6px;">⚡ 儲值檔位一鍵帶入（自動填內容與累儲額）</div>
+          <div class="chip-row">
+            <button class="chip-btn" onclick="gmPresetCode(99)">NT$99</button>
+            <button class="chip-btn" onclick="gmPresetCode(290)">NT$290</button>
+            <button class="chip-btn" onclick="gmPresetCode(890)">NT$890</button>
+            <button class="chip-btn" onclick="gmPresetCode(1990)">NT$1990</button>
+          </div>
           <div class="gm-grid-2">
-            <div><span class="gm-label">序號代碼</span><input class="f-input" id="gmCodeId" placeholder="例: PAY888" style="text-transform:uppercase;" /></div>
+            <div>
+              <span class="gm-label">序號代碼</span>
+              <div style="display:flex;gap:4px;">
+                <input class="f-input" id="gmCodeId" placeholder="例: PAY888" style="text-transform:uppercase;" />
+                <button class="close-btn" style="padding:5px 8px;" onclick="gmGenRandomCode()">🎲</button>
+              </div>
+            </div>
             <div><span class="gm-label">禮包名稱</span><input class="f-input" id="gmCodeTitle" placeholder="例: 290儲值禮包" /></div>
-            <div><span class="gm-label">💎 鑽石</span><input type="number" class="f-input" id="gmCodeDia" value="1000" /></div>
+            <div><span class="gm-label">💎 鑽石（首儲自動×2）</span><input type="number" class="f-input" id="gmCodeDia" value="1500" /></div>
             <div><span class="gm-label">💰 金幣</span><input type="number" class="f-input" id="gmCodeGold" value="0" /></div>
-            <div><span class="gm-label">🔮 裝備箱</span><input type="number" class="f-input" id="gmCodeChest" value="50" /></div>
-            <div><span class="gm-label">💠 覺醒石</span><input type="number" class="f-input" id="gmCodeStone" value="10" /></div>
+            <div><span class="gm-label">🔮 裝備箱</span><input type="number" class="f-input" id="gmCodeChest" value="100" /></div>
+            <div><span class="gm-label">💠 覺醒石</span><input type="number" class="f-input" id="gmCodeStone" value="15" /></div>
             <div><span class="gm-label">附贈女角</span><select class="f-input" id="gmCodeHero"></select></div>
-            <div><span class="gm-label">可用人數</span><input type="number" class="f-input" id="gmCodeUses" value="1" min="1" /></div>
+            <div><span class="gm-label">可用人數（1=一次性）</span><input type="number" class="f-input" id="gmCodeUses" value="1" min="1" /></div>
+          </div>
+          <div style="margin-bottom:7px;">
+            <span class="gm-label">💵 計入 VIP 累儲金額 NT$（填 0＝免費活動碼，大於 0＝計入儲值＋觸發首儲雙倍）</span>
+            <input type="number" class="f-input" id="gmCodePrice" value="99" min="0" />
           </div>
           <button class="up-btn green" style="width:100%;" onclick="gmCreateCode()">✨ 產生並上架序號</button>
         </div>
         <div id="gmCodeList"></div>
       </div>
+
+      <!-- GM 分頁 3：全服公告（跑馬燈 ＋ 緊急置頂大橫幅 ＋ 刪除管理） -->
       <div id="gmPaneBroad" style="display:none;">
         <div class="gm-card">
-          <span class="gm-label">📢 輸入要推播到全服玩家頂部跑馬燈的公告內容</span>
-          <input class="f-input" id="gmBroadInput" placeholder="例：限時儲值雙倍活動開跑！" style="margin-bottom:8px;" />
-          <button class="up-btn" style="width:100%;" onclick="gmSendBroadcast()">📢 立即推播至全服</button>
+          <span class="gm-label">📢 公告內容（支援推播跑馬燈或全服在線置頂大橫幅）</span>
+          <input class="f-input" id="gmBroadInput" placeholder="例：今晚 20:00 限時儲值雙倍＋抽卡狂歡！" style="margin-bottom:8px;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="up-btn" style="min-width:0;" onclick="gmSendBroadcast(false)">🟡 推播跑馬燈</button>
+            <button class="up-btn danger" style="min-width:0;" onclick="gmSendBroadcast(true)">🚨 緊急置頂橫幅</button>
+          </div>
+        </div>
+        <div class="gm-card">
+          <div style="font-size:11.5px;font-weight:900;color:#cbd5e1;margin-bottom:6px;">📜 目前線上跑馬燈清單（可單獨移除）</div>
+          <div id="gmBroadList"></div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<!-- ========== 第 2 段請直接接貼在下方 ========== -->
-<script>
+<!-- ========== 第 3 段請直接接貼在下方 ========== -->
+  <script>
 // ================= 0. 連線設定（請填入你的 Apps Script /exec 網址） =================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-WZBQVM7To8tNy5_fEeGk4tDIXMGY7_s0HRqjd-Bsch2_e/exec';
 const LIFF_ID = '2013436528-s6vnakLz';
 let UID = '';
 
-// 跨網域直連 Apps Script（採 text/plain 避開 CORS 預檢，附 12 秒逾時防卡死）
 async function callApi(api, payload = {}) {
   if (!API_URL || !API_URL.startsWith('https://script.google.com/')) {
     return { ok: false, error: '⚠️ 尚未在 index.html 填入正確的 Apps Script /exec 網址！' };
@@ -922,7 +979,7 @@ async function callApi(api, payload = {}) {
     });
     const txt = await res.text();
     try { return JSON.parse(txt); }
-    catch (e) { return { ok: false, error: '⚠️ 後端回傳格式異常，請確認 Code.gs 已部署最新 doPost' }; }
+    catch (e) { return { ok: false, error: '⚠️ 後端回傳異常，請確認 Code.gs 已部署 V4.4 新版本' }; }
   } catch (err) {
     return { ok: false, error: err.name === 'AbortError' ? '⏳ 連線逾時，請稍後重試' : '⚠️ 網路連線不穩' };
   } finally {
@@ -930,7 +987,6 @@ async function callApi(api, payload = {}) {
   }
 }
 
-// 解析 LINE UserId（優先讀網址 ?uid=，無參數時自動透過 LIFF SDK 取得）
 async function resolveUid() {
   const qs = new URLSearchParams(window.location.search);
   let uid = qs.get('uid') || '';
@@ -968,15 +1024,9 @@ const ART_ASSETS = {
 };
 
 const HERO_IMG_MAP = {
-  H1:  ART_ASSETS.heroNovice,
-  H2:  ART_ASSETS.heroInferno,
-  H3:  ART_ASSETS.heroFrost,
-  H4:  ART_ASSETS.heroThunder,
-  H5:  ART_ASSETS.heroThunder,
-  H6:  ART_ASSETS.heroValkyrie,
-  H7:  ART_ASSETS.heroInferno,
-  H8:  ART_ASSETS.heroFrost,
-  H9:  ART_ASSETS.heroVampire,
+  H1:  ART_ASSETS.heroNovice,  H2:  ART_ASSETS.heroInferno, H3: ART_ASSETS.heroFrost,
+  H4:  ART_ASSETS.heroThunder, H5:  ART_ASSETS.heroThunder, H6: ART_ASSETS.heroValkyrie,
+  H7:  ART_ASSETS.heroInferno, H8:  ART_ASSETS.heroFrost,   H9: ART_ASSETS.heroVampire,
   H10: ART_ASSETS.heroDragon
 };
 
@@ -993,7 +1043,30 @@ function getMobImgUrl(m) {
   return (m.mobKind === 1) ? ART_ASSETS.mobGolem : ART_ASSETS.mobSkeleton;
 }
 
-// ================= 2. 靜態資料庫 =================
+// ================= 2. 靜態資料庫（含 VIP0~6 特權與 4 大儲值檔位） =================
+const VIP_TIERS = [
+  { lv:0, need:0,    atk:0,   gold:0,  cdr:0,    critDmg:0,   desc:'無額外加成（儲值 NT$99 立即晉升 VIP1）' },
+  { lv:1, need:99,   atk:15,  gold:15, cdr:0,    critDmg:0,   desc:'全隊攻擊 +15%｜金幣收益 +15%' },
+  { lv:2, need:290,  atk:30,  gold:25, cdr:0,    critDmg:0,   desc:'每日副本門票增至 4 張｜全隊攻 +30%' },
+  { lv:3, need:890,  atk:55,  gold:35, cdr:0,    critDmg:0,   desc:'英雄召喚享 9 折優惠｜全隊攻 +55%' },
+  { lv:4, need:1990, atk:90,  gold:45, cdr:0.10, critDmg:0,   desc:'全技能冷卻 -10%｜全隊攻 +90%' },
+  { lv:5, need:3990, atk:140, gold:60, cdr:0.12, critDmg:0.2, desc:'離線與金幣收益大增｜全隊攻 +140%' },
+  { lv:6, need:6990, atk:220, gold:80, cdr:0.15, critDmg:0.5, desc:'尊榮 V6 金標｜全隊攻 +220%｜暴傷 +50%' }
+];
+
+const SHOP_PACKS = [
+  { price:99,   title:'🌱 新手啟航禮包',       color:'#4ade80', btn:'green',  dia:1500,  gold:0, chests:100,  stones:15,  hero:'',    desc:'💎 1,500 鑽石 ＋ 🔮 100 箱 ＋ 💠 15 石' },
+  { price:290,  title:'⚡ 十一連抽狂歡組',     color:'#c084fc', btn:'',       dia:5500,  gold:0, chests:300,  stones:40,  hero:'',    desc:'💎 5,500 鑽石（110抽）＋ 🔮 300 箱 ＋ 💠 40 石' },
+  { price:890,  title:'👑 UR 龍女帝至尊禮包',  color:'#fb923c', btn:'danger', dia:15000, gold:0, chests:1000, stones:120, hero:'H10', desc:'👑 UR 緋紅龍女帝 ＋ 💎 15,000 鑽 ＋ 🔮 1,000 箱' },
+  { price:1990, title:'🔥 血皇雙帝神話霸主包', color:'#f43f5e', btn:'danger', dia:38000, gold:0, chests:3000, stones:300, hero:'H9',  desc:'👑 UR 緋紅血皇姬 ＋ 💎 38,000 鑽 ＋ 🔮 3,000 箱' }
+];
+
+function getVipLevel(exp) {
+  const v = Number(exp) || 0;
+  for (let i = VIP_TIERS.length - 1; i >= 0; i--) if (v >= VIP_TIERS[i].need) return VIP_TIERS[i].lv;
+  return 0;
+}
+
 const RARITY = {
   N:   { label:'普通', color:'#4ade80', mult:1.0,  rank:1 },
   R:   { label:'精良', color:'#38bdf8', mult:1.45, rank:2 },
@@ -1106,35 +1179,29 @@ const DAILY_REWARDS = [
   { day:7, dia:1500, chests:100, stones:15 }
 ];
 
-// ================= 3. 運行狀態（V4.3 滿版優化＋2倍速＋雙女武神錯位） =================
+// ================= 3. 運行狀態 =================
 const G = {
   ready: false, isAdmin: false, data: null,
   sfxOn: true, autoSkill: true, autoChest: false, autoChestTimer: 0, chestBatch: 1,
-  autoBoss: false, autoBossCd: 0, turbo: false,
-  subHero: '',
+  autoBoss: false, autoBossCd: 0, turbo: false, subHero: '',
   upTab: 'attr', heroTab: 'list', upBatch: 1,
-  pendingDrop: null, pendingBroadcast: '',
+  pendingDrop: null, pendingBroadcast: '', seenUrgentId: '',
   syncing: false, dirty: false, lastSyncMs: 0, lastSfxMs: 0, gachaBusy: false,
   lastCp: 0, bossTimeLeft: 0, dungeon: null,
-  // 主戰女武神物理
   heroHp: 200, heroAtb: 0,
   heroX: 100, hx: 100, hy: 155, hStrikeX: 150,
-  hPhase: 'idle', hT: 0, hDur: 0.25,
-  hTilt: 0, hSx: 1, hSy: 1,
+  hPhase: 'idle', hT: 0, hDur: 0.25, hTilt: 0, hSx: 1, hSy: 1,
   heroHitFlash: 0, counterShieldT: 0, heroTrail: [],
-  // 副戰女武神（錯開站位：較後方＋較高景深，不遮主戰翅膀與血條）
   subX: 48, subY: 120, subT: 0, subAtkCd: 1.1, subStrikeX: 140, subTilt: 0,
-  // 靈寵與運鏡
   petX: 28, petY: 96, petTrail: [], petAtkT: 0,
   camZoom: 1, hitStop: 0, shakeT: 0, shakeP: 0,
   buffTimer: 0, frenzy: 0, combo: 0, comboTimer: 0,
   scrollX: 0, runTrans: 0, dustT: 0, reviveT: 0,
   skillCds: [0, 0, 0, 0, 0],
   mobs: [], fxList: [], projectiles: [], particles: [], floats: [], orbs: [], ambients: [],
-  floatSlot: 0, lastLvUpFxMs: 0,
-  tickerList: [], tickerIdx: 0,
+  floatSlot: 0, lastLvUpFxMs: 0, tickerList: [], tickerIdx: 0,
   uiDirty: false, gearDirty: true, lastUiMs: 0, lastHeroKeyUi: '',
-  gmPin: '', gmPlayers: [], gmCodes: []
+  gmPin: '', gmPlayers: [], gmFiltered: [], gmCodes: [], gmBroadcasts: []
 };
 
 let audioCtx = null;
@@ -1142,9 +1209,7 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let CW = 360, CH = 240;
 
-function damp(cur, target, lambda, dt) {
-  return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
-}
+function damp(cur, target, lambda, dt) { return cur + (target - cur) * (1 - Math.exp(-lambda * dt)); }
 
 const NUM_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 function fmt(n) {
@@ -1153,12 +1218,7 @@ function fmt(n) {
   if (abs < 1e4) return Math.floor(n).toLocaleString();
   let u = 0, val = abs;
   while (val >= 1000 && u < 120) { val /= 1000; u++; }
-  let unit = '';
-  if (u < NUM_UNITS.length) unit = NUM_UNITS[u];
-  else {
-    const idx = u - NUM_UNITS.length;
-    unit = String.fromCharCode(97 + (Math.floor(idx / 26) % 26)) + String.fromCharCode(97 + (idx % 26));
-  }
+  let unit = u < NUM_UNITS.length ? NUM_UNITS[u] : (String.fromCharCode(97 + (Math.floor((u - NUM_UNITS.length) / 26) % 26)) + String.fromCharCode(97 + ((u - NUM_UNITS.length) % 26)));
   const out = val >= 100 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2);
   return (n < 0 ? '-' : '') + out.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + unit;
 }
@@ -1167,15 +1227,14 @@ function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
 function updateTicker(list) {
   if (!Array.isArray(list) || list.length === 0) return;
   G.tickerList = list;
   const el = document.getElementById('tickerText');
-  el.textContent = G.tickerList[0];
-  G.tickerIdx = 0;
+  el.textContent = G.tickerList[0]; G.tickerIdx = 0;
   if (!updateTicker._timer) {
     updateTicker._timer = setInterval(() => {
       if (!G.tickerList.length) return;
@@ -1184,6 +1243,19 @@ function updateTicker(list) {
       setTimeout(() => { el.textContent = G.tickerList[G.tickerIdx]; el.classList.remove('fade'); }, 280);
     }, 4500);
   }
+}
+
+function checkUrgentBanner(banner) {
+  if (!banner || !banner.id || banner.id === G.seenUrgentId) return;
+  try { if (localStorage.getItem('valk_urg_' + UID) === banner.id) { G.seenUrgentId = banner.id; return; } } catch (e) {}
+  G.seenUrgentId = banner.id;
+  try { localStorage.setItem('valk_urg_' + UID, banner.id); } catch (e) {}
+  const el = document.getElementById('urgentBanner');
+  document.getElementById('urgentTxt').textContent = banner.text;
+  el.classList.add('show');
+  playSfx('warn');
+  clearTimeout(checkUrgentBanner._t);
+  checkUrgentBanner._t = setTimeout(() => el.classList.remove('show'), 6500);
 }
 
 function showBanScreen(title, msg) {
@@ -1200,16 +1272,12 @@ function initAudio() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-function toggleSfx() {
-  G.sfxOn = !G.sfxOn;
-  document.getElementById('sfxBtn').textContent = G.sfxOn ? '🔊' : '🔇';
-}
+function toggleSfx() { G.sfxOn = !G.sfxOn; document.getElementById('sfxBtn').textContent = G.sfxOn ? '🔊' : '🔇'; }
 function playSfx(type, pitch = 1) {
   const nowMs = Date.now();
   if ((type === 'slash' || type === 'chest' || type === 'pet') && nowMs - G.lastSfxMs < 85) return;
   G.lastSfxMs = nowMs;
-  const ac = initAudio();
-  if (!ac) return;
+  const ac = initAudio(); if (!ac) return;
   const t = ac.currentTime;
   const beep = (f1, f2, dur, wave, vol, d = 0) => {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -1233,12 +1301,10 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.11, i * 0.065));
 }
 
-// ================= 5. 數值與雙女武神連攜 =================
+// ================= 5. 數值、VIP 特權與雙女武神連攜 =================
 function getHeroInfo(id) { return HEROES.find(h => h.id === id) || HEROES[0]; }
 function getPetInfo(id) { return PETS.find(p => p.id === id) || PETS[0]; }
-function expNeeded(lv) {
-  return Math.round(120 * Math.pow(1.06, Math.min(200, lv - 1)) + Math.max(0, lv - 200) * 24000);
-}
+function expNeeded(lv) { return Math.round(120 * Math.pow(1.06, Math.min(200, lv - 1)) + Math.max(0, lv - 200) * 24000); }
 
 function resolveSubHero() {
   const d = G.data;
@@ -1246,10 +1312,7 @@ function resolveSubHero() {
   const owned = Object.keys(d.heroes).filter(k => d.heroes[k] > 0 && k !== d.activeHero);
   if (owned.length === 0) { G.subHero = ''; return ''; }
   if (G.subHero && owned.includes(G.subHero)) return G.subHero;
-  try {
-    const saved = localStorage.getItem('valk_sub_' + UID);
-    if (saved && owned.includes(saved)) { G.subHero = saved; return saved; }
-  } catch (e) {}
+  try { const saved = localStorage.getItem('valk_sub_' + UID); if (saved && owned.includes(saved)) { G.subHero = saved; return saved; } } catch (e) {}
   owned.sort((a, b) => getHeroInfo(b).eqAtk - getHeroInfo(a).eqAtk);
   G.subHero = owned[0];
   return G.subHero;
@@ -1257,28 +1320,25 @@ function resolveSubHero() {
 
 function calcDerived() {
   const d = G.data;
+  const vipLv = getVipLevel(d.vipExp || 0);
+  const vip = VIP_TIERS[vipLv] || VIP_TIERS[0];
+
   let ownBonusPct = 0;
   Object.keys(d.heroes || {}).forEach(hid => {
     const star = d.heroes[hid] || 0;
     if (star > 0) ownBonusPct += getHeroInfo(hid).ownAtk * (1 + (star - 1) * 0.35);
   });
 
-  const active = getHeroInfo(d.activeHero);
-  const activeStar = d.heroes[active.id] || 1;
+  const active = getHeroInfo(d.activeHero), activeStar = d.heroes[active.id] || 1;
   const activePct = active.eqAtk * (1 + (activeStar - 1) * 0.28);
-
-  const subId = resolveSubHero();
-  const subHero = subId ? getHeroInfo(subId) : null;
+  const subId = resolveSubHero(), subHero = subId ? getHeroInfo(subId) : null;
   const subPct = subHero ? subHero.eqAtk * 0.5 * (1 + ((d.heroes[subId] || 1) - 1) * 0.2) : 0;
-
-  const pet = getPetInfo(d.activePet);
-  const petLv = (d.pets && d.pets[pet.id]) || 1;
+  const pet = getPetInfo(d.activePet), petLv = (d.pets && d.pets[pet.id]) || 1;
   const petAtkPct = pet.atkPct * (1 + (petLv - 1) * 0.22);
 
   let gearAtk = 0, gearHp = 0, gearCrit = 0, gearCounter = 0, gearSpd = 0;
   GEAR_SLOTS.forEach(s => {
-    const it = d.gears[s.key];
-    if (!it) return;
+    const it = d.gears[s.key]; if (!it) return;
     if (s.stat === 'atk') gearAtk += it.power; else gearHp += it.power * 5;
     if (it.subType === 'crit') gearCrit += it.subVal;
     if (it.subType === 'counter') gearCounter += it.subVal;
@@ -1286,28 +1346,27 @@ function calcDerived() {
   });
 
   const tl = d.talents || { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
-  const mult = 1 + (ownBonusPct + activePct + subPct + petAtkPct) / 100;
+  const mult = 1 + (ownBonusPct + activePct + subPct + petAtkPct + vip.atk) / 100;
   const rawAtk = 24 + (d.lv - 1) * 8 + d.upAtk * 7 + gearAtk;
   const buffMult = G.buffTimer > 0 ? (1.65 + ((d.skillLv[4] || 1) - 1) * 0.04) : 1;
   const atk = Math.round(rawAtk * mult * buffMult);
-  const maxHp = Math.round((220 + (d.lv - 1) * 45 + d.upHp * 40 + gearHp) * (1 + ownBonusPct / 160));
+  const maxHp = Math.round((220 + (d.lv - 1) * 45 + d.upHp * 40 + gearHp) * (1 + (ownBonusPct + vip.atk) / 160));
   const critRate = Math.min(0.90, 0.18 + d.upCrit * 0.015 + gearCrit / 100 + (pet.id === 'P2' ? 0.05 : 0));
-  const critDmgMult = 1.85 + (tl.critDmg || 0) * 0.12;
+  const critDmgMult = 1.85 + (tl.critDmg || 0) * 0.12 + vip.critDmg;
   const counterRate = Math.min(0.65, 0.12 + (d.upCounter || 0) * 0.015 + gearCounter / 100);
-  const cdrMult = Math.max(0.60, 1 - (tl.cdr || 0) * 0.02);
-  const goldMult = 1 + (tl.goldRate || 0) * 0.12;
+  const cdrMult = Math.max(0.50, 1 - (tl.cdr || 0) * 0.02 - vip.cdr);
+  const goldMult = 1 + (tl.goldRate || 0) * 0.12 + vip.gold / 100;
   const aspd = 1 + d.upSpd * 0.04 + gearSpd / 100 + (G.buffTimer > 0 ? 0.55 : 0);
   const cp = Math.round(atk * 6.5 + maxHp * 0.55 + critRate * 1200 + counterRate * 900 + aspd * 220 + (tl.critDmg || 0) * 350);
 
-  return { atk, maxHp, critRate, critDmgMult, counterRate, cdrMult, goldMult, aspd, cp, active, activeStar, subHero, pet, petLv, ownBonusPct };
+  return { atk, maxHp, critRate, critDmgMult, counterRate, cdrMult, goldMult, aspd, cp, vipLv, vip, active, activeStar, subHero, pet, petLv, ownBonusPct };
 }
 
 function checkLevelUp() {
   const d = G.data;
   let up = false, gainStones = 0, guard = 0;
   while (d.exp >= expNeeded(d.lv) && guard < 20) {
-    d.exp -= expNeeded(d.lv);
-    d.lv += 1; d.chests += 1;
+    d.exp -= expNeeded(d.lv); d.lv += 1; d.chests += 1;
     if (d.lv % 5 === 0) { d.awakeningStones = (d.awakeningStones || 0) + 1; gainStones++; }
     up = true; guard++;
   }
@@ -1315,29 +1374,22 @@ function checkLevelUp() {
     G.heroHp = calcDerived().maxHp;
     const now = Date.now();
     if (now - G.lastLvUpFxMs >= 2400) {
-      G.lastLvUpFxMs = now;
-      playSfx('lvup');
+      G.lastLvUpFxMs = now; playSfx('lvup');
       addFloat(G.hx, G.hy - 56, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#fde047', 13.5, true);
       G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 22, color:'#fde047', maxR: 66, life: 0.34, maxLife: 0.34 });
     }
   }
 }
 
-// ================= 6. 中央裝備球（100% 精準機率 ＋ ×1 / ×10 / ×50 連開） =================
+// ================= 6. 中央裝備球（100% 機率 ＋ ×1 / ×10 / ×50 連開） =================
 function getChestOdds(lv) {
   const luck = (G.data && G.data.talents && G.data.talents.luck) ? G.data.talents.luck : 0;
-  const wUR  = Math.max(0, (lv - 4) * 1.4) + luck * 0.35;
-  const wSSR = Math.max(1, (lv - 2) * 2.5) + luck * 0.6;
-  const wSR  = 6 + lv * 2.4;
-  const wR   = 22 + lv * 1.1;
-  const wN   = Math.max(4, 68 - lv * 4.2);
-  const sum  = wUR + wSSR + wSR + wR + wN;
-  const UR  = +(wUR / sum * 100).toFixed(1);
-  const SSR = +(wSSR / sum * 100).toFixed(1);
-  const SR  = +(wSR / sum * 100).toFixed(1);
-  const R   = +(wR / sum * 100).toFixed(1);
-  const N   = Math.max(0, +(100 - UR - SSR - SR - R).toFixed(1));
-  return { N, R, SR, SSR, UR };
+  const wUR = Math.max(0, (lv - 4) * 1.4) + luck * 0.35, wSSR = Math.max(1, (lv - 2) * 2.5) + luck * 0.6;
+  const wSR = 6 + lv * 2.4, wR = 22 + lv * 1.1, wN = Math.max(4, 68 - lv * 4.2);
+  const sum = wUR + wSSR + wSR + wR + wN;
+  const UR = +(wUR / sum * 100).toFixed(1), SSR = +(wSSR / sum * 100).toFixed(1);
+  const SR = +(wSR / sum * 100).toFixed(1), R = +(wR / sum * 100).toFixed(1);
+  return { N: Math.max(0, +(100 - UR - SSR - SR - R).toFixed(1)), R, SR, SSR, UR };
 }
 function getChestUpgradeCost(lv) { return Math.round(400 * Math.pow(1.9, lv - 1)); }
 
@@ -1349,24 +1401,17 @@ function rollChestGear() {
   else if (roll < odds.UR + odds.SSR) r = 'SSR';
   else if (roll < odds.UR + odds.SSR + odds.SR) r = 'SR';
   else if (roll < odds.UR + odds.SSR + odds.SR + odds.R) r = 'R';
-
-  const capLv = Math.min(d.lv, d.stage * 15 + 15);
-  const gLv = Math.max(1, capLv + Math.floor(Math.random() * 3) - 1);
-  const basePow = (10 + gLv * 5.2 + d.chestLv * 4.2) * RARITY[r].mult;
-  const power = Math.max(5, Math.round(basePow * (0.9 + Math.random() * 0.25)));
+  const capLv = Math.min(d.lv, d.stage * 15 + 15), gLv = Math.max(1, capLv + Math.floor(Math.random() * 3) - 1);
+  const power = Math.max(5, Math.round((10 + gLv * 5.2 + d.chestLv * 4.2) * RARITY[r].mult * (0.9 + Math.random() * 0.25)));
   const subs = ['crit', 'counter', 'spd'];
-  const subType = subs[Math.floor(Math.random() * subs.length)];
-  const subVal = Math.max(1, Math.round(RARITY[r].rank * (1.2 + Math.random() * 0.8)));
-  return { slotKey: slot.key, slotName: slot.name, ico: slot.ico, lv: gLv, r, power, subType, subVal };
+  return { slotKey: slot.key, slotName: slot.name, ico: slot.ico, lv: gLv, r, power, subType: subs[Math.floor(Math.random() * 3)], subVal: Math.max(1, Math.round(RARITY[r].rank * (1.2 + Math.random() * 0.8))) };
 }
 
 function salvageGear(item) {
   const st = calcDerived();
   const gold = Math.round((15 + item.power * 0.85) * RARITY[item.r].rank * st.goldMult);
-  const rawExp = Math.round((14 + item.lv * 2.5) * RARITY[item.r].rank);
-  const exp = Math.min(rawExp, Math.max(15, Math.floor(expNeeded(G.data.lv) * 0.03)));
-  G.data.gold += gold; G.data.exp += exp;
-  checkLevelUp();
+  const exp = Math.min(Math.round((14 + item.lv * 2.5) * RARITY[item.r].rank), Math.max(15, Math.floor(expNeeded(G.data.lv) * 0.03)));
+  G.data.gold += gold; G.data.exp += exp; checkLevelUp();
   return { gold, exp };
 }
 
@@ -1376,34 +1421,24 @@ function cycleChestBatch() {
   document.getElementById('orbBatchBtn').textContent = '×' + G.chestBatch;
   showToast(`🔮 已切換為單次連開 ×${G.chestBatch} 裝備箱`);
 }
-
 function openChestManual() {
   initAudio();
-  if (G.pendingDrop) {
-    const oldG = G.data.gears[G.pendingDrop.slotKey];
-    resolvePendingDrop(G.pendingDrop.power > oldG.power);
-  }
-  if (G.chestBatch > 1) executeBatchChests(G.chestBatch);
-  else executeOpenChest(false);
+  if (G.pendingDrop) { const oldG = G.data.gears[G.pendingDrop.slotKey]; resolvePendingDrop(G.pendingDrop.power > oldG.power); }
+  if (G.chestBatch > 1) executeBatchChests(G.chestBatch); else executeOpenChest(false);
 }
-
 function executeBatchChests(count) {
   const d = G.data, actual = Math.min(count, d.chests);
   if (actual <= 0) { showToast('🔮 裝備箱不足！挑戰秘寶秘境或打怪收集'); return; }
   let equipped = 0, totalGold = 0;
   for (let i = 0; i < actual; i++) {
-    d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1;
-    advanceQuest('chest', 1);
+    d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; advanceQuest('chest', 1);
     const item = rollChestGear(), oldG = d.gears[item.slotKey];
-    if (item.power > oldG.power) { equipNewGear(item); equipped++; }
-    else totalGold += salvageGear(item).gold;
+    if (item.power > oldG.power) { equipNewGear(item); equipped++; } else totalGold += salvageGear(item).gold;
   }
-  G.dirty = true;
-  playSfx(equipped > 0 ? 'equip' : 'chest');
+  G.dirty = true; playSfx(equipped > 0 ? 'equip' : 'chest');
   showToast(`🔮 連開 ${actual} 箱：🔺換裝 ${equipped} 件｜♻️分解 +${fmt(totalGold)}G`);
   renderAllUI(equipped > 0);
 }
-
 function executeOpenChest(isAuto) {
   const d = G.data;
   if (d.chests <= 0) {
@@ -1412,30 +1447,23 @@ function executeOpenChest(isAuto) {
     return;
   }
   if (isAuto && G.chestBatch > 1) { executeBatchChests(G.chestBatch); return; }
-
-  d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; G.dirty = true;
-  advanceQuest('chest', 1);
-
+  d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; G.dirty = true; advanceQuest('chest', 1);
   const item = rollChestGear(), oldG = d.gears[item.slotKey], isBetter = item.power > oldG.power;
   if (isAuto) {
     if (isBetter) { equipNewGear(item); playSfx('equip'); showToast(`🔺 自動換裝【${RARITY[item.r].label} ${item.slotName} +${fmt(item.lv)}】`); renderAllUI(true); }
     else { salvageGear(item); playSfx('chest'); G.uiDirty = true; }
     return;
   }
-
   if (!isBetter && RARITY[item.r].rank <= 2) {
     const rew = salvageGear(item); playSfx('chest');
-    showToast(`♻️ 開出 ${RARITY[item.r].label}${item.slotName}（自動分解 +${fmt(rew.gold)}G）`);
-    renderAllUI(false);
+    showToast(`♻️ 開出 ${RARITY[item.r].label}${item.slotName}（自動分解 +${fmt(rew.gold)}G）`); renderAllUI(false);
   } else {
     G.pendingDrop = item; playSfx(RARITY[item.r].rank >= 4 ? 'lvup' : 'chest');
     showDropBanner(item, oldG); renderAllUI(false);
   }
 }
-
 function showDropBanner(item, oldG) {
-  const col = RARITY[item.r].color, diff = item.power - oldG.power;
-  const banner = document.getElementById('dropBanner');
+  const col = RARITY[item.r].color, diff = item.power - oldG.power, banner = document.getElementById('dropBanner');
   banner.style.borderColor = col;
   document.getElementById('dropTitle').innerHTML = `<span style="color:${col}">[${RARITY[item.r].label}] ${item.ico} ${item.slotName} +${fmt(item.lv)}</span>`;
   document.getElementById('dropDelta').innerHTML = diff >= 0 ? `<span style="color:#4ade80">▲ 戰力 +${fmt(diff * 6)}</span>` : `<span style="color:#f87171">▼ 戰力 ${fmt(diff * 6)}</span>`;
@@ -1445,95 +1473,68 @@ function showDropBanner(item, oldG) {
     <div><span style="color:#94a3b8">新裝：</span><b style="color:${col}">+${fmt(item.lv)} (${fmt(item.power)})</b><br><span style="font-size:10px;color:#cbd5e1">${SUB_LABELS[item.subType]} +${item.subVal}%</span></div>`;
   banner.classList.add('show');
 }
-
 function resolvePendingDrop(doEquip) {
   if (!G.pendingDrop) return;
-  const item = G.pendingDrop; G.pendingDrop = null;
-  document.getElementById('dropBanner').classList.remove('show');
+  const item = G.pendingDrop; G.pendingDrop = null; document.getElementById('dropBanner').classList.remove('show');
   if (doEquip) { equipNewGear(item); playSfx('equip'); showToast(`✨ 裝備【${RARITY[item.r].label} ${item.slotName} +${fmt(item.lv)}】！`); renderAllUI(true); }
   else { const rew = salvageGear(item); playSfx('chest'); showToast(`♻️ 分解獲得 💰+${fmt(rew.gold)}`); renderAllUI(false); }
 }
-
 function equipNewGear(item) {
-  const oldG = G.data.gears[item.slotKey];
-  if (oldG) salvageGear(oldG);
+  const oldG = G.data.gears[item.slotKey]; if (oldG) salvageGear(oldG);
   G.data.gears[item.slotKey] = { lv: item.lv, r: item.r, power: item.power, subType: item.subType, subVal: item.subVal };
   G.gearDirty = true;
-  setTimeout(() => {
-    const el = document.getElementById('gslot_' + item.slotKey);
-    if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-  }, 30);
+  setTimeout(() => { const el = document.getElementById('gslot_' + item.slotKey); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 30);
 }
-
 function toggleAutoChest(force) {
   initAudio();
   G.autoChest = (typeof force === 'boolean') ? force : !G.autoChest;
-  if (G.autoChest && G.pendingDrop) {
-    const oldG = G.data.gears[G.pendingDrop.slotKey];
-    resolvePendingDrop(G.pendingDrop.power > oldG.power);
-  }
+  if (G.autoChest && G.pendingDrop) { const oldG = G.data.gears[G.pendingDrop.slotKey]; resolvePendingDrop(G.pendingDrop.power > oldG.power); }
   const btn = document.getElementById('orbAutoBtn');
-  btn.classList.toggle('on', G.autoChest);
-  btn.textContent = G.autoChest ? '自動中' : '自動';
+  btn.classList.toggle('on', G.autoChest); btn.textContent = G.autoChest ? '自動中' : '自動';
   document.getElementById('chestOrb').classList.toggle('auto-spin', G.autoChest);
 }
-
 function toggleAutoBoss() {
-  initAudio();
-  G.autoBoss = !G.autoBoss;
+  initAudio(); G.autoBoss = !G.autoBoss;
   try { localStorage.setItem('valk_autoboss_' + UID, G.autoBoss ? '1' : '0'); } catch (e) {}
   const btn = document.getElementById('autoBossPill');
-  btn.classList.toggle('on', G.autoBoss);
-  btn.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
+  btn.classList.toggle('on', G.autoBoss); btn.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
   if (G.autoBoss && G.data && G.data.bossFarmMode && !G.dungeon) triggerBossNow();
 }
-
 function toggleTurbo() {
-  initAudio();
-  G.turbo = !G.turbo;
+  initAudio(); G.turbo = !G.turbo;
   try { localStorage.setItem('valk_turbo_' + UID, G.turbo ? '1' : '0'); } catch (e) {}
   const btn = document.getElementById('turboPill');
-  btn.classList.toggle('spd-on', G.turbo);
-  btn.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
+  btn.classList.toggle('spd-on', G.turbo); btn.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
   showToast(G.turbo ? '⚡ 已啟動 2 倍極速掛機模式！' : '已切回 1 倍標準戰鬥速度');
 }
 
 // ================= 7. 三大限時資源副本 =================
 function renderDungeonModal() {
-  const t = G.data.tickets || { gold: 0, dia: 0, chest: 0 };
+  const t = G.data.tickets || { gold: 0, dia: 0, chest: 0 }, maxT = getVipLevel(G.data.vipExp) >= 2 ? 4 : 3;
   document.getElementById('dungeonList').innerHTML = Object.values(DUNGEONS).map(dg => {
     const cnt = t[dg.id] || 0, busy = !!G.dungeon;
     return `<div class="up-row" style="border-color:${dg.color}">
-      <div style="max-width:67%;">
-        <div style="font-weight:900;font-size:13.5px;color:${dg.color}">${dg.name}</div>
-        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${dg.desc}</div>
-        <div style="font-size:10.5px;color:#fde047;margin-top:3px;">今日剩餘門票：<b>${cnt} / 3</b> 張</div>
-      </div>
-      <button class="up-btn" ${cnt <= 0 || busy ? 'disabled' : ''} onclick="enterDungeon('${dg.id}')">${busy ? '進行中' : '進入挑戰'}</button>
-    </div>`;
+      <div style="max-width:67%;"><div style="font-weight:900;font-size:13.5px;color:${dg.color}">${dg.name}</div>
+      <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${dg.desc}</div>
+      <div style="font-size:10.5px;color:#fde047;margin-top:3px;">今日剩餘門票：<b>${cnt} / ${maxT}</b> 張</div></div>
+      <button class="up-btn" ${cnt <= 0 || busy ? 'disabled' : ''} onclick="enterDungeon('${dg.id}')">${busy ? '進行中' : '進入挑戰'}</button></div>`;
   }).join('');
 }
-
 function enterDungeon(id) {
-  const dg = DUNGEONS[id];
-  if (!dg || G.dungeon) return;
-  if (!G.data.tickets || (G.data.tickets[id] || 0) <= 0) { showToast('🎫 今日門票已用完，明天自動補滿 3 張！'); return; }
+  const dg = DUNGEONS[id]; if (!dg || G.dungeon) return;
+  if (!G.data.tickets || (G.data.tickets[id] || 0) <= 0) { showToast('🎫 今日門票已用完，明天自動補滿！'); return; }
   G.data.tickets[id] -= 1; G.dirty = true; closeModals();
-
-  G.dungeon = { id: id, timeLeft: dg.dur, kills: 0, reward: 0, bonusStones: 0 };
+  G.dungeon = { id, timeLeft: dg.dur, kills: 0, reward: 0, bonusStones: 0 };
   G.heroHp = calcDerived().maxHp; G.skillCds = [0, 0, 0, 0, 0];
   document.getElementById('dungeonBar').style.display = 'block';
   document.getElementById('dungTitle').textContent = dg.name;
   document.getElementById('bossBar').style.display = 'none';
   document.getElementById('bossRetry').style.display = 'none';
-  triggerBossWarn(`🏰 進入 ${dg.name}！`);
-  spawnDungeonWave(); renderAllUI(false);
+  triggerBossWarn(`🏰 進入 ${dg.name}！`); spawnDungeonWave(); renderAllUI(false);
 }
-
 function spawnDungeonWave() {
   if (!G.dungeon) return;
-  const stg = G.data.stage, scale = Math.pow(1.34, stg - 1);
-  G.mobs = [];
+  const stg = G.data.stage, scale = Math.pow(1.34, stg - 1); G.mobs = [];
   if (G.dungeon.id === 'dia') {
     const bHp = Math.round(420 * scale);
     G.mobs.push({ name:'試煉古龍', isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, hp:bHp, maxHp:bHp, atk:Math.round(14*scale), size:1.5, hitFlash:0, atkT:1.4, dead:false, alpha:1, velX:0, tilt:0, squash:0 });
@@ -1544,26 +1545,22 @@ function spawnDungeonWave() {
     }
   }
 }
-
 function finishDungeon(completed) {
   if (!G.dungeon) return;
-  const dg = DUNGEONS[G.dungeon.id], r = G.dungeon;
-  G.dungeon = null;
+  const dg = DUNGEONS[G.dungeon.id], r = G.dungeon; G.dungeon = null;
   document.getElementById('dungeonBar').style.display = 'none';
   if (r.reward > 0) {
     if (r.id === 'gold') G.data.gold += r.reward;
     if (r.id === 'dia') { G.data.diamonds += r.reward; G.data.awakeningStones += r.bonusStones; }
     if (r.id === 'chest') G.data.chests += r.reward;
     G.dirty = true; playSfx('lvup');
-    const extra = r.bonusStones > 0 ? `｜💠+${r.bonusStones}覺醒石` : '';
-    showToast(`🏆 ${dg.name} 結算：擊殺 ${r.kills}｜獲得 ${dg.rewardLbl} +${fmt(r.reward)}${extra}`);
+    showToast(`🏆 ${dg.name} 結算：擊殺 ${r.kills}｜獲得 ${dg.rewardLbl} +${fmt(r.reward)}${r.bonusStones > 0 ? '｜💠+' + r.bonusStones : ''}`);
     syncCloud(false);
   } else showToast(`已退出 ${dg.name}`);
-  G.heroHp = calcDerived().maxHp;
-  spawnWave(); renderAllUI(false);
+  G.heroHp = calcDerived().maxHp; spawnWave(); renderAllUI(false);
 }
 
-// ================= 8. 任務 / 波次 / 傷害與中央拉回戰線 =================
+// ================= 8. 任務 / 戰場 / 傷害引擎 =================
 function getQuestDef(idx) {
   const cycle = idx % 5, tier = Math.floor(idx / 5) + 1;
   if (cycle === 0) return { type:'chest', target: 5 + Math.min(25, tier * 3), label:'開啟裝備寶箱', dia: 120 + tier * 15, chests: 10 };
@@ -1574,19 +1571,12 @@ function getQuestDef(idx) {
 }
 function advanceQuest(type, amt = 1) {
   const d = G.data, q = getQuestDef(d.questIdx);
-  if (q.type === type) {
-    if (type === 'stage') d.questProg = Math.max(d.questProg, d.stage);
-    else d.questProg += amt;
-    G.uiDirty = true;
-  }
+  if (q.type === type) { d.questProg = type === 'stage' ? Math.max(d.questProg, d.stage) : d.questProg + amt; G.uiDirty = true; }
 }
 function renderQuestBar() {
-  const d = G.data, q = getQuestDef(d.questIdx);
-  const cur = q.type === 'stage' ? d.stage : d.questProg, done = cur >= q.target;
+  const d = G.data, q = getQuestDef(d.questIdx), cur = q.type === 'stage' ? d.stage : d.questProg, done = cur >= q.target;
   document.getElementById('questBar').classList.toggle('done', done);
-  document.getElementById('questTxt').textContent = done
-    ? `🎁 完成！點此領取【No.${d.questIdx + 1} ${q.label}】`
-    : `📜 No.${d.questIdx + 1}：${q.label} (${Math.min(cur, q.target)}/${q.target})`;
+  document.getElementById('questTxt').textContent = done ? `🎁 完成！點此領取【No.${d.questIdx + 1} ${q.label}】` : `📜 No.${d.questIdx + 1}：${q.label} (${Math.min(cur, q.target)}/${q.target})`;
   document.getElementById('questRew').textContent = `💎+${q.dia} 🔮+${q.chests}`;
 }
 function claimQuest() {
@@ -1594,21 +1584,16 @@ function claimQuest() {
   const d = G.data, q = getQuestDef(d.questIdx), cur = q.type === 'stage' ? d.stage : d.questProg;
   if (cur < q.target) { showToast('繼續掛機、點紫球或打副本即可完成！'); return; }
   d.diamonds += q.dia; d.chests += q.chests; d.questIdx += 1; d.questProg = 0; G.dirty = true;
-  playSfx('equip'); showToast(`🎉 領取獎勵！💎+${q.dia}｜🔮+${q.chests}箱`);
-  renderAllUI(false);
+  playSfx('equip'); showToast(`🎉 領取獎勵！💎+${q.dia}｜🔮+${q.chests}箱`); renderAllUI(false);
 }
 
 function triggerBossWarn(txt) {
-  const el = document.getElementById('bossWarn');
-  document.getElementById('bossWarnTxt').textContent = txt;
-  el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
-  playSfx('warn');
+  const el = document.getElementById('bossWarn'); document.getElementById('bossWarnTxt').textContent = txt;
+  el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); playSfx('warn');
 }
-
 function triggerSkillCutin(hero, skill) {
   if (document.querySelector('.modal.open')) return;
-  const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt');
-  const imgUrl = HERO_IMG_MAP[hero.id];
+  const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt'), imgUrl = HERO_IMG_MAP[hero.id];
   wrap.style.setProperty('--ci-col', skill.color || '#f43f5e');
   document.getElementById('cutinSub').textContent = `${hero.name}｜ULTIMATE`;
   document.getElementById('cutinName').textContent = `${skill.ico} ${skill.name}`;
@@ -1622,38 +1607,19 @@ function resizeCanvas() {
   canvas.width = Math.floor(CW * dpr); canvas.height = Math.floor(CH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   G.heroX = CW * 0.28;
-  if (!G.ready) {
-    G.hx = G.heroX; G.hy = CH * 0.72;
-    G.subX = G.heroX - 54; G.subY = CH * 0.57;
-    G.petX = G.heroX - 74; G.petY = CH * 0.44;
-  }
-  if (G.ambients.length === 0) {
-    for (let i = 0; i < 16; i++) {
-      G.ambients.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1.5 + Math.random() * 2.2, vy: -12 - Math.random() * 18, vx: -8 - Math.random() * 12, ph: Math.random() * 6 });
-    }
-  }
+  if (!G.ready) { G.hx = G.heroX; G.hy = CH * 0.72; G.subX = G.heroX - 54; G.subY = CH * 0.57; G.petX = G.heroX - 74; G.petY = CH * 0.44; }
+  if (G.ambients.length === 0) for (let i = 0; i < 16; i++) G.ambients.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1.5 + Math.random() * 2.2, vy: -12 - Math.random() * 18, vx: -8 - Math.random() * 12, ph: Math.random() * 6 });
 }
 window.addEventListener('resize', resizeCanvas);
-
 function getTheme() { return THEMES[((G.data ? G.data.stage : 1) - 1) % THEMES.length]; }
 
 function spawnWave() {
   if (G.dungeon) { spawnDungeonWave(); return; }
-  const d = G.data, theme = getTheme();
-  const isBoss = (d.wave === 5 && !d.bossFarmMode);
-  const scale = Math.pow(1.36, d.stage - 1);
+  const d = G.data, theme = getTheme(), isBoss = (d.wave === 5 && !d.bossFarmMode), scale = Math.pow(1.36, d.stage - 1);
   G.mobs = [];
-
   if (isBoss) {
-    const bHp = Math.round(720 * scale);
-    G.bossTimeLeft = 30.0;
-    G.mobs.push({
-      name: theme.boss, isBoss: true, mobKind: 0,
-      x: CW + 50, targetX: CW * 0.64, y: CH * 0.72,
-      hp: bHp, maxHp: bHp, atk: Math.round(26 * scale),
-      exp: Math.round(220 * scale), gold: Math.round(280 * scale),
-      size: 1.58, hitFlash: 0, atkT: 1.1, dead: false, alpha: 1, velX: 0, tilt: 0, squash: 0
-    });
+    const bHp = Math.round(720 * scale); G.bossTimeLeft = 30.0;
+    G.mobs.push({ name:theme.boss, isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, hp:bHp, maxHp:bHp, atk:Math.round(26*scale), exp:Math.round(220*scale), gold:Math.round(280*scale), size:1.58, hitFlash:0, atkT:1.1, dead:false, alpha:1, velX:0, tilt:0, squash:0 });
     document.getElementById('bossBar').style.display = 'block';
     document.getElementById('bossName').textContent = `👑 ${theme.boss}`;
     document.getElementById('bossFill').style.width = '100%';
@@ -1663,45 +1629,20 @@ function spawnWave() {
     const count = 4 + (d.wave % 2);
     for (let i = 0; i < count; i++) {
       const mHp = Math.round((95 + i * 14) * scale);
-      // 戰線拉回中央（48%~66%），避免魔物與暴擊數字貼死右邊界
-      G.mobs.push({
-        name: theme.mobs[i % theme.mobs.length], isBoss: false, mobKind: i % 2,
-        x: CW + 25 + i * 32, targetX: CW * 0.48 + i * 18 + (Math.random() - 0.5) * 6,
-        y: CH * (0.63 + (i % 3) * 0.08),
-        hp: mHp, maxHp: mHp, atk: Math.round(10 * scale),
-        exp: Math.round(32 * scale), gold: Math.round(28 * scale),
-        size: 0.9, hitFlash: 0, atkT: 0.9 + i * 0.3, dead: false, alpha: 1, velX: 0, tilt: 0, squash: 0
-      });
+      G.mobs.push({ name:theme.mobs[i%theme.mobs.length], isBoss:false, mobKind:i%2, x:CW+25+i*32, targetX:CW*0.48+i*18+(Math.random()-0.5)*6, y:CH*(0.63+(i%3)*0.08), hp:mHp, maxHp:mHp, atk:Math.round(10*scale), exp:Math.round(32*scale), gold:Math.round(28*scale), size:0.9, hitFlash:0, atkT:0.9+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0 });
     }
   }
   document.getElementById('bossRetry').style.display = d.bossFarmMode ? 'block' : 'none';
   document.getElementById('stagePill').textContent = isBoss ? `🔥 關卡 ${d.stage} BOSS` : `📍 關卡 ${d.stage}-${d.wave} ${theme.name}`;
 }
+function triggerBossNow() { if (G.dungeon) return; initAudio(); G.data.bossFarmMode = false; G.data.wave = 5; G.heroHp = calcDerived().maxHp; spawnWave(); }
 
-function triggerBossNow() {
-  if (G.dungeon) return;
-  initAudio();
-  G.data.bossFarmMode = false; G.data.wave = 5;
-  G.heroHp = calcDerived().maxHp;
-  spawnWave();
-}
-
-// 5 泳道寬距排字（同屏限 8 組，搭配中央戰線絕不糊成一團）
-const FLOAT_LANES_Y = [-56, -34, -14, -46, -24];
-const FLOAT_LANES_X = [-34, 24, -4, -22, 18];
+const FLOAT_LANES_Y = [-56, -34, -14, -46, -24], FLOAT_LANES_X = [-34, 24, -4, -22, 18];
 function addFloat(x, y, text, color, size = 13, isCrit = false) {
   if (G.floats.length >= 8) G.floats.shift();
-  const s = G.floatSlot;
-  G.floatSlot = (G.floatSlot + 1) % 5;
-  const safeX = Math.max(46, Math.min(CW - 60, x + FLOAT_LANES_X[s]));
-  const safeY = Math.max(58, y + FLOAT_LANES_Y[s]);
-  G.floats.push({
-    x: safeX, y: safeY,
-    vx: FLOAT_LANES_X[s] * 0.6, vy: isCrit ? -64 : -46,
-    text, color, size, isCrit, life: 0.54, maxLife: 0.54
-  });
+  const s = G.floatSlot; G.floatSlot = (G.floatSlot + 1) % 5;
+  G.floats.push({ x: Math.max(46, Math.min(CW - 60, x + FLOAT_LANES_X[s])), y: Math.max(58, y + FLOAT_LANES_Y[s]), vx: FLOAT_LANES_X[s] * 0.6, vy: isCrit ? -64 : -46, text, color, size, isCrit, life: 0.54, maxLife: 0.54 });
 }
-
 function addParticles(x, y, color, count = 6, speed = 105) {
   for (let i = 0; i < count; i++) {
     if (G.particles.length >= 60) G.particles.shift();
@@ -1712,14 +1653,9 @@ function addParticles(x, y, color, count = 6, speed = 105) {
 
 function damageMob(m, rawDmg, critRate, isSkill, tag) {
   if (m.dead) return;
-  const st = calcDerived();
-  const isCrit = Math.random() < critRate;
+  const st = calcDerived(), isCrit = Math.random() < critRate;
   const dmg = Math.max(1, Math.round(rawDmg * (0.88 + Math.random() * 0.24) * (isCrit ? st.critDmgMult : 1)));
-  m.hp = Math.max(0, m.hp - dmg);
-  m.hitFlash = 0.12;
-  m.velX += m.isBoss ? 42 : 120;
-  m.squash = 0.22;
-  m.tilt = m.isBoss ? 0.1 : 0.2;
+  m.hp = Math.max(0, m.hp - dmg); m.hitFlash = 0.12; m.velX += m.isBoss ? 42 : 120; m.squash = 0.22; m.tilt = m.isBoss ? 0.1 : 0.2;
   G.combo += 1; G.comboTimer = 2.6;
 
   if (tag === 'COUNTER') { addFloat(m.x, m.y, `🛡️${fmt(dmg)}`, '#7dd3fc', 14.5, true); addParticles(m.x, m.y - 12, '#38bdf8', 5, 110); }
@@ -1735,262 +1671,147 @@ function onMobKilled(m) {
   const d = G.data, st = calcDerived();
   addParticles(m.x, m.y - 12, '#fde047', 9, 135);
   G.orbs.push({ x: m.x, y: m.y - 10, tx: G.hx, ty: CH - 6, color: '#f0abfc', t: 0 });
-
   if (G.dungeon) {
     G.dungeon.kills += 1;
-    if (G.dungeon.id === 'gold') {
-      const gGain = Math.round((160 + d.stage * 95) * st.goldMult);
-      G.dungeon.reward += gGain; addFloat(m.x, m.y - 14, `+${fmt(gGain)}G`, '#fde047', 12, false);
-    } else if (G.dungeon.id === 'dia') {
-      const dGain = 65 + Math.min(200, d.stage * 5);
-      G.dungeon.reward += dGain; G.dungeon.bonusStones += 2; addFloat(m.x, m.y - 14, `💎+${dGain}`, '#38bdf8', 13, true);
-    } else {
-      const cGain = 2 + Math.floor(Math.random() * 3);
-      G.dungeon.reward += cGain; addFloat(m.x, m.y - 14, `🔮+${cGain}箱`, '#c084fc', 12, false);
-    }
+    if (G.dungeon.id === 'gold') { const g = Math.round((160 + d.stage * 95) * st.goldMult); G.dungeon.reward += g; addFloat(m.x, m.y - 14, `+${fmt(g)}G`, '#fde047', 12, false); }
+    else if (G.dungeon.id === 'dia') { const dg = 65 + Math.min(200, d.stage * 5); G.dungeon.reward += dg; G.dungeon.bonusStones += 2; addFloat(m.x, m.y - 14, `💎+${dg}`, '#38bdf8', 13, true); }
+    else { const c = 2 + Math.floor(Math.random() * 3); G.dungeon.reward += c; addFloat(m.x, m.y - 14, `🔮+${c}箱`, '#c084fc', 12, false); }
     return;
   }
-
-  d.kills += 1;
-  d.gold += Math.round(m.gold * st.goldMult);
-  d.exp += m.exp;
-  if (m.isBoss) d.chests += 12;
-  else if (Math.random() < 0.52) d.chests += 1;
-  G.dirty = true; G.uiDirty = true;
-  advanceQuest('kill', 1);
-  checkLevelUp();
+  d.kills += 1; d.gold += Math.round(m.gold * st.goldMult); d.exp += m.exp;
+  if (m.isBoss) d.chests += 12; else if (Math.random() < 0.52) d.chests += 1;
+  G.dirty = true; G.uiDirty = true; advanceQuest('kill', 1); checkLevelUp();
 
   if (m.isBoss) {
     const dia = 90 + d.stage * 12, stones = 2 + (d.stage % 5 === 0 ? 3 : 0);
     d.diamonds += dia; d.awakeningStones = (d.awakeningStones || 0) + stones;
-    d.stage += 1; d.wave = 1; d.bossFarmMode = false;
-    advanceQuest('stage', d.stage);
-    playSfx('lvup');
-    showToast(`👑 討伐成功！關卡 ${d.stage}｜💎+${dia}｜💠+${stones}｜🔮+12箱`);
+    d.stage += 1; d.wave = 1; d.bossFarmMode = false; advanceQuest('stage', d.stage);
+    playSfx('lvup'); showToast(`👑 討伐成功！關卡 ${d.stage}｜💎+${dia}｜💠+${stones}｜🔮+12箱`);
     if (d.stage % 10 === 0) G.pendingBroadcast = `🔥【${d.name}】以戰力 ${fmt(st.cp)} 強勢突破第 ${d.stage} 關！`;
     syncCloud(false); renderAllUI(false);
   }
 }
 
 function performBasicAttack() {
-  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead);
-  if (alive.length === 0) return;
-  alive.sort((a, b) => a.x - b.x);
-  const front = alive[0];
-
-  const isJump = (G.combo % 4 === 3);
-  G.hPhase = isJump ? 'jump' : 'strike';
-  G.hDur = isJump ? 0.34 : 0.22;
-  G.hT = G.hDur;
+  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead); if (alive.length === 0) return;
+  alive.sort((a, b) => a.x - b.x); const front = alive[0], isJump = (G.combo % 4 === 3);
+  G.hPhase = isJump ? 'jump' : 'strike'; G.hDur = isJump ? 0.34 : 0.22; G.hT = G.hDur;
   G.hStrikeX = Math.max(G.heroX + 24, Math.min(CW * 0.54, front.x - 48));
-  G.hSx = isJump ? 0.86 : 1.22;
-  G.hSy = isJump ? 1.18 : 0.86;
-
+  G.hSx = isJump ? 0.86 : 1.22; G.hSy = isJump ? 1.18 : 0.86;
   alive.slice(0, 2).forEach(m => damageMob(m, st.atk, st.critRate, false, ''));
-  G.fxList.push({
-    type: 'crescent', x: front.x - 8, y: front.y - 16,
-    color: st.active.wp, ang: (G.combo % 2 === 0 ? -0.35 : 0.35),
-    flip: G.combo % 2 === 1, r: isJump ? 46 : 36, life: 0.2, maxLife: 0.2
-  });
+  G.fxList.push({ type:'crescent', x: front.x - 8, y: front.y - 16, color: st.active.wp, ang: (G.combo % 2 === 0 ? -0.35 : 0.35), flip: G.combo % 2 === 1, r: isJump ? 46 : 36, life: 0.2, maxLife: 0.2 });
   playSfx(Math.random() < st.critRate ? 'crit' : 'slash', 1 + (G.frenzy / 100) * 0.35);
 }
-
 function performSubAttack() {
-  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead);
-  if (!st.subHero || alive.length === 0) return;
-  alive.sort((a, b) => a.x - b.x);
-  const target = alive[Math.min(1, alive.length - 1)];
-  G.subT = 0.26;
-  G.subStrikeX = Math.max(G.heroX + 8, Math.min(CW * 0.52, target.x - 46));
+  const st = calcDerived(), alive = G.mobs.filter(m => !m.dead); if (!st.subHero || alive.length === 0) return;
+  alive.sort((a, b) => a.x - b.x); const target = alive[Math.min(1, alive.length - 1)];
+  G.subT = 0.26; G.subStrikeX = Math.max(G.heroX + 8, Math.min(CW * 0.52, target.x - 46));
   damageMob(target, st.atk * 0.72, st.critRate * 0.8, true, 'SUB');
-  G.fxList.push({
-    type: 'crescent', x: target.x - 6, y: target.y - 18,
-    color: st.subHero.wp || '#f472b6', ang: 0.45, flip: true, r: 34, life: 0.2, maxLife: 0.2
-  });
+  G.fxList.push({ type:'crescent', x: target.x - 6, y: target.y - 18, color: st.subHero.wp || '#f472b6', ang: 0.45, flip: true, r: 34, life: 0.2, maxLife: 0.2 });
 }
-
 function castSkill(idx) {
   if (!G.ready || G.reviveT > 0 || G.skillCds[idx] > 0) return;
-  const st = calcDerived(), sk = SKILL_SETS[st.active.style].skills[idx];
-  const alive = G.mobs.filter(m => !m.dead);
+  const st = calcDerived(), sk = SKILL_SETS[st.active.style].skills[idx], alive = G.mobs.filter(m => !m.dead);
   if (sk.fx !== 'buff' && alive.length === 0) return;
-
   const skLv = (G.data.skillLv && G.data.skillLv[idx]) || 1;
   G.skillCds[idx] = +(sk.cd * st.cdrMult).toFixed(2);
-  if (idx >= 3) { triggerSkillCutin(st.active, sk); G.camZoom = 1.055; G.hitStop = 0.025; }
-  else G.camZoom = 1.022;
-
+  if (idx >= 3) { triggerSkillCutin(st.active, sk); G.camZoom = 1.055; G.hitStop = 0.025; } else G.camZoom = 1.022;
   if (sk.fx === 'buff') {
-    G.buffTimer = sk.buffDur + (skLv - 1) * 0.15;
-    G.hSx = 1.24; G.hSy = 0.82; playSfx('buff');
+    G.buffTimer = sk.buffDur + (skLv - 1) * 0.15; G.hSx = 1.24; G.hSy = 0.82; playSfx('buff');
     G.fxList.push({ type:'buff', x: G.hx, y: G.hy, color: sk.color, life: 0.5, maxLife: 0.5 });
     G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 24, color: sk.color, maxR: 88, life: 0.4, maxLife: 0.4 });
-    addFloat(G.hx, G.hy - 28, `${sk.ico} ${sk.name}`, '#fda4af', 14, true);
-    addParticles(G.hx, G.hy, sk.color, 12, 125);
+    addFloat(G.hx, G.hy - 28, `${sk.ico} ${sk.name}`, '#fda4af', 14, true); addParticles(G.hx, G.hy, sk.color, 12, 125);
     return;
   }
-
   alive.sort((a, b) => a.x - b.x);
-  const frontX = alive[0] ? alive[0].x : CW * 0.56;
-  G.hStrikeX = Math.max(G.heroX + 32, Math.min(CW * 0.56, frontX - 42));
+  G.hStrikeX = Math.max(G.heroX + 32, Math.min(CW * 0.56, (alive[0] ? alive[0].x : CW * 0.56) - 42));
   if (sk.fx === 'jumpSlash') { G.hPhase = 'jump'; G.hDur = 0.4; G.hT = 0.4; G.hSx = 0.84; G.hSy = 1.22; }
   else if (sk.fx === 'dashPierce') { G.hPhase = 'dash'; G.hDur = 0.34; G.hT = 0.34; G.hSx = 1.28; G.hSy = 0.78; }
   else { G.hPhase = 'strike'; G.hDur = 0.28; G.hT = 0.28; G.hSx = 1.22; G.hSy = 0.84; }
-
   playSfx('skill'); G.shakeT = 0.2; G.shakeP = idx >= 2 ? 6 : 3.8;
   G.fxList.push({ type: sk.fx, x: G.hStrikeX, y: CH * 0.68, color: sk.color, life: 0.42, maxLife: 0.42 });
-
-  const lvScale = 1 + (skLv - 1) * 0.10, hits = sk.hits || 2;
-  const perHit = (st.atk * sk.mult * lvScale) / hits;
-  for (let h = 0; h < hits; h++) {
-    setTimeout(() => {
-      if (!G.ready) return;
-      G.mobs.filter(m => !m.dead).forEach(m => damageMob(m, perHit, st.critRate + 0.14, true, ''));
-    }, h * 65);
-  }
+  const hits = sk.hits || 2, perHit = (st.atk * sk.mult * (1 + (skLv - 1) * 0.10)) / hits;
+  for (let h = 0; h < hits; h++) setTimeout(() => { if (G.ready) G.mobs.filter(m => !m.dead).forEach(m => damageMob(m, perHit, st.critRate + 0.14, true, '')); }, h * 65);
 }
 
 // ================= 9. 60fps 繪製引擎 =================
 function drawScene(nowSec) {
   const bgImg = loadImg(ART_ASSETS.bgLava), theme = getTheme();
   if (bgImg) {
-    const scale = Math.max(CW / bgImg.width, CH / bgImg.height) * 1.16;
-    const dw = bgImg.width * scale, dh = bgImg.height * scale;
-    const shiftX = -((G.scrollX * 0.28) % Math.max(1, dw - CW));
-    ctx.drawImage(bgImg, shiftX, CH - dh, dw, dh);
-    ctx.fillStyle = G.dungeon ? 'rgba(59, 7, 100, 0.36)' : theme.tint;
-    ctx.fillRect(0, 0, CW, CH);
+    const scale = Math.max(CW / bgImg.width, CH / bgImg.height) * 1.16, dw = bgImg.width * scale, dh = bgImg.height * scale;
+    ctx.drawImage(bgImg, -((G.scrollX * 0.28) % Math.max(1, dw - CW)), CH - dh, dw, dh);
+    ctx.fillStyle = G.dungeon ? 'rgba(59, 7, 100, 0.36)' : theme.tint; ctx.fillRect(0, 0, CW, CH);
     const vig = ctx.createLinearGradient(0, 0, 0, CH);
     vig.addColorStop(0, 'rgba(6,9,18,0.40)'); vig.addColorStop(0.55, 'rgba(6,9,18,0.05)'); vig.addColorStop(1, 'rgba(6,9,18,0.52)');
     ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
   } else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, CW, CH); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = theme.mote;
-  G.ambients.forEach(a => {
-    ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(nowSec * 2 + a.ph));
-    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
-  });
+  G.ambients.forEach(a => { ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(nowSec * 2 + a.ph)); ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill(); });
   ctx.restore();
 }
-
 function drawPet(nowSec) {
-  const st = calcDerived(), pet = st.pet;
-  const px = G.petX, py = G.petY + Math.sin(nowSec * 5.2) * 5;
+  const st = calcDerived(), pet = st.pet, px = G.petX, py = G.petY + Math.sin(nowSec * 5.2) * 5;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < G.petTrail.length; i++) {
-    const tp = G.petTrail[i];
-    ctx.fillStyle = pet.color; ctx.globalAlpha = (i + 1) / (G.petTrail.length + 1) * 0.42;
-    ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.8 + i * 0.55, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalAlpha = 0.4;
-  const glow = ctx.createRadialGradient(px, py, 2, px, py, 18);
-  glow.addColorStop(0, pet.color); glow.addColorStop(1, 'transparent');
+  for (let i = 0; i < G.petTrail.length; i++) { const tp = G.petTrail[i]; ctx.fillStyle = pet.color; ctx.globalAlpha = (i + 1) / (G.petTrail.length + 1) * 0.42; ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.8 + i * 0.55, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 0.4; const glow = ctx.createRadialGradient(px, py, 2, px, py, 18); glow.addColorStop(0, pet.color); glow.addColorStop(1, 'transparent');
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI * 2); ctx.fill();
   ctx.globalAlpha = 0.85; ctx.strokeStyle = pet.color; ctx.lineWidth = 1.5;
-  ctx.save(); ctx.translate(px, py); ctx.rotate(nowSec * 3.2);
-  ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.rotate(-nowSec * 5.4 + 1.1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.ellipse(0, 0, 11, 3.8, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
-  ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(nowSec * 3.2); ctx.beginPath(); ctx.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.rotate(-nowSec * 5.4 + 1.1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(0, 0, 11, 3.8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
-
 function drawSubHero(nowSec) {
-  const st = calcDerived();
-  if (!st.subHero) return;
-  const sprite = loadImg(HERO_IMG_MAP[st.subHero.id]);
-  if (!sprite) return;
+  const st = calcDerived(); if (!st.subHero) return;
+  const sprite = loadImg(HERO_IMG_MAP[st.subHero.id]); if (!sprite) return;
   const x = G.subX, y = G.subY + Math.sin(nowSec * 5.2 + 1.6) * 3.5;
-
-  ctx.save();
-  if (G.reviveT > 0) ctx.globalAlpha = 0.2;
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 22, 22, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-
-  const auraCol = st.subHero.aura || '#f472b6';
+  ctx.save(); if (G.reviveT > 0) ctx.globalAlpha = 0.2;
+  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 22, 22, 5.5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const rad = ctx.createRadialGradient(x, CH * 0.60 + 18, 3, x, CH * 0.60 + 18, 32);
-  rad.addColorStop(0, auraCol + '55'); rad.addColorStop(1, 'transparent');
-  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 18, 32, 11, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  ctx.save(); ctx.translate(x, y);
-  const breathe = 1 + Math.sin(nowSec * 4.8 + 1) * 0.02;
-  ctx.rotate(G.subTilt); ctx.scale(breathe, 2 - breathe);
-  ctx.drawImage(sprite, -45, -56, 94, 94);
-  ctx.restore();
-  ctx.restore();
+  rad.addColorStop(0, (st.subHero.aura || '#f472b6') + '55'); rad.addColorStop(1, 'transparent');
+  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, CH * 0.60 + 18, 32, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); const b = 1 + Math.sin(nowSec * 4.8 + 1) * 0.02; ctx.rotate(G.subTilt); ctx.scale(b, 2 - b);
+  ctx.drawImage(sprite, -45, -56, 94, 94); ctx.restore(); ctx.restore();
 }
-
 function drawHero(nowSec) {
-  const st = calcDerived(), h = st.active;
-  const baseGroundY = CH * 0.74 + 28;
+  const st = calcDerived(), h = st.active, baseGroundY = CH * 0.74 + 28;
   const x = G.hx, y = G.hy + (G.hPhase === 'idle' && G.runTrans <= 0 ? Math.sin(nowSec * 5.5) * 3.5 : 0);
   const sprite = loadImg(HERO_IMG_MAP[h.id]);
-
-  ctx.save();
-  if (G.reviveT > 0) ctx.globalAlpha = 0.25;
-  const alt = Math.max(0, CH * 0.72 - G.hy);
-  const shScale = Math.max(0.45, 1 - alt / 110);
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.beginPath(); ctx.ellipse(x, baseGroundY, 32 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
-
-  const auraCol = G.buffTimer > 0 ? '#f43f5e' : (h.aura || '#f97316');
+  ctx.save(); if (G.reviveT > 0) ctx.globalAlpha = 0.25;
+  const shScale = Math.max(0.45, 1 - Math.max(0, CH * 0.72 - G.hy) / 110);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(x, baseGroundY, 32 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const rad = ctx.createRadialGradient(x, baseGroundY - 6, 4, x, baseGroundY - 6, 46);
-  rad.addColorStop(0, auraCol + '66'); rad.addColorStop(1, 'transparent');
-  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 6, 46, 16, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
+  rad.addColorStop(0, (G.buffTimer > 0 ? '#f43f5e' : (h.aura || '#f97316')) + '66'); rad.addColorStop(1, 'transparent');
+  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 6, 46, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   if (sprite) {
     for (let i = 0; i < G.heroTrail.length; i++) {
-      const tr = G.heroTrail[i];
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, (tr.life / 0.18) * 0.45);
-      ctx.translate(tr.x, tr.y); ctx.rotate(tr.tilt);
-      ctx.drawImage(sprite, -60, -76, 124, 124); ctx.restore();
+      const tr = G.heroTrail[i]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, (tr.life / 0.18) * 0.45);
+      ctx.translate(tr.x, tr.y); ctx.rotate(tr.tilt); ctx.drawImage(sprite, -60, -76, 124, 124); ctx.restore();
     }
-    ctx.save(); ctx.translate(x, y);
-    const breathe = 1 + Math.sin(nowSec * 5) * 0.02;
-    ctx.rotate(G.hTilt); ctx.scale(G.hSx * breathe, G.hSy * (2 - breathe));
+    ctx.save(); ctx.translate(x, y); const b = 1 + Math.sin(nowSec * 5) * 0.02; ctx.rotate(G.hTilt); ctx.scale(G.hSx * b, G.hSy * (2 - b));
     ctx.drawImage(sprite, -62, -78, 128, 128);
-    if (G.heroHitFlash > 0) {
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
-      ctx.drawImage(sprite, -62, -78, 128, 128);
-    }
+    if (G.heroHitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(sprite, -62, -78, 128, 128); }
     ctx.restore();
   }
-
   if (G.counterShieldT > 0) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.globalAlpha = 0.45;
-    ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.25, 1.25); ctx.stroke();
-    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.95;
-    ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.2, 1.2); ctx.stroke();
-    ctx.restore();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.25, 1.25); ctx.stroke();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.2, 1.2); ctx.stroke(); ctx.restore();
   }
-
-  // 主戰血條移到腳底正下方（清爽不壓到頭頂與副戰立繪）
   const hpPct = Math.max(0, Math.min(1, G.heroHp / st.maxHp));
   ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 26, baseGroundY + 5, 52, 5);
-  ctx.fillStyle = hpPct > 0.35 ? '#4ade80' : '#ef4444'; ctx.fillRect(x - 26, baseGroundY + 5, 52 * hpPct, 5);
-  ctx.restore();
+  ctx.fillStyle = hpPct > 0.35 ? '#4ade80' : '#ef4444'; ctx.fillRect(x - 26, baseGroundY + 5, 52 * hpPct, 5); ctx.restore();
 }
-
 function drawMonsters(nowSec) {
   G.mobs.forEach((m, idx) => {
     ctx.save(); ctx.globalAlpha = m.alpha;
-    const bounce = m.dead ? 0 : Math.abs(Math.sin(nowSec * 6.5 + idx)) * (m.isBoss ? 3.5 : 5);
-    const x = m.x, y = m.y - bounce;
-    const sprite = loadImg(getMobImgUrl(m));
+    const bounce = m.dead ? 0 : Math.abs(Math.sin(nowSec * 6.5 + idx)) * (m.isBoss ? 3.5 : 5), x = m.x, y = m.y - bounce, sprite = loadImg(getMobImgUrl(m));
     if (sprite) {
       const sz = m.isBoss ? 148 : 88;
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.beginPath(); ctx.ellipse(x, m.y + (m.isBoss ? 36 : 24), m.isBoss ? 46 : 24, m.isBoss ? 10 : 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(x, y); ctx.rotate(m.tilt);
-      const breathe = 1 + Math.sin(nowSec * 4.5 + idx) * 0.025;
-      ctx.scale((1 - m.squash * 0.65) * breathe, (1 + m.squash * 0.75) * (2 - breathe));
-      ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz);
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(x, m.y + (m.isBoss ? 36 : 24), m.isBoss ? 46 : 24, m.isBoss ? 10 : 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(m.tilt); const b = 1 + Math.sin(nowSec * 4.5 + idx) * 0.025;
+      ctx.scale((1 - m.squash * 0.65) * b, (1 + m.squash * 0.75) * (2 - b)); ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz);
       if (m.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.72; ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz); }
       ctx.restore();
       if (!m.dead && !m.isBoss) {
@@ -2002,123 +1823,50 @@ function drawMonsters(nowSec) {
     ctx.restore();
   });
 }
-
 function glowLine(x1, y1, x2, y2, col, w) {
-  ctx.strokeStyle = col; ctx.lineWidth = w * 2.4; ctx.globalAlpha *= 0.38;
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.75; ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.5);
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w * 2.4; ctx.globalAlpha *= 0.38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.75; ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.5); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
 }
-
 function drawCrescent(x, y, r, col, ang, flip, alpha) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  if (flip) ctx.scale(1, -1);
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.75;
-  ctx.beginPath(); ctx.arc(0, 0, r, -1.25, 1.25, false); ctx.arc(-r * 0.34, 0, r * 0.88, 1.05, -1.05, true); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.92;
-  ctx.beginPath(); ctx.arc(0, 0, r * 0.92, -1.05, 1.05, false); ctx.arc(-r * 0.22, 0, r * 0.86, 0.9, -0.9, true); ctx.closePath(); ctx.fill();
-  ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (flip) ctx.scale(1, -1); ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.75; ctx.beginPath(); ctx.arc(0, 0, r, -1.25, 1.25, false); ctx.arc(-r * 0.34, 0, r * 0.88, 1.05, -1.05, true); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.92; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, -1.05, 1.05, false); ctx.arc(-r * 0.22, 0, r * 0.86, 0.9, -0.9, true); ctx.closePath(); ctx.fill(); ctx.restore();
 }
-
 function drawFx() {
-  G.projectiles.forEach(pr => {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = pr.color; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(pr.x, pr.y, 3.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  });
-  G.orbs.forEach(o => {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = o.color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(o.x, o.y, 7.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fef08a'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  });
+  G.projectiles.forEach(pr => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = pr.color; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(pr.x, pr.y, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+  G.orbs.forEach(o => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = o.color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(o.x, o.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
   G.fxList.forEach(fx => {
-    const p = 1 - fx.life / fx.maxLife, a = Math.max(0, 1 - p);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    const p = 1 - fx.life / fx.maxLife, a = Math.max(0, 1 - p); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
     if (fx.type === 'crescent') drawCrescent(fx.x, fx.y, fx.r * (0.85 + p * 0.35), fx.color, fx.ang + p * 0.5, fx.flip, a);
-    else if (fx.type === 'shockwave') {
-      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 5 * a;
-      ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p + 12, (fx.maxR * p + 12) * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (fx.type === 'whirl') {
-      const cx = G.hx + 34, cy = CH * 0.68;
-      drawCrescent(cx, cy, 38 + p * 44, fx.color, p * Math.PI * 5, false, a);
-      drawCrescent(cx, cy, 32 + p * 38, '#ffffff', p * Math.PI * 5 + Math.PI, true, a * 0.8);
-    } else if (fx.type === 'jumpSlash') {
-      drawCrescent(fx.x + 28, CH * 0.64, 48 + p * 44, fx.color, -0.5 + p * 1.1, false, a);
-      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.7; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(fx.x + 36, CH * 0.76, 20 + p * 72, 6 + p * 20, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (fx.type === 'dashPierce') {
-      const endX = G.heroX + CW * 0.64 * Math.min(1, p * 2.2);
-      ctx.globalAlpha = a; glowLine(G.heroX, CH * 0.68, endX, CH * 0.68, fx.color, 7 * a);
-      glowLine(G.heroX + 14, CH * 0.64, endX - 10, CH * 0.64, fx.color, 3 * a);
-    } else if (fx.type === 'fireWave') {
-      const wx = G.heroX + p * (CW * 0.82);
-      drawCrescent(wx, CH * 0.68, 62, '#f97316', 0, false, a);
-      drawCrescent(wx - 14, CH * 0.68, 48, '#fde047', 0, false, a * 0.8);
-    } else if (fx.type === 'lavaPillars') {
-      [0.45, 0.60, 0.75].forEach(r => {
-        const h = Math.sin(p * Math.PI) * CH * 0.68;
-        ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.fillRect(CW * r - 18, CH * 0.78 - h, 36, h);
-        ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.9;  ctx.fillRect(CW * r - 7,  CH * 0.78 - h, 14, h);
-      });
-    } else if (fx.type === 'meteor') {
-      const mx = CW * 0.60 - (1 - p) * 90, my = p * CH * 0.72;
-      ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(mx, my, 34 + p * 28, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(mx, my, 15 + p * 12, 0, Math.PI * 2); ctx.fill();
-    } else if (fx.type === 'lightning') {
-      G.mobs.forEach(m => {
-        const pts = [[m.x + 12, 0], [m.x - 16, CH * 0.25], [m.x + 14, CH * 0.48], [m.x, m.y]];
-        ctx.strokeStyle = fx.color; ctx.lineWidth = 11 * a; ctx.globalAlpha = a * 0.45;
-        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.globalAlpha = a;
-        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke();
-      });
-    } else if (fx.type === 'swordRain') {
-      for (let i = 0; i < 7; i++) {
-        const sx = CW * (0.36 + i * 0.08) + (1 - p) * 44, sy = p * CH * 0.78 - (i % 3) * 20;
-        ctx.globalAlpha = a; glowLine(sx + 20, sy - 38, sx, sy, '#fde047', 3.2);
-      }
-    } else if (fx.type === 'buff') {
-      ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 6 * a;
-      ctx.beginPath(); ctx.arc(G.hx, G.hy, 18 + p * 68, 0, Math.PI * 2); ctx.stroke();
-    }
+    else if (fx.type === 'shockwave') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 5 * a; ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p + 12, (fx.maxR * p + 12) * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); }
+    else if (fx.type === 'whirl') { const cx = G.hx + 34, cy = CH * 0.68; drawCrescent(cx, cy, 38 + p * 44, fx.color, p * Math.PI * 5, false, a); drawCrescent(cx, cy, 32 + p * 38, '#ffffff', p * Math.PI * 5 + Math.PI, true, a * 0.8); }
+    else if (fx.type === 'jumpSlash') { drawCrescent(fx.x + 28, CH * 0.64, 48 + p * 44, fx.color, -0.5 + p * 1.1, false, a); ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.7; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(fx.x + 36, CH * 0.76, 20 + p * 72, 6 + p * 20, 0, 0, Math.PI * 2); ctx.stroke(); }
+    else if (fx.type === 'dashPierce') { const endX = G.heroX + CW * 0.64 * Math.min(1, p * 2.2); ctx.globalAlpha = a; glowLine(G.heroX, CH * 0.68, endX, CH * 0.68, fx.color, 7 * a); glowLine(G.heroX + 14, CH * 0.64, endX - 10, CH * 0.64, fx.color, 3 * a); }
+    else if (fx.type === 'fireWave') { const wx = G.heroX + p * (CW * 0.82); drawCrescent(wx, CH * 0.68, 62, '#f97316', 0, false, a); drawCrescent(wx - 14, CH * 0.68, 48, '#fde047', 0, false, a * 0.8); }
+    else if (fx.type === 'lavaPillars') [0.45, 0.60, 0.75].forEach(r => { const h = Math.sin(p * Math.PI) * CH * 0.68; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.fillRect(CW * r - 18, CH * 0.78 - h, 36, h); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.9; ctx.fillRect(CW * r - 7, CH * 0.78 - h, 14, h); });
+    else if (fx.type === 'meteor') { const mx = CW * 0.60 - (1 - p) * 90, my = p * CH * 0.72; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(mx, my, 34 + p * 28, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(mx, my, 15 + p * 12, 0, Math.PI * 2); ctx.fill(); }
+    else if (fx.type === 'lightning') G.mobs.forEach(m => { const pts = [[m.x + 12, 0], [m.x - 16, CH * 0.25], [m.x + 14, CH * 0.48], [m.x, m.y]]; ctx.strokeStyle = fx.color; ctx.lineWidth = 11 * a; ctx.globalAlpha = a * 0.45; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); });
+    else if (fx.type === 'swordRain') for (let i = 0; i < 7; i++) { const sx = CW * (0.36 + i * 0.08) + (1 - p) * 44, sy = p * CH * 0.78 - (i % 3) * 20; ctx.globalAlpha = a; glowLine(sx + 20, sy - 38, sx, sy, '#fde047', 3.2); }
+    else if (fx.type === 'buff') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 6 * a; ctx.beginPath(); ctx.arc(G.hx, G.hy, 18 + p * 68, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
   });
-  G.particles.forEach(pt => {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  });
+  G.particles.forEach(pt => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
   G.floats.forEach(f => {
-    const prog = 1 - f.life / f.maxLife;
-    const pop = prog < 0.16 ? (0.65 + (prog / 0.16) * 0.48) : (prog < 0.32 ? 1.13 - ((prog - 0.16) / 0.16) * 0.13 : 1);
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, (f.life / f.maxLife) * 1.6));
-    ctx.translate(f.x, f.y); ctx.scale(pop, pop);
-    ctx.font = `900 ${f.size}px -apple-system, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = f.isCrit ? 3 : 2.1;
-    ctx.strokeStyle = '#090d16'; ctx.strokeText(f.text, 0, 0);
-    ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
-    ctx.restore();
+    const prog = 1 - f.life / f.maxLife, pop = prog < 0.16 ? (0.65 + (prog / 0.16) * 0.48) : (prog < 0.32 ? 1.13 - ((prog - 0.16) / 0.16) * 0.13 : 1);
+    ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (f.life / f.maxLife) * 1.6)); ctx.translate(f.x, f.y); ctx.scale(pop, pop);
+    ctx.font = `900 ${f.size}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = f.isCrit ? 3 : 2.1; ctx.strokeStyle = '#090d16'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
   });
 }
 
-// ================= 10. 60fps 主迴圈（含 2 倍極速＋右邊界防撞牆） =================
+// ================= 10. 60fps 主迴圈 =================
 let lastTs = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
   if (!G.ready) { lastTs = ts; return; }
-  const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-  lastTs = ts;
-  const nowSec = ts / 1000;
-  const st = calcDerived();
-
+  const rawDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
+  const nowSec = ts / 1000, st = calcDerived();
   if (G.hitStop > 0) { G.hitStop = Math.max(0, G.hitStop - rawDt); renderCanvasFrame(nowSec); return; }
-  const dt = rawDt;
-  const simDt = dt * (G.turbo ? 1.75 : 1.0); // 2倍極速節奏
+  const dt = rawDt, simDt = dt * (G.turbo ? 1.75 : 1.0);
 
   if (G.frenzy > 0) G.frenzy = Math.max(0, G.frenzy - 26 * dt);
   if (G.heroHitFlash > 0) G.heroHitFlash = Math.max(0, G.heroHitFlash - dt);
@@ -2129,77 +1877,46 @@ function loop(ts) {
   if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
   for (let i = 0; i < 5; i++) if (G.skillCds[i] > 0) G.skillCds[i] = Math.max(0, G.skillCds[i] - simDt);
 
-  G.ambients.forEach(a => {
-    a.x += a.vx * dt; a.y += a.vy * dt;
-    if (a.y < -8) { a.y = CH + 8; a.x = Math.random() * CW; }
-    if (a.x < -8) a.x = CW + 8;
-  });
+  G.ambients.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; if (a.y < -8) { a.y = CH + 8; a.x = Math.random() * CW; } if (a.x < -8) a.x = CW + 8; });
 
-  // 主戰女武神物理
   const homeX = G.heroX, homeY = CH * 0.72;
   let targetX = homeX, targetY = homeY, targetTilt = Math.sin(nowSec * 3.5) * 0.03;
-
   if (G.hT > 0) {
-    G.hT = Math.max(0, G.hT - dt);
-    const p = 1 - G.hT / Math.max(0.05, G.hDur);
+    G.hT = Math.max(0, G.hT - dt); const p = 1 - G.hT / Math.max(0.05, G.hDur);
     if (G.hPhase === 'strike') { targetX = p < 0.55 ? G.hStrikeX : homeX; targetTilt = p < 0.5 ? 0.24 : -0.05; }
     else if (G.hPhase === 'jump') {
-      targetX = p < 0.78 ? G.hStrikeX + 14 : homeX;
-      targetY = homeY - Math.sin(p * Math.PI) * 64;
-      targetTilt = -0.16 + p * 0.45;
+      targetX = p < 0.78 ? G.hStrikeX + 14 : homeX; targetY = homeY - Math.sin(p * Math.PI) * 64; targetTilt = -0.16 + p * 0.45;
       if (G.hT === 0) { G.hSx = 1.22; G.hSy = 0.8; G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.74 + 24, color:'#fef08a', maxR: 52, life: 0.25, maxLife: 0.25 }); }
     } else if (G.hPhase === 'dash') { targetX = p < 0.62 ? Math.min(CW * 0.70, G.hStrikeX + 64) : homeX; targetTilt = p < 0.6 ? 0.3 : -0.08; }
     if (G.hT === 0) G.hPhase = 'idle';
   } else if (G.runTrans > 0) {
-    targetTilt = 0.14; targetY = homeY - Math.abs(Math.sin(nowSec * 16)) * 8;
-    G.dustT += dt;
+    targetTilt = 0.14; targetY = homeY - Math.abs(Math.sin(nowSec * 16)) * 8; G.dustT += dt;
     if (G.dustT >= 0.09) { G.dustT = 0; addParticles(G.hx - 14, CH * 0.76 + 18, '#fbbf24', 2, 42); }
   }
 
   const prevHx = G.hx, prevHy = G.hy;
   G.hx = damp(G.hx, targetX, 18, dt); G.hy = damp(G.hy, targetY, 18, dt);
-  G.hTilt = damp(G.hTilt, targetTilt, 16, dt);
-  G.hSx = damp(G.hSx, 1, 13, dt); G.hSy = damp(G.hSy, 1, 13, dt);
-
-  if (Math.hypot(G.hx - prevHx, G.hy - prevHy) / dt > 150) {
-    G.heroTrail.push({ x: G.hx, y: G.hy, tilt: G.hTilt, life: 0.18 });
-    if (G.heroTrail.length > 5) G.heroTrail.shift();
-  }
+  G.hTilt = damp(G.hTilt, targetTilt, 16, dt); G.hSx = damp(G.hSx, 1, 13, dt); G.hSy = damp(G.hSy, 1, 13, dt);
+  if (Math.hypot(G.hx - prevHx, G.hy - prevHy) / dt > 150) { G.heroTrail.push({ x: G.hx, y: G.hy, tilt: G.hTilt, life: 0.18 }); if (G.heroTrail.length > 5) G.heroTrail.shift(); }
   for (let i = G.heroTrail.length - 1; i >= 0; i--) { G.heroTrail[i].life -= dt; if (G.heroTrail[i].life <= 0) G.heroTrail.splice(i, 1); }
 
-  // 副戰女武神（錯開站位在後上方）
   const subHomeX = Math.max(36, G.heroX - 54), subHomeY = CH * 0.58;
-  if (G.subT > 0) {
-    G.subT = Math.max(0, G.subT - dt);
-    const sp = 1 - G.subT / 0.26;
-    G.subX = damp(G.subX, sp < 0.55 ? G.subStrikeX : subHomeX, 18, dt);
-    G.subTilt = damp(G.subTilt, sp < 0.5 ? 0.24 : -0.04, 16, dt);
-  } else {
-    G.subX = damp(G.subX, subHomeX, 10, dt);
-    G.subTilt = damp(G.subTilt, G.runTrans > 0 ? 0.12 : 0, 12, dt);
-  }
+  if (G.subT > 0) { G.subT = Math.max(0, G.subT - dt); const sp = 1 - G.subT / 0.26; G.subX = damp(G.subX, sp < 0.55 ? G.subStrikeX : subHomeX, 18, dt); G.subTilt = damp(G.subTilt, sp < 0.5 ? 0.24 : -0.04, 16, dt); }
+  else { G.subX = damp(G.subX, subHomeX, 10, dt); G.subTilt = damp(G.subTilt, G.runTrans > 0 ? 0.12 : 0, 12, dt); }
   G.subY = damp(G.subY, subHomeY, 12, dt);
-
-  G.petX = damp(G.petX, Math.max(22, G.subX - 24), 6.5, dt);
-  G.petY = damp(G.petY, Math.max(66, G.subY - 34), 6.5, dt);
+  G.petX = damp(G.petX, Math.max(22, G.subX - 24), 6.5, dt); G.petY = damp(G.petY, Math.max(66, G.subY - 34), 6.5, dt);
   if (Math.random() < 0.45) { G.petTrail.push({ x: G.petX, y: G.petY + Math.sin(nowSec * 5.2) * 5 }); if (G.petTrail.length > 6) G.petTrail.shift(); }
 
   if (G.autoChest) { G.autoChestTimer += dt; if (G.autoChestTimer >= 0.45) { G.autoChestTimer = 0; executeOpenChest(true); } }
-
-  if (G.autoBoss && G.data.bossFarmMode && !G.dungeon && G.reviveT <= 0) {
-    G.autoBossCd += dt;
-    if (G.autoBossCd >= 10) { G.autoBossCd = 0; triggerBossNow(); }
-  }
+  if (G.autoBoss && G.data.bossFarmMode && !G.dungeon && G.reviveT <= 0) { G.autoBossCd += dt; if (G.autoBossCd >= 10) { G.autoBossCd = 0; triggerBossNow(); } }
 
   if (G.dungeon) {
-    G.dungeon.timeLeft -= dt;
-    const dg = DUNGEONS[G.dungeon.id];
+    G.dungeon.timeLeft -= dt; const dg = DUNGEONS[G.dungeon.id];
     document.getElementById('dungTimer').textContent = `⏱️ ${Math.max(0, G.dungeon.timeLeft).toFixed(1)}s`;
     document.getElementById('dungStats').textContent = `已擊殺：${G.dungeon.kills}｜累計 ${dg.rewardLbl}：+${fmt(G.dungeon.reward)}`;
     if (G.dungeon.timeLeft <= 0) finishDungeon(true);
   } else if (G.data.wave === 5 && !G.data.bossFarmMode && G.reviveT <= 0) {
-    G.bossTimeLeft -= dt;
-    document.getElementById('bossTimer').textContent = `⏱️ ${Math.max(0, G.bossTimeLeft).toFixed(1)}s`;
+    G.bossTimeLeft -= dt; document.getElementById('bossTimer').textContent = `⏱️ ${Math.max(0, G.bossTimeLeft).toFixed(1)}s`;
     if (G.bossTimeLeft <= 0) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('⏱️ 討伐超時！先強化後再挑戰 BOSS'); spawnWave(); }
   }
 
@@ -2207,15 +1924,11 @@ function loop(ts) {
   updateSpeedAndCombo(speedMult);
   if (G.reviveT <= 0) G.heroHp = Math.min(st.maxHp, G.heroHp + st.pet.healSec * st.petLv * dt);
 
-  if (G.reviveT > 0) {
-    G.reviveT -= dt;
-    if (G.reviveT <= 0) { G.heroHp = st.maxHp; spawnWave(); }
-  } else {
-    let anyAlive = false;
-    const maxMobX = CW - 54; // 右邊界防撞牆，絕不擠出畫面
+  if (G.reviveT > 0) { G.reviveT -= dt; if (G.reviveT <= 0) { G.heroHp = st.maxHp; spawnWave(); } }
+  else {
+    let anyAlive = false; const maxMobX = CW - 54;
     G.mobs.forEach(m => {
-      if (m.hitFlash > 0) m.hitFlash -= dt;
-      m.squash = damp(m.squash, 0, 14, dt);
+      if (m.hitFlash > 0) m.hitFlash -= dt; m.squash = damp(m.squash, 0, 14, dt);
       if (m.dead) { m.x = Math.min(CW + 20, m.x + m.velX * dt); m.velX *= Math.pow(0.05, dt); m.tilt += 4.2 * dt; m.alpha = Math.max(0, m.alpha - dt * 3.0); return; }
       anyAlive = true;
       if (Math.abs(m.velX) > 1) { m.x = Math.min(maxMobX, m.x + m.velX * dt); m.velX *= Math.pow(0.0015, dt); }
@@ -2228,54 +1941,35 @@ function loop(ts) {
           if (Math.random() < st.counterRate) { G.counterShieldT = 0.35; playSfx('counter'); damageMob(m, st.atk * 1.45, st.critRate, true, 'COUNTER'); }
           else {
             const dmg = Math.max(1, Math.round(m.atk * (0.85 + Math.random() * 0.3)));
-            G.heroHp = Math.max(0, G.heroHp - dmg); G.heroHitFlash = 0.12;
-            addFloat(G.hx, G.hy - 20, `-${fmt(dmg)}`, '#fca5a5', 11, false);
+            G.heroHp = Math.max(0, G.heroHp - dmg); G.heroHitFlash = 0.12; addFloat(G.hx, G.hy - 20, `-${fmt(dmg)}`, '#fca5a5', 11, false);
             if (G.heroHp <= 0) {
               if (G.dungeon) { finishDungeon(false); return; }
-              if (G.data.wave === 5) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('💀 BOSS 太強！先開箱強化再戰'); }
-              else showToast('💀 體力耗盡，營地快速復活...');
+              if (G.data.wave === 5) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('💀 BOSS 太強！先開箱強化再戰'); } else showToast('💀 體力耗盡，營地快速復活...');
               G.reviveT = 2.0; syncCloud(false);
             }
           }
         }
       }
     });
-
     if (anyAlive) {
       G.scrollX += 24 * simDt;
       if (G.autoSkill) { for (let i = 0; i < 5; i++) if (G.skillCds[i] <= 0) { castSkill(i); break; } }
       G.heroAtb += (1 / 0.90) * st.aspd * speedMult * dt;
       if (G.heroAtb >= 1) { G.heroAtb = Math.min(0.35, G.heroAtb - 1); performBasicAttack(); }
-      if (st.subHero) {
-        G.subAtkCd -= dt * speedMult;
-        if (G.subAtkCd <= 0) { G.subAtkCd = 1.45; performSubAttack(); }
-      }
+      if (st.subHero) { G.subAtkCd -= dt * speedMult; if (G.subAtkCd <= 0) { G.subAtkCd = 1.45; performSubAttack(); } }
       G.petAtkT += simDt;
-      if (G.petAtkT >= 1.5) {
-        G.petAtkT = 0;
-        const target = G.mobs.find(m => !m.dead);
-        if (target) { G.projectiles.push({ x: G.petX + 8, y: G.petY, target, color: st.pet.color, dmg: Math.round(st.atk * (0.45 + st.petLv * 0.08)) }); playSfx('pet'); }
-      }
+      if (G.petAtkT >= 1.5) { G.petAtkT = 0; const target = G.mobs.find(m => !m.dead); if (target) { G.projectiles.push({ x: G.petX + 8, y: G.petY, target, color: st.pet.color, dmg: Math.round(st.atk * (0.45 + st.petLv * 0.08)) }); playSfx('pet'); } }
     } else {
       G.scrollX += 260 * simDt; G.runTrans += simDt;
       if (G.runTrans >= (G.dungeon ? 0.22 : 0.42)) {
         G.runTrans = 0;
         if (G.dungeon) spawnDungeonWave();
-        else {
-          if (!G.data.bossFarmMode) G.data.wave = G.data.wave >= 5 ? 1 : G.data.wave + 1;
-          else G.data.wave = (G.data.wave % 4) + 1;
-          G.heroHp = Math.min(st.maxHp, G.heroHp + Math.round(st.maxHp * 0.25));
-          spawnWave();
-        }
+        else { G.data.wave = !G.data.bossFarmMode ? (G.data.wave >= 5 ? 1 : G.data.wave + 1) : (G.data.wave % 4) + 1; G.heroHp = Math.min(st.maxHp, G.heroHp + Math.round(st.maxHp * 0.25)); spawnWave(); }
       }
     }
   }
 
-  G.projectiles = G.projectiles.filter(pr => {
-    const dx = pr.target.x - pr.x, dy = (pr.target.y - 10) - pr.y, dist = Math.hypot(dx, dy);
-    if (dist < 14 || pr.target.dead) { if (!pr.target.dead) damageMob(pr.target, pr.dmg, st.critRate * 0.5, false, ''); addParticles(pr.x, pr.y, pr.color, 4, 70); return false; }
-    pr.x += (dx / dist) * 380 * dt; pr.y += (dy / dist) * 380 * dt; return true;
-  });
+  G.projectiles = G.projectiles.filter(pr => { const dx = pr.target.x - pr.x, dy = (pr.target.y - 10) - pr.y, dist = Math.hypot(dx, dy); if (dist < 14 || pr.target.dead) { if (!pr.target.dead) damageMob(pr.target, pr.dmg, st.critRate * 0.5, false, ''); addParticles(pr.x, pr.y, pr.color, 4, 70); return false; } pr.x += (dx / dist) * 380 * dt; pr.y += (dy / dist) * 380 * dt; return true; });
   G.orbs = G.orbs.filter(o => { o.t += dt * 2.5; o.x = damp(o.x, o.tx, 8, dt); o.y = damp(o.y, o.ty, 8, dt); return o.t < 0.7; });
   G.fxList = G.fxList.filter(f => { f.life -= dt; return f.life > 0; });
   G.particles = G.particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 195 * dt; p.life -= dt; return p.life > 0; });
@@ -2283,10 +1977,7 @@ function loop(ts) {
 
   renderCanvasFrame(nowSec);
   updateSkillCdUI();
-
-  if ((G.uiDirty || G.gearDirty) && ts - G.lastUiMs >= 120) {
-    G.lastUiMs = ts; renderAllUI(G.gearDirty); G.uiDirty = false;
-  }
+  if ((G.uiDirty || G.gearDirty) && ts - G.lastUiMs >= 120) { G.lastUiMs = ts; renderAllUI(G.gearDirty); G.uiDirty = false; }
   if ((G.dirty || G.pendingBroadcast) && !G.syncing && Date.now() - G.lastSyncMs >= 15000) syncCloud(false);
 }
 
@@ -2299,14 +1990,11 @@ function renderCanvasFrame(nowSec) {
 }
 
 document.getElementById('stageWrap').addEventListener('pointerdown', e => {
-  if (!G.ready) return;
-  initAudio();
-  const rect = canvas.getBoundingClientRect();
-  G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34;
-  addParticles(e.clientX - rect.left, e.clientY - rect.top, '#fde047', 5, 100);
+  if (!G.ready) return; initAudio(); const rect = canvas.getBoundingClientRect();
+  G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34; addParticles(e.clientX - rect.left, e.clientY - rect.top, '#fde047', 5, 100);
 });
 
-// ================= 11. 高效節流 UI 與雙女武神卡片 =================
+// ================= 11. 高效節流 UI 渲染 =================
 let renderedStyle = '';
 function buildSkillBarDOM(style) {
   renderedStyle = style;
@@ -2314,59 +2002,40 @@ function buildSkillBarDOM(style) {
   document.getElementById('skillBar').innerHTML = list.map((s, i) => `
     <div class="sk-slot ready" id="sk_${i}" onclick="initAudio();castSkill(${i})">
       <span class="sk-lv" id="sklv_${i}">L${lvs[i] || 1}</span>
-      <div class="sk-ico">${s.ico}</div>
-      <div class="sk-name">${s.name}</div>
-      <div class="sk-cd" id="skcd_${i}"></div>
-    </div>
-  `).join('') + `<button class="auto-btn ${G.autoSkill ? 'on' : ''}" id="autoBtn" onclick="toggleAutoSkill()">AUTO<br>${G.autoSkill ? '開啟' : '關閉'}</button>`;
+      <div class="sk-ico">${s.ico}</div><div class="sk-name">${s.name}</div><div class="sk-cd" id="skcd_${i}"></div>
+    </div>`).join('') + `<button class="auto-btn ${G.autoSkill ? 'on' : ''}" id="autoBtn" onclick="toggleAutoSkill()">AUTO<br>${G.autoSkill ? '開啟' : '關閉'}</button>`;
 }
-
 function updateSkillCdUI() {
   for (let i = 0; i < 5; i++) {
-    const el = document.getElementById('sk_' + i), cdEl = document.getElementById('skcd_' + i);
-    if (!el) continue;
-    const cd = G.skillCds[i];
-    el.classList.toggle('on-cd', cd > 0); el.classList.toggle('ready', cd <= 0);
-    if (cd > 0) cdEl.textContent = cd.toFixed(1);
+    const el = document.getElementById('sk_' + i), cdEl = document.getElementById('skcd_' + i); if (!el) continue;
+    const cd = G.skillCds[i]; el.classList.toggle('on-cd', cd > 0); el.classList.toggle('ready', cd <= 0); if (cd > 0) cdEl.textContent = cd.toFixed(1);
   }
 }
-
-function toggleAutoSkill() {
-  G.autoSkill = !G.autoSkill;
-  const b = document.getElementById('autoBtn');
-  b.classList.toggle('on', G.autoSkill);
-  b.innerHTML = G.autoSkill ? 'AUTO<br>開啟' : 'AUTO<br>關閉';
-}
-
+function toggleAutoSkill() { G.autoSkill = !G.autoSkill; const b = document.getElementById('autoBtn'); b.classList.toggle('on', G.autoSkill); b.innerHTML = G.autoSkill ? 'AUTO<br>開啟' : 'AUTO<br>關閉'; }
 function updateSpeedAndCombo(mult) {
-  const p = document.getElementById('speedPill');
-  p.classList.remove('hot', 'max');
+  const p = document.getElementById('speedPill'); p.classList.remove('hot', 'max');
   if (mult >= 3.2) { p.textContent = `⚡ 極速 ${mult.toFixed(1)}x`; p.classList.add('max'); }
   else if (mult >= 1.6) { p.textContent = `🔥 加速 ${mult.toFixed(1)}x`; p.classList.add('hot'); }
   else p.textContent = `AUTO ${mult.toFixed(1)}x`;
-  const cb = document.getElementById('comboBox');
-  cb.classList.toggle('show', G.combo >= 2);
-  if (G.combo >= 2) document.getElementById('comboNum').textContent = G.combo;
+  const cb = document.getElementById('comboBox'); cb.classList.toggle('show', G.combo >= 2); if (G.combo >= 2) document.getElementById('comboNum').textContent = G.combo;
 }
 
 function renderAllUI(forceGear = true) {
-  const d = G.data;
-  if (!d) return;
+  const d = G.data; if (!d) return;
   const st = calcDerived();
-
   if (renderedStyle !== st.active.style) buildSkillBarDOM(st.active.style);
   for (let i = 0; i < 5; i++) { const lvEl = document.getElementById('sklv_' + i); if (lvEl) lvEl.textContent = 'L' + ((d.skillLv && d.skillLv[i]) || 1); }
 
   if (G.lastCp > 0 && st.cp > G.lastCp) {
     const deltaEl = document.getElementById('cpDelta');
-    deltaEl.textContent = `▲ 戰力 +${fmt(st.cp - G.lastCp)}`;
-    deltaEl.classList.add('show');
-    clearTimeout(renderAllUI._cpT);
-    renderAllUI._cpT = setTimeout(() => deltaEl.classList.remove('show'), 1600);
+    deltaEl.textContent = `▲ 戰力 +${fmt(st.cp - G.lastCp)}`; deltaEl.classList.add('show');
+    clearTimeout(renderAllUI._cpT); renderAllUI._cpT = setTimeout(() => deltaEl.classList.remove('show'), 1600);
   }
   G.lastCp = st.cp;
 
   document.getElementById('pName').textContent = d.name;
+  const vEl = document.getElementById('pVip');
+  if (st.vipLv > 0) { vEl.textContent = 'V' + st.vipLv; vEl.style.display = 'inline-block'; } else vEl.style.display = 'none';
   document.getElementById('pLv').textContent = 'Lv.' + fmt(d.lv);
   document.getElementById('pCp').textContent = fmt(st.cp);
   document.getElementById('pGold').textContent = fmt(d.gold);
@@ -2377,20 +2046,13 @@ function renderAllUI(forceGear = true) {
   const heroKey = st.active.id + '_' + (st.subHero ? st.subHero.id : '');
   if (G.lastHeroKeyUi !== heroKey) {
     G.lastHeroKeyUi = heroKey;
-    const hImg = HERO_IMG_MAP[st.active.id];
-    const topAv = document.getElementById('topAvatar');
+    const hImg = HERO_IMG_MAP[st.active.id], topAv = document.getElementById('topAvatar');
     topAv.style.borderColor = RARITY[st.active.r].color;
     topAv.innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
-
-    const hm = document.getElementById('heroMini');
-    hm.style.borderColor = RARITY[st.active.r].color;
+    const hm = document.getElementById('heroMini'); hm.style.borderColor = RARITY[st.active.r].color;
     document.getElementById('hmIco').innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
     const subEl = document.getElementById('hmSubIco');
-    if (st.subHero && isValidImgUrl(HERO_IMG_MAP[st.subHero.id])) {
-      subEl.innerHTML = `<img class="art-thumb" src="${HERO_IMG_MAP[st.subHero.id]}" alt="">`;
-      subEl.style.display = 'block';
-    } else subEl.style.display = 'none';
-
+    if (st.subHero && isValidImgUrl(HERO_IMG_MAP[st.subHero.id])) { subEl.innerHTML = `<img class="art-thumb" src="${HERO_IMG_MAP[st.subHero.id]}" alt="">`; subEl.style.display = 'block'; } else subEl.style.display = 'none';
     document.getElementById('hmName').textContent = st.active.name;
     document.getElementById('hmName').style.color = RARITY[st.active.r].color;
     document.getElementById('hmStyle').textContent = st.subHero ? `💖${st.subHero.name}` : `${SKILL_SETS[st.active.style].name}｜變身`;
@@ -2399,14 +2061,12 @@ function renderAllUI(forceGear = true) {
 
   if (forceGear || G.gearDirty) {
     G.gearDirty = false;
-    const wp = d.gears.weapon;
-    const wpEl = document.getElementById('mainWpSlot');
+    const wp = d.gears.weapon, wpEl = document.getElementById('mainWpSlot');
     wpEl.style.borderColor = RARITY[wp.r].color;
     wpEl.innerHTML = `<span style="font-size:19px;line-height:1;">🗡️</span><span style="font-size:8.5px;font-weight:900;color:${RARITY[wp.r].color};white-space:nowrap;">+${fmt(wp.lv)}</span>`;
     document.getElementById('gear8Grid').innerHTML = GEAR_SLOTS.slice(1).map(s => {
       const it = d.gears[s.key];
-      return `<div class="g-cell" id="gslot_${s.key}" style="border-color:${RARITY[it.r].color}" onclick="openGearInspect('${s.key}')">
-        <span>${s.ico}</span><span class="glv">+${fmt(it.lv)}</span></div>`;
+      return `<div class="g-cell" id="gslot_${s.key}" style="border-color:${RARITY[it.r].color}" onclick="openGearInspect('${s.key}')"><span>${s.ico}</span><span class="glv">+${fmt(it.lv)}</span></div>`;
     }).join('');
   }
 
@@ -2416,29 +2076,23 @@ function renderAllUI(forceGear = true) {
   const tk = d.tickets || {};
   document.getElementById('dotDungeon').classList.toggle('show', (tk.gold || 0) + (tk.dia || 0) + (tk.chest || 0) > 0);
   document.getElementById('dotDaily').classList.toggle('show', !d.dailySigned);
-
   const tl = d.talents || {};
-  const canTalent = TALENTS.some(t => { const lv = tl[t.key] || 0; return lv < t.max && (d.awakeningStones || 0) >= (1 + Math.floor(lv / 2)); });
-  document.getElementById('dotTalent').classList.toggle('show', canTalent);
-
-  const canUpAttr = d.gold >= getUpCost('atk') || d.gold >= getUpCost('hp') || d.gold >= getUpCost('spd');
-  const canUpSkill = (d.skillLv || [1,1,1,1,1]).some(lv => lv < 50 && d.gold >= getSkillUpCost(lv));
-  document.getElementById('dotUp').classList.toggle('show', canUpAttr || canUpSkill);
-
-  document.getElementById('dotGacha').classList.toggle('show', d.diamonds >= 500);
+  document.getElementById('dotTalent').classList.toggle('show', TALENTS.some(t => { const lv = tl[t.key] || 0; return lv < t.max && (d.awakeningStones || 0) >= (1 + Math.floor(lv / 2)); }));
+  document.getElementById('dotUp').classList.toggle('show', d.gold >= getUpCost('atk') || d.gold >= getUpCost('hp') || (d.skillLv || [1,1,1,1,1]).some(lv => lv < 50 && d.gold >= getSkillUpCost(lv)));
+  const pull11Cost = st.vipLv >= 3 ? 450 : 500;
+  document.getElementById('dotGacha').classList.toggle('show', d.diamonds >= pull11Cost);
   const ownedCnt = Object.keys(d.heroes || {}).length;
-  const hasCodex = CODEX_MILESTONES.some(m => ownedCnt >= m.count && !(d.codexClaimed && d.codexClaimed[m.count]));
-  document.getElementById('dotCodex').classList.toggle('show', hasCodex);
-  const nextPet = PETS.find(pt => !(d.pets && d.pets[pt.id]) && d.gold >= pt.cost);
-  document.getElementById('dotPet').classList.toggle('show', !!nextPet);
-
+  document.getElementById('dotCodex').classList.toggle('show', CODEX_MILESTONES.some(m => ownedCnt >= m.count && !(d.codexClaimed && d.codexClaimed[m.count])));
+  document.getElementById('dotPet').classList.toggle('show', !!PETS.find(pt => !(d.pets && d.pets[pt.id]) && d.gold >= pt.cost));
   renderQuestBar();
 }
 
-// ================= 12. 彈窗系統 =================
+// ================= 12. 彈窗系統（VIP 儲值中心 ＋ 各養成系統） =================
 function openModal(id) {
+  if (id === 'gmModal' && !G.isAdmin) return; // 非管理員絕對禁止開啟
   initAudio(); closeModals();
-  document.getElementById(id).classList.add('open');
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.add('open');
   if (id === 'upgradeModal') renderUpgradeModal();
   if (id === 'heroModal') renderHeroModal();
   if (id === 'gachaModal') renderGachaHeader();
@@ -2447,30 +2101,51 @@ function openModal(id) {
   if (id === 'dungeonModal') renderDungeonModal();
   if (id === 'dailyModal') renderDailyModal();
   if (id === 'talentModal') renderTalentModal();
+  if (id === 'shopModal') renderShopModal();
   if (id === 'rankModal') loadLeaderboard();
   if (id === 'gmModal') initGmModal();
 }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
 
+function renderShopModal() {
+  const d = G.data, exp = Number(d.vipExp) || 0, lv = getVipLevel(exp), cur = VIP_TIERS[lv], next = VIP_TIERS[lv + 1];
+  const pct = next ? Math.min(100, Math.round(((exp - cur.need) / (next.need - cur.need)) * 100)) : 100;
+  document.getElementById('vipBox').innerHTML = `
+    <div class="vip-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:900;color:#fde047;">👑 尊榮 VIP ${lv}</span>
+        <span style="font-size:11px;color:#cbd5e1;">累計儲值 NT$ ${exp.toLocaleString()} ${next ? `/ 下一級 NT$ ${next.need}` : '(已達最高尊榮)'}</span>
+      </div>
+      <div class="vip-track"><div class="vip-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:10.5px;color:#fef08a;">目前特權：${cur.desc}</div>
+      ${next ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;">升至 VIP ${next.lv} 解鎖：${next.desc}</div>` : ''}
+    </div>`;
+
+  const fb = d.firstBuy || {};
+  document.getElementById('shopPackList').innerHTML = SHOP_PACKS.map(pk => {
+    const isDouble = !fb[pk.price];
+    return `<div class="up-row" style="border-color:${pk.color}">
+      <div style="max-width:69%;">
+        <b style="color:${pk.color};font-size:12.5px;">${pk.title}</b>${isDouble ? '<span class="double-badge">首儲鑽×2</span>' : ''}
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${pk.desc}</div>
+      </div>
+      <button class="up-btn ${pk.btn}" onclick="copyShopOrder('${pk.title}','NT$ ${pk.price}')">NT$ ${pk.price}</button>
+    </div>`;
+  }).join('');
+}
+
 function copyShopOrder(packName, price) {
-  const txt = `【緋紅女武神 儲值申請】\n方案：${packName} (${price})\n玩家暱稱：${G.data ? G.data.name : ''}\n帳號尾碼：${UID.slice(-6)}`;
+  const pay = document.getElementById('payMethodSel') ? document.getElementById('payMethodSel').value : 'LINE Pay';
+  const txt = `【緋紅女武神 儲值訂單】\n方案：${packName} (${price})\n付款方式：${pay}\n玩家暱稱：${G.data ? G.data.name : ''}\n帳號尾碼：${UID.slice(-6)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => {
-      playSfx('equip'); showToast('✅ 已複製儲值單！請貼回 LINE 傳給管理員開通！');
-    }).catch(() => prompt('請複製以下訊息傳給 LINE 管理員：', txt));
-  } else prompt('請複製以下訊息傳給 LINE 管理員：', txt);
+    navigator.clipboard.writeText(txt).then(() => { playSfx('equip'); showToast('✅ 已複製儲值訂單！請貼回 LINE 傳給管理員開通！'); }).catch(() => prompt('請複製以下訂單傳給管理員：', txt));
+  } else prompt('請複製以下訂單傳給管理員：', txt);
 }
 
 function openGearInspect(key) {
   const meta = GEAR_SLOTS.find(s => s.key === key), it = G.data.gears[key], col = RARITY[it.r].color;
   document.getElementById('giTitle').innerHTML = `${meta.ico} <span style="color:${col}">[${RARITY[it.r].label}] ${meta.name} +${fmt(it.lv)}</span>`;
-  document.getElementById('giBody').innerHTML = `
-    <div class="up-row" style="border-color:${col}">
-      <div>
-        <div style="font-size:13px;font-weight:900;">主屬性：${meta.stat === 'atk' ? '攻擊力 +' + fmt(it.power) : '最大生命 +' + fmt(it.power * 5)}</div>
-        <div style="font-size:12px;color:#7dd3fc;margin-top:4px;">隨機詞條：${SUB_LABELS[it.subType]} +${it.subVal}%</div>
-      </div><span style="font-size:26px;">${meta.ico}</span>
-    </div>`;
+  document.getElementById('giBody').innerHTML = `<div class="up-row" style="border-color:${col}"><div><div style="font-size:13px;font-weight:900;">主屬性：${meta.stat === 'atk' ? '攻擊力 +' + fmt(it.power) : '最大生命 +' + fmt(it.power * 5)}</div><div style="font-size:12px;color:#7dd3fc;margin-top:4px;">隨機詞條：${SUB_LABELS[it.subType]} +${it.subVal}%</div></div><span style="font-size:26px;">${meta.ico}</span></div>`;
   openModal('gearInspectModal');
 }
 
@@ -2478,312 +2153,162 @@ function renderChestLvModal() {
   const d = G.data, odds = getChestOdds(d.chestLv), cost = getChestUpgradeCost(d.chestLv), maxLv = d.chestLv >= 15;
   document.getElementById('chestLvBody').innerHTML = `
     <div class="up-row" style="border-color:#fde047">
-      <div><div style="font-size:14px;font-weight:900;color:#fef08a;">寶箱等級：Lv.${d.chestLv} / 15</div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">累計開啟：${fmt(d.chestOpened)} 次（總機率 100.0%）</div></div>
+      <div><div style="font-size:14px;font-weight:900;color:#fef08a;">寶箱等級：Lv.${d.chestLv} / 15</div><div style="font-size:11px;color:#cbd5e1;margin-top:3px;">累計開啟：${fmt(d.chestOpened)} 次（總機率 100.0%）</div></div>
       <button class="up-btn" ${maxLv || d.gold < cost ? 'disabled' : ''} onclick="upgradeChestLv()">${maxLv ? '已滿級' : '升級 💰' + fmt(cost)}</button>
     </div>
     <div style="background:rgba(15,23,42,0.8);border-radius:11px;padding:10px;font-size:12px;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:4px;">
-      <div style="color:var(--r-N)">普通<br><b>${odds.N.toFixed(1)}%</b></div>
-      <div style="color:var(--r-R)">精良<br><b>${odds.R.toFixed(1)}%</b></div>
-      <div style="color:var(--r-SR)">史詩<br><b>${odds.SR.toFixed(1)}%</b></div>
-      <div style="color:var(--r-SSR)">神話<br><b>${odds.SSR.toFixed(1)}%</b></div>
-      <div style="color:var(--r-UR)">傳說<br><b>${odds.UR.toFixed(1)}%</b></div>
+      <div style="color:var(--r-N)">普通<br><b>${odds.N.toFixed(1)}%</b></div><div style="color:var(--r-R)">精良<br><b>${odds.R.toFixed(1)}%</b></div><div style="color:var(--r-SR)">史詩<br><b>${odds.SR.toFixed(1)}%</b></div><div style="color:var(--r-SSR)">神話<br><b>${odds.SSR.toFixed(1)}%</b></div><div style="color:var(--r-UR)">傳說<br><b>${odds.UR.toFixed(1)}%</b></div>
     </div>`;
 }
-function upgradeChestLv() {
-  const d = G.data, cost = getChestUpgradeCost(d.chestLv);
-  if (d.chestLv >= 15 || d.gold < cost) return;
-  d.gold -= cost; d.chestLv += 1; G.dirty = true; playSfx('lvup');
-  showToast(`🔮 寶箱升級至 Lv.${d.chestLv}！`); renderAllUI(false); renderChestLvModal();
-}
+function upgradeChestLv() { const d = G.data, cost = getChestUpgradeCost(d.chestLv); if (d.chestLv >= 15 || d.gold < cost) return; d.gold -= cost; d.chestLv += 1; G.dirty = true; playSfx('lvup'); showToast(`🔮 寶箱升級至 Lv.${d.chestLv}！`); renderAllUI(false); renderChestLvModal(); }
 
-function switchUpTab(tab) {
-  G.upTab = tab;
-  document.getElementById('tabUpAttr').classList.toggle('active', tab === 'attr');
-  document.getElementById('tabUpSkill').classList.toggle('active', tab === 'skill');
-  renderUpgradeModal();
-}
+function switchUpTab(tab) { G.upTab = tab; document.getElementById('tabUpAttr').classList.toggle('active', tab === 'attr'); document.getElementById('tabUpSkill').classList.toggle('active', tab === 'skill'); renderUpgradeModal(); }
 function setUpBatch(n) { G.upBatch = n; renderUpgradeModal(); }
-function getUpCost(type) {
-  const d = G.data, lv = type === 'atk' ? d.upAtk : type === 'hp' ? d.upHp : type === 'crit' ? d.upCrit : type === 'counter' ? (d.upCounter || 0) : d.upSpd;
-  return Math.round(55 * Math.pow(1.23, lv));
-}
-function getBatchCost(key, times) {
-  const d = G.data, baseLv = key === 'atk' ? d.upAtk : key === 'hp' ? d.upHp : key === 'crit' ? d.upCrit : key === 'counter' ? (d.upCounter || 0) : d.upSpd;
-  let total = 0; for (let i = 0; i < times; i++) total += Math.round(55 * Math.pow(1.23, baseLv + i)); return total;
-}
+function getUpCost(type) { const d = G.data, lv = type === 'atk' ? d.upAtk : type === 'hp' ? d.upHp : type === 'crit' ? d.upCrit : type === 'counter' ? (d.upCounter || 0) : d.upSpd; return Math.round(55 * Math.pow(1.23, lv)); }
+function getBatchCost(key, times) { const d = G.data, baseLv = key === 'atk' ? d.upAtk : key === 'hp' ? d.upHp : key === 'crit' ? d.upCrit : key === 'counter' ? (d.upCounter || 0) : d.upSpd; let total = 0; for (let i = 0; i < times; i++) total += Math.round(55 * Math.pow(1.23, baseLv + i)); return total; }
 function getSkillUpCost(lv) { return Math.round(140 * Math.pow(1.34, lv - 1)); }
 
 function renderUpgradeModal() {
   const d = G.data, st = calcDerived();
   if (G.upTab === 'skill') {
     const list = SKILL_SETS[st.active.style].skills;
-    document.getElementById('upgradeList').innerHTML = `<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b>（技能等級跨流派共通保留）</div>` + list.map((s, i) => {
+    document.getElementById('upgradeList').innerHTML = `<div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b></div>` + list.map((s, i) => {
       const lv = (d.skillLv && d.skillLv[i]) || 1, cost = getSkillUpCost(lv), maxed = lv >= 50;
       const desc = s.fx === 'buff' ? `狂暴攻幅 +${Math.round((0.65 + (lv - 1) * 0.04) * 100)}%` : `傷害倍率 ${(s.mult * (1 + (lv - 1) * 0.1)).toFixed(1)}x`;
-      return `<div class="up-row">
-        <div><div style="font-weight:900;font-size:13px;">${s.ico} ${s.name} <span style="color:#7dd3fc">Lv.${lv}</span></div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${desc}｜每級威力 +10%</div></div>
-        <button class="up-btn" ${maxed || d.gold < cost ? 'disabled' : ''} onclick="upgradeSkill(${i})">${maxed ? '已滿級' : '升級 💰' + fmt(cost)}</button>
-      </div>`;
+      return `<div class="up-row"><div><div style="font-weight:900;font-size:13px;">${s.ico} ${s.name} <span style="color:#7dd3fc">Lv.${lv}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${desc}</div></div><button class="up-btn" ${maxed || d.gold < cost ? 'disabled' : ''} onclick="upgradeSkill(${i})">${maxed ? '已滿級' : '升級 💰' + fmt(cost)}</button></div>`;
     }).join('');
     return;
   }
-
   const rows = [
-    { key:'atk',     ico:'⚔️', name:'攻擊力', lv:d.upAtk,        val:`目前 ${fmt(st.atk)}`,                 desc:'每級基礎攻 +7', capped: false },
-    { key:'hp',      ico:'❤️', name:'生命值', lv:d.upHp,         val:`目前 ${fmt(st.maxHp)}`,               desc:'每級基礎血 +40', capped: false },
-    { key:'crit',    ico:'💥', name:'暴擊率', lv:d.upCrit,       val:`目前 ${(st.critRate*100).toFixed(1)}%`, desc:'上限 90%', capped: st.critRate >= 0.90 },
-    { key:'counter', ico:'🛡️', name:'反擊率', lv:d.upCounter||0, val:`目前 ${(st.counterRate*100).toFixed(1)}%`, desc:'上限 65%', capped: st.counterRate >= 0.65 },
-    { key:'spd',     ico:'⚡', name:'攻速',   lv:d.upSpd,        val:`目前 ${(st.aspd*100).toFixed(0)}%`,   desc:'每級攻速 +4%', capped: false }
+    { key:'atk', ico:'⚔️', name:'攻擊力', lv:d.upAtk, val:`目前 ${fmt(st.atk)}`, desc:'每級基礎攻 +7', capped:false },
+    { key:'hp', ico:'❤️', name:'生命值', lv:d.upHp, val:`目前 ${fmt(st.maxHp)}`, desc:'每級基礎血 +40', capped:false },
+    { key:'crit', ico:'💥', name:'暴擊率', lv:d.upCrit, val:`目前 ${(st.critRate*100).toFixed(1)}%`, desc:'上限 90%', capped:st.critRate >= 0.90 },
+    { key:'counter', ico:'🛡️', name:'反擊率', lv:d.upCounter||0, val:`目前 ${(st.counterRate*100).toFixed(1)}%`, desc:'上限 65%', capped:st.counterRate >= 0.65 },
+    { key:'spd', ico:'⚡', name:'攻速', lv:d.upSpd, val:`目前 ${(st.aspd*100).toFixed(0)}%`, desc:'每級攻速 +4%', capped:false }
   ];
-  const bar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <span style="font-size:11.5px;color:#cbd5e1;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b></span>
-    <div style="display:flex;gap:5px;">
-      <button class="close-btn" style="background:${G.upBatch===1?'#2563eb':'#334155'}" onclick="setUpBatch(1)">×1 單升</button>
-      <button class="close-btn" style="background:${G.upBatch===10?'#ea580c':'#334155'}" onclick="setUpBatch(10)">×10 連升</button>
-    </div></div>`;
+  const bar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:11.5px;color:#cbd5e1;">持有金幣：<b style="color:#fde047">💰 ${fmt(d.gold)}</b></span><div style="display:flex;gap:5px;"><button class="close-btn" style="background:${G.upBatch===1?'#2563eb':'#334155'}" onclick="setUpBatch(1)">×1</button><button class="close-btn" style="background:${G.upBatch===10?'#ea580c':'#334155'}" onclick="setUpBatch(10)">×10</button></div></div>`;
   document.getElementById('upgradeList').innerHTML = bar + rows.map(r => {
     const cost = getBatchCost(r.key, G.upBatch), dis = r.capped || d.gold < cost;
-    return `<div class="up-row">
-      <div><div style="font-weight:900;font-size:13px;">${r.ico} ${r.name} <span style="color:#fde047">Lv.${r.lv}</span></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${r.val}｜${r.desc}</div></div>
-      <button class="up-btn" ${dis ? 'disabled' : ''} onclick="buyUpgrade('${r.key}')">${r.capped ? '✅ 已滿級' : `+${G.upBatch} 💰${fmt(cost)}`}</button>
-    </div>`;
+    return `<div class="up-row"><div><div style="font-weight:900;font-size:13px;">${r.ico} ${r.name} <span style="color:#fde047">Lv.${r.lv}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${r.val}｜${r.desc}</div></div><button class="up-btn" ${dis ? 'disabled' : ''} onclick="buyUpgrade('${r.key}')">${r.capped ? '✅ 已滿級' : `+${G.upBatch} 💰${fmt(cost)}`}</button></div>`;
   }).join('');
 }
-
 function buyUpgrade(key) {
-  const d = G.data, st = calcDerived();
-  if ((key === 'crit' && st.critRate >= 0.90) || (key === 'counter' && st.counterRate >= 0.65)) return;
-  const cost = getBatchCost(key, G.upBatch);
-  if (d.gold < cost) return;
-  d.gold -= cost;
-  if (key === 'atk') d.upAtk += G.upBatch;
-  if (key === 'hp') { d.upHp += G.upBatch; G.heroHp += 40 * G.upBatch; }
-  if (key === 'crit') d.upCrit += G.upBatch;
-  if (key === 'counter') d.upCounter = (d.upCounter || 0) + G.upBatch;
-  if (key === 'spd') d.upSpd += G.upBatch;
-  G.dirty = true; advanceQuest('up', G.upBatch); playSfx('equip');
-  renderAllUI(false); renderUpgradeModal();
+  const d = G.data, st = calcDerived(); if ((key === 'crit' && st.critRate >= 0.90) || (key === 'counter' && st.counterRate >= 0.65)) return;
+  const cost = getBatchCost(key, G.upBatch); if (d.gold < cost) return;
+  d.gold -= cost; if (key === 'atk') d.upAtk += G.upBatch; if (key === 'hp') { d.upHp += G.upBatch; G.heroHp += 40 * G.upBatch; } if (key === 'crit') d.upCrit += G.upBatch; if (key === 'counter') d.upCounter = (d.upCounter || 0) + G.upBatch; if (key === 'spd') d.upSpd += G.upBatch;
+  G.dirty = true; advanceQuest('up', G.upBatch); playSfx('equip'); renderAllUI(false); renderUpgradeModal();
 }
-
 function upgradeSkill(idx) {
-  const d = G.data;
-  if (!Array.isArray(d.skillLv)) d.skillLv = [1, 1, 1, 1, 1];
-  const lv = d.skillLv[idx] || 1, cost = getSkillUpCost(lv);
-  if (lv >= 50 || d.gold < cost) return;
-  d.gold -= cost; d.skillLv[idx] = lv + 1; G.dirty = true;
-  advanceQuest('up', 1); playSfx('equip'); renderAllUI(false); renderUpgradeModal();
+  const d = G.data; if (!Array.isArray(d.skillLv)) d.skillLv = [1, 1, 1, 1, 1];
+  const lv = d.skillLv[idx] || 1, cost = getSkillUpCost(lv); if (lv >= 50 || d.gold < cost) return;
+  d.gold -= cost; d.skillLv[idx] = lv + 1; G.dirty = true; advanceQuest('up', 1); playSfx('equip'); renderAllUI(false); renderUpgradeModal();
 }
 
-function switchHeroTab(tab) {
-  G.heroTab = tab;
-  document.getElementById('tabHeroList').classList.toggle('active', tab === 'list');
-  document.getElementById('tabHeroCodex').classList.toggle('active', tab === 'codex');
-  renderHeroModal();
-}
+function switchHeroTab(tab) { G.heroTab = tab; document.getElementById('tabHeroList').classList.toggle('active', tab === 'list'); document.getElementById('tabHeroCodex').classList.toggle('active', tab === 'codex'); renderHeroModal(); }
 function renderHeroModal() {
   const d = G.data, body = document.getElementById('heroModalBody');
   if (G.heroTab === 'codex') {
     const owned = Object.keys(d.heroes || {}).length;
-    body.innerHTML = `<div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:8px;">📖 目前已解鎖女武神：${owned} / ${HEROES.length} 位</div>` + CODEX_MILESTONES.map(m => {
+    body.innerHTML = `<div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:8px;">📖 已解鎖女武神：${owned} / ${HEROES.length} 位</div>` + CODEX_MILESTONES.map(m => {
       const done = owned >= m.count, claimed = !!(d.codexClaimed && d.codexClaimed[m.count]);
-      return `<div class="up-row" style="border-color:${done && !claimed ? '#fde047' : '#334155'}">
-        <div><div style="font-weight:900;font-size:13px;">${m.title}</div>
-        <div style="font-size:11px;color:#7dd3fc;margin-top:2px;">獎勵：💎+${m.dia} 鑽石｜💠+${m.stones} 覺醒石</div></div>
-        <button class="up-btn ${done && !claimed ? 'green' : ''}" ${!done || claimed ? 'disabled' : ''} onclick="claimCodex(${m.count})">${claimed ? '✅已領' : (done ? '領取' : `${owned}/${m.count}`)}</button>
-      </div>`;
+      return `<div class="up-row" style="border-color:${done && !claimed ? '#fde047' : '#334155'}"><div><div style="font-weight:900;font-size:13px;">${m.title}</div><div style="font-size:11px;color:#7dd3fc;margin-top:2px;">獎勵：💎+${m.dia}｜💠+${m.stones}石</div></div><button class="up-btn ${done && !claimed ? 'green' : ''}" ${!done || claimed ? 'disabled' : ''} onclick="claimCodex(${m.count})">${claimed ? '✅已領' : (done ? '領取' : `${owned}/${m.count}`)}</button></div>`;
     }).join('');
     return;
   }
   const subId = resolveSubHero();
-  body.innerHTML = `<div style="font-size:11px;color:#f9a8d4;margin-bottom:8px;">💖 支援「雙女武神並肩作戰」：設定主戰＋副戰援護，兩位女角同時登陸戰場連攜突襲！</div><div class="hero-grid">` + HEROES.slice().reverse().map(h => {
+  body.innerHTML = `<div style="font-size:11px;color:#f9a8d4;margin-bottom:8px;">💖 雙女武神並肩作戰：主戰＋副戰援護同時登場連攜突襲！</div><div class="hero-grid">` + HEROES.slice().reverse().map(h => {
     const star = d.heroes[h.id] || 0, owned = star > 0, active = d.activeHero === h.id, isSub = subId === h.id, col = RARITY[h.r].color;
-    const imgUrl = HERO_IMG_MAP[h.id];
-    const artHtml = isValidImgUrl(imgUrl) ? `<img src="${imgUrl}" alt="">` : `<span style="font-size:36px;">${h.ico}</span>`;
-    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="h-badge" style="background:${col}">${h.r} ${RARITY[h.r].label}</span>
-        <span style="font-size:10.5px;color:#fde047;font-weight:800;">${owned ? '★' + star : '未解鎖'}</span>
-      </div>
-      <div class="h-art-box">${artHtml}</div>
-      <div style="font-size:12.5px;font-weight:900;">${h.name}</div>
-      <div style="font-size:10px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>
-      ${owned ? `<div class="h-btn-row">
-        <button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅ 主戰' : '⚡ 主戰'}</button>
-        <button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖 援護中' : '💖 援護'}</button>
-      </div>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}
-    </div>`;
+    const artHtml = isValidImgUrl(HERO_IMG_MAP[h.id]) ? `<img src="${HERO_IMG_MAP[h.id]}" alt="">` : `<span style="font-size:36px;">${h.ico}</span>`;
+    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="h-badge" style="background:${col}">${h.r} ${RARITY[h.r].label}</span><span style="font-size:10.5px;color:#fde047;font-weight:800;">${owned ? '★' + star : '未解鎖'}</span></div><div class="h-art-box">${artHtml}</div><div style="font-size:12.5px;font-weight:900;">${h.name}</div><div style="font-size:10px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>${owned ? `<div class="h-btn-row"><button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅ 主戰' : '⚡ 主戰'}</button><button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖 援護中' : '💖 援護'}</button></div>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}</div>`;
   }).join('') + `</div>`;
 }
-function claimCodex(cnt) {
-  const d = G.data, m = CODEX_MILESTONES.find(x => x.count === cnt);
-  if (!m || Object.keys(d.heroes || {}).length < cnt || (d.codexClaimed && d.codexClaimed[cnt])) return;
-  if (!d.codexClaimed) d.codexClaimed = {};
-  d.codexClaimed[cnt] = true; d.diamonds += m.dia; d.awakeningStones = (d.awakeningStones || 0) + m.stones;
-  G.dirty = true; playSfx('lvup'); showToast(`🎉 圖鑑獎勵：💎+${m.dia}｜💠+${m.stones}覺醒石！`);
-  renderAllUI(false); renderHeroModal();
-}
-function switchHero(hid) {
-  if (!G.data.heroes[hid]) return;
-  if (G.subHero === hid) G.subHero = G.data.activeHero;
-  G.data.activeHero = hid; G.skillCds = [0, 0, 0, 0, 0]; G.dirty = true; G.lastHeroKeyUi = '';
-  try { localStorage.setItem('valk_sub_' + UID, G.subHero); } catch (e) {}
-  const h = getHeroInfo(hid); playSfx('buff');
-  showToast(`✨ 主戰切換為【${h.name}】！`);
-  renderAllUI(false); renderHeroModal();
-}
-function setSubHero(hid) {
-  if (!G.data.heroes[hid] || hid === G.data.activeHero) return;
-  G.subHero = hid; G.lastHeroKeyUi = '';
-  try { localStorage.setItem('valk_sub_' + UID, hid); } catch (e) {}
-  const h = getHeroInfo(hid); playSfx('equip');
-  showToast(`💖【${h.name}】加入副戰援護！雙女武神並肩開戰！`);
-  renderAllUI(false); renderHeroModal();
-}
-function equipBestHero() {
-  let bestId = G.data.activeHero, bestScore = -1;
-  Object.keys(G.data.heroes).forEach(hid => {
-    const h = getHeroInfo(hid), sc = h.eqAtk * (1 + (G.data.heroes[hid] - 1) * 0.28);
-    if (sc > bestScore) { bestScore = sc; bestId = hid; }
-  });
-  switchHero(bestId); closeModals();
-}
+function claimCodex(cnt) { const d = G.data, m = CODEX_MILESTONES.find(x => x.count === cnt); if (!m || Object.keys(d.heroes || {}).length < cnt || (d.codexClaimed && d.codexClaimed[cnt])) return; if (!d.codexClaimed) d.codexClaimed = {}; d.codexClaimed[cnt] = true; d.diamonds += m.dia; d.awakeningStones = (d.awakeningStones || 0) + m.stones; G.dirty = true; playSfx('lvup'); showToast(`🎉 圖鑑獎勵：💎+${m.dia}｜💠+${m.stones}石！`); renderAllUI(false); renderHeroModal(); }
+function switchHero(hid) { if (!G.data.heroes[hid]) return; if (G.subHero === hid) G.subHero = G.data.activeHero; G.data.activeHero = hid; G.skillCds = [0, 0, 0, 0, 0]; G.dirty = true; G.lastHeroKeyUi = ''; try { localStorage.setItem('valk_sub_' + UID, G.subHero); } catch (e) {} playSfx('buff'); showToast(`✨ 主戰切換為【${getHeroInfo(hid).name}】！`); renderAllUI(false); renderHeroModal(); }
+function setSubHero(hid) { if (!G.data.heroes[hid] || hid === G.data.activeHero) return; G.subHero = hid; G.lastHeroKeyUi = ''; try { localStorage.setItem('valk_sub_' + UID, hid); } catch (e) {} playSfx('equip'); showToast(`💖【${getHeroInfo(hid).name}】加入副戰援護！`); renderAllUI(false); renderHeroModal(); }
+function equipBestHero() { let bestId = G.data.activeHero, bestScore = -1; Object.keys(G.data.heroes).forEach(hid => { const h = getHeroInfo(hid), sc = h.eqAtk * (1 + (G.data.heroes[hid] - 1) * 0.28); if (sc > bestScore) { bestScore = sc; bestId = hid; } }); switchHero(bestId); closeModals(); }
 
 function renderPetModal() {
   const d = G.data;
   document.getElementById('petList').innerHTML = PETS.map(pt => {
-    const lv = (d.pets && d.pets[pt.id]) || 0, owned = lv > 0, active = d.activePet === pt.id;
-    const upCost = owned ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost, col = RARITY[pt.r].color;
-    return `<div class="up-row" style="border-color:${owned ? col : '#334155'}">
-      <div style="max-width:65%;">
-        <div style="font-weight:900;font-size:13px;color:${col}"><span class="pet-badge-ico" style="background:${col}33;border:1px solid ${col};">${pt.ico}</span>${pt.name} ${owned ? 'Lv.' + lv : ''}</div>
-        <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${pt.desc}（攻+${fmt(Math.round(pt.atkPct*(1+(Math.max(1,lv)-1)*0.22)))}%）</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:4px;min-width:86px;">
-        ${owned ? `<button class="up-btn" style="padding:5px 8px;background:${active?'#10b981':'#2563eb'};color:#fff;box-shadow:none;" ${active?'disabled':''} onclick="selectPet('${pt.id}')">${active?'出戰中':'帶上戰場'}</button>
-        <button class="up-btn" style="padding:5px 8px;" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">升級 💰${fmt(upCost)}</button>`
-        : `<button class="up-btn" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">解鎖 💰${fmt(upCost)}</button>`}
-      </div></div>`;
+    const lv = (d.pets && d.pets[pt.id]) || 0, owned = lv > 0, active = d.activePet === pt.id, upCost = owned ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost, col = RARITY[pt.r].color;
+    return `<div class="up-row" style="border-color:${owned ? col : '#334155'}"><div style="max-width:65%;"><div style="font-weight:900;font-size:13px;color:${col}"><span class="pet-badge-ico" style="background:${col}33;border:1px solid ${col};">${pt.ico}</span>${pt.name} ${owned ? 'Lv.' + lv : ''}</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${pt.desc}（攻+${fmt(Math.round(pt.atkPct*(1+(Math.max(1,lv)-1)*0.22)))}%）</div></div><div style="display:flex;flex-direction:column;gap:4px;min-width:86px;">${owned ? `<button class="up-btn" style="padding:5px 8px;background:${active?'#10b981':'#2563eb'};color:#fff;box-shadow:none;" ${active?'disabled':''} onclick="selectPet('${pt.id}')">${active?'出戰中':'帶上戰場'}</button><button class="up-btn" style="padding:5px 8px;" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">升級 💰${fmt(upCost)}</button>` : `<button class="up-btn" ${d.gold>=upCost?'':'disabled'} onclick="upgradePet('${pt.id}')">解鎖 💰${fmt(upCost)}</button>`}</div></div>`;
   }).join('');
 }
 function selectPet(pid) { G.data.activePet = pid; G.dirty = true; playSfx('equip'); renderPetModal(); renderAllUI(false); }
-function upgradePet(pid) {
-  const d = G.data, pt = getPetInfo(pid), lv = (d.pets && d.pets[pid]) || 0;
-  const cost = lv > 0 ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost;
-  if (d.gold < cost) return;
-  d.gold -= cost; d.pets[pid] = lv + 1; if (lv === 0) d.activePet = pid; G.dirty = true; playSfx('lvup');
-  renderPetModal(); renderAllUI(false);
-}
+function upgradePet(pid) { const d = G.data, pt = getPetInfo(pid), lv = (d.pets && d.pets[pid]) || 0, cost = lv > 0 ? Math.round(300 * Math.pow(1.65, lv - 1) * RARITY[pt.r].rank) : pt.cost; if (d.gold < cost) return; d.gold -= cost; d.pets[pid] = lv + 1; if (lv === 0) d.activePet = pid; G.dirty = true; playSfx('lvup'); renderPetModal(); renderAllUI(false); }
 
 function renderDailyModal() {
   const d = G.data, curIdx = (d.loginStreak || 0) % 7, todayRew = DAILY_REWARDS[curIdx];
-  document.getElementById('dailyBody').innerHTML = `
-    <div class="gm-card" style="text-align:center;border-color:#fde047;">
-      <div style="font-size:14px;font-weight:900;color:#fef08a;">已累計簽到：${d.loginStreak || 0} 天（今日第 ${todayRew.day} 日獎勵）</div>
-      <div style="font-size:12.5px;color:#cbd5e1;margin:8px 0;">💎 +${todayRew.dia} 鑽石｜🔮 +${todayRew.chests} 裝備箱｜💠 +${todayRew.stones} 覺醒石</div>
-      <button class="up-btn green" style="width:100%;padding:10px;font-size:13px;" ${d.dailySigned ? 'disabled' : ''} onclick="claimDailySign()">${d.dailySigned ? '✅ 今日已簽到完畢' : '🎁 立即領取今日簽到補給'}</button>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">` + DAILY_REWARDS.map((r, i) => `
-      <div style="background:rgba(15,23,42,0.85);border:1.5px solid ${i===curIdx?'#fde047':'#334155'};border-radius:9px;padding:6px;text-align:center;font-size:10px;">
-        <b style="color:#fde047">第${r.day}天</b><br>💎${r.dia}<br>🔮${r.chests}
-      </div>`).join('') + `</div>`;
+  document.getElementById('dailyBody').innerHTML = `<div class="gm-card" style="text-align:center;border-color:#fde047;"><div style="font-size:14px;font-weight:900;color:#fef08a;">累計簽到：${d.loginStreak || 0} 天（今日第 ${todayRew.day} 日）</div><div style="font-size:12.5px;color:#cbd5e1;margin:8px 0;">💎 +${todayRew.dia}｜🔮 +${todayRew.chests}箱｜💠 +${todayRew.stones}石</div><button class="up-btn green" style="width:100%;padding:10px;font-size:13px;" ${d.dailySigned ? 'disabled' : ''} onclick="claimDailySign()">${d.dailySigned ? '✅ 今日已簽到' : '🎁 領取今日簽到補給'}</button></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">` + DAILY_REWARDS.map((r, i) => `<div style="background:rgba(15,23,42,0.85);border:1.5px solid ${i===curIdx?'#fde047':'#334155'};border-radius:9px;padding:6px;text-align:center;font-size:10px;"><b style="color:#fde047">第${r.day}天</b><br>💎${r.dia}<br>🔮${r.chests}</div>`).join('') + `</div>`;
 }
-function claimDailySign() {
-  const d = G.data; if (d.dailySigned) return;
-  const r = DAILY_REWARDS[(d.loginStreak || 0) % 7];
-  d.dailySigned = true; d.loginStreak = (d.loginStreak || 0) + 1;
-  d.diamonds += r.dia; d.chests += r.chests; d.awakeningStones = (d.awakeningStones || 0) + r.stones;
-  G.dirty = true; playSfx('lvup'); showToast(`📅 簽到成功！💎+${r.dia}｜🔮+${r.chests}箱｜💠+${r.stones}`);
-  renderAllUI(false); renderDailyModal(); syncCloud(false);
-}
+function claimDailySign() { const d = G.data; if (d.dailySigned) return; const r = DAILY_REWARDS[(d.loginStreak || 0) % 7]; d.dailySigned = true; d.loginStreak = (d.loginStreak || 0) + 1; d.diamonds += r.dia; d.chests += r.chests; d.awakeningStones = (d.awakeningStones || 0) + r.stones; G.dirty = true; playSfx('lvup'); showToast(`📅 簽到成功！💎+${r.dia}｜🔮+${r.chests}箱｜💠+${r.stones}`); renderAllUI(false); renderDailyModal(); syncCloud(false); }
 
 function renderTalentModal() {
   const d = G.data, tl = d.talents || { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
-  document.getElementById('talentBody').innerHTML = `<div style="font-size:12px;color:#e879f9;font-weight:900;margin-bottom:8px;">💠 持有覺醒石：${fmt(d.awakeningStones || 0)}（擊敗 BOSS、每升 5 級、簽到與鑽石副本獲得）</div>` + TALENTS.map(t => {
+  document.getElementById('talentBody').innerHTML = `<div style="font-size:12px;color:#e879f9;font-weight:900;margin-bottom:8px;">💠 持有覺醒石：${fmt(d.awakeningStones || 0)}</div>` + TALENTS.map(t => {
     const lv = tl[t.key] || 0, cost = 1 + Math.floor(lv / 2), maxed = lv >= t.max;
-    return `<div class="up-row" style="border-color:#a855f7">
-      <div style="max-width:67%;">
-        <div style="font-weight:900;font-size:13px;">${t.ico} ${t.name} <span style="color:#e879f9">Lv.${lv}/${t.max}</span></div>
-        <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${t.step}｜${t.desc}</div>
-      </div>
-      <button class="up-btn" ${maxed || (d.awakeningStones || 0) < cost ? 'disabled' : ''} onclick="upgradeTalent('${t.key}')">${maxed ? '已滿級' : '覺醒 💠' + cost}</button>
-    </div>`;
+    return `<div class="up-row" style="border-color:#a855f7"><div style="max-width:67%;"><div style="font-weight:900;font-size:13px;">${t.ico} ${t.name} <span style="color:#e879f9">Lv.${lv}/${t.max}</span></div><div style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${t.step}｜${t.desc}</div></div><button class="up-btn" ${maxed || (d.awakeningStones || 0) < cost ? 'disabled' : ''} onclick="upgradeTalent('${t.key}')">${maxed ? '已滿級' : '覺醒 💠' + cost}</button></div>`;
   }).join('');
 }
-function upgradeTalent(key) {
-  const d = G.data, t = TALENTS.find(x => x.key === key);
-  if (!d.talents) d.talents = { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 };
-  const lv = d.talents[key] || 0, cost = 1 + Math.floor(lv / 2);
-  if (!t || lv >= t.max || (d.awakeningStones || 0) < cost) return;
-  d.awakeningStones -= cost; d.talents[key] = lv + 1; G.dirty = true; playSfx('lvup');
-  renderAllUI(false); renderTalentModal();
-}
+function upgradeTalent(key) { const d = G.data, t = TALENTS.find(x => x.key === key); if (!d.talents) d.talents = { critDmg: 0, cdr: 0, goldRate: 0, luck: 0 }; const lv = d.talents[key] || 0, cost = 1 + Math.floor(lv / 2); if (!t || lv >= t.max || (d.awakeningStones || 0) < cost) return; d.awakeningStones -= cost; d.talents[key] = lv + 1; G.dirty = true; playSfx('lvup'); renderAllUI(false); renderTalentModal(); }
 
 async function loadLeaderboard() {
-  const box = document.getElementById('rankBody');
-  box.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在同步全服最新戰力榜...</div>';
+  const box = document.getElementById('rankBody'); box.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在同步全服最新戰力榜...</div>';
   const res = await callApi('leaderboardV4');
   if (!res || !res.ok) { box.innerHTML = `<div style="text-align:center;padding:20px;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
   const medals = ['🥇', '🥈', '🥉'];
-  const head = `<div style="font-size:11.5px;color:#fde047;font-weight:800;margin-bottom:8px;">全服共 ${res.totalPlayers} 位冒險者｜你的目前排名：第 <b>${res.myRank || '-'}</b> 名</div>`;
+  const head = `<div style="font-size:11.5px;color:#fde047;font-weight:800;margin-bottom:8px;">全服共 ${res.totalPlayers} 位冒險者｜你的排名：第 <b>${res.myRank || '-'}</b> 名</div>`;
   box.innerHTML = head + (res.list.length ? res.list.map(it => {
-    const imgUrl = HERO_IMG_MAP[it.activeHero];
-    const av = isValidImgUrl(imgUrl) ? `<img class="art-thumb" src="${imgUrl}" alt="">` : '⚔️';
-    return `<div class="rank-row ${it.isMe ? 'me' : ''}">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="rank-num">${medals[it.rank - 1] || it.rank}</span>
-        <div class="rank-av">${av}</div>
-        <div><div style="font-size:12.5px;font-weight:900;">${it.name} ${it.isMe ? '<span style="color:#fde047">(你)</span>' : ''}</div>
-        <div style="font-size:10px;color:#94a3b8;">Lv.${fmt(it.lv)}｜關卡 ${it.stage}</div></div>
-      </div>
-      <div style="font-size:12.5px;font-weight:900;color:#fb923c;">⚡${fmt(it.cp)}</div>
-    </div>`;
+    const imgUrl = HERO_IMG_MAP[it.activeHero], av = isValidImgUrl(imgUrl) ? `<img class="art-thumb" src="${imgUrl}" alt="">` : '⚔️';
+    const vTag = it.vipLv > 0 ? `<span style="background:#b91c1c;color:#fef08a;font-size:8.5px;padding:1px 4px;border-radius:4px;margin-right:3px;">V${it.vipLv}</span>` : '';
+    return `<div class="rank-row ${it.isMe ? 'me' : ''}"><div style="display:flex;align-items:center;gap:8px;"><span class="rank-num">${medals[it.rank - 1] || it.rank}</span><div class="rank-av">${av}</div><div><div style="font-size:12.5px;font-weight:900;">${vTag}${it.name} ${it.isMe ? '<span style="color:#fde047">(你)</span>' : ''}</div><div style="font-size:10px;color:#94a3b8;">Lv.${fmt(it.lv)}｜關卡 ${it.stage}</div></div></div><div style="font-size:12.5px;font-weight:900;color:#fb923c;">⚡${fmt(it.cp)}</div></div>`;
   }).join('') : '<div style="text-align:center;padding:18px;color:#94a3b8;">暫無排名紀錄</div>');
 }
 
 async function submitRedeemCode() {
-  const inp = document.getElementById('redeemInput'), btn = document.getElementById('btnRedeem');
-  const code = inp.value.trim();
+  const inp = document.getElementById('redeemInput'), btn = document.getElementById('btnRedeem'), code = inp.value.trim();
   if (!code) { showToast('⚠️ 請先輸入序號！'); return; }
   btn.disabled = true; btn.textContent = '驗證中...';
   const res = await callApi('redeemCode', { code });
   btn.disabled = false; btn.textContent = '立即兌換';
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 兌換失敗'); return; }
   inp.value = '';
-  if (res.state) { G.data = res.state; G.heroHp = calcDerived().maxHp; G.gearDirty = true; }
-  playSfx('legend'); showToast(res.msg); renderAllUI(true);
+  if (res.state) { G.data = res.state; G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = ''; }
+  playSfx('legend'); showToast(res.msg); renderAllUI(true); renderShopModal();
 }
 
-// ================= 13. 戲劇化 11 連抽 =================
+// ================= 13. 戲劇化 11 連抽（套用 VIP3 九折優惠） =================
+function getGachaCosts() {
+  const isVip3 = getVipLevel(G.data ? G.data.vipExp : 0) >= 3;
+  return { c1: isVip3 ? 54 : 60, c11: isVip3 ? 450 : 500, isVip3 };
+}
 function renderGachaHeader() {
+  const { c1, c11, isVip3 } = getGachaCosts();
   document.getElementById('gachaDia').textContent = fmt(G.data.diamonds);
   document.getElementById('gachaTotal').textContent = G.data.totalPulls;
-  document.getElementById('btnPull1').disabled = G.gachaBusy || G.data.diamonds < 60;
-  document.getElementById('btnPull11').disabled = G.gachaBusy || G.data.diamonds < 500;
+  document.getElementById('gachaDiscountTag').textContent = isVip3 ? '（👑VIP 9折生效）' : '';
+  document.getElementById('pull1CostTxt').textContent = `💎 ${c1}`;
+  document.getElementById('pull11CostTxt').textContent = `💎 ${c11}（送 1 抽）`;
+  document.getElementById('btnPull1').disabled = G.gachaBusy || G.data.diamonds < c1;
+  document.getElementById('btnPull11').disabled = G.gachaBusy || G.data.diamonds < c11;
 }
 function rollOneHero(guaranteeSR) {
-  const r = Math.random() * 100;
-  let tier = 'N';
+  const r = Math.random() * 100; let tier = 'N';
   if (r < 2.8) tier = 'UR'; else if (r < 11) tier = 'SSR'; else if (r < 30 || guaranteeSR) tier = 'SR'; else if (r < 60) tier = 'R';
-  const pool = HEROES.filter(h => h.r === tier);
-  return pool[Math.floor(Math.random() * pool.length)];
+  const pool = HEROES.filter(h => h.r === tier); return pool[Math.floor(Math.random() * pool.length)];
 }
 async function triggerSlashReveal(hero) {
   const ov = document.getElementById('lightningSlash'), art = document.getElementById('slashArt'), imgUrl = HERO_IMG_MAP[hero.id];
   if (isValidImgUrl(imgUrl)) { art.src = imgUrl; art.style.display = 'block'; } else art.style.display = 'none';
   document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
-  ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play');
-  playSfx('legend');
+  ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play'); playSfx('legend');
   await new Promise(r => setTimeout(r, 680));
 }
 async function doGacha(count) {
   if (G.gachaBusy) return;
-  const cost = count === 11 ? 500 : 60;
-  if (G.data.diamonds < cost) { showToast('💎 鑽石不足！挑戰鑽石試煉或輸入禮包碼'); return; }
-  initAudio(); G.gachaBusy = true; G.data.diamonds -= cost; G.data.totalPulls += count; G.dirty = true;
-  advanceQuest('pull', 1);
+  const { c1, c11 } = getGachaCosts(), cost = count === 11 ? c11 : c1;
+  if (G.data.diamonds < cost) { showToast('💎 鑽石不足！挑戰鑽石試煉或前往儲值中心'); return; }
+  initAudio(); G.gachaBusy = true; G.data.diamonds -= cost; G.data.totalPulls += count; G.dirty = true; advanceQuest('pull', 1);
 
   const results = [];
   for (let i = 0; i < count; i++) {
@@ -2796,67 +2321,57 @@ async function doGacha(count) {
   renderAllUI(false); renderGachaHeader();
 
   document.getElementById('gachaFlex').innerHTML = results.map((item, idx) => {
-    const imgUrl = HERO_IMG_MAP[item.hero.id];
-    const visual = isValidImgUrl(imgUrl) ? `<img class="g-art" src="${imgUrl}" alt="">` : `<span style="font-size:${count===1?38:23}px;">${item.hero.ico}</span>`;
-    return `<div class="g-card ${count === 1 ? 'single' : ''}" id="gc_${idx}">
-      <div class="g-face g-back">🔮</div>
-      <div class="g-face g-front r-${item.hero.r}">
-        <span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>
-        ${visual}<span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span>
-        <span style="font-size:8px;color:#fde047">★${item.star}</span>
-      </div></div>`;
+    const imgUrl = HERO_IMG_MAP[item.hero.id], visual = isValidImgUrl(imgUrl) ? `<img class="g-art" src="${imgUrl}" alt="">` : `<span style="font-size:${count===1?38:23}px;">${item.hero.ico}</span>`;
+    return `<div class="g-card ${count === 1 ? 'single' : ''}" id="gc_${idx}"><div class="g-face g-back">🔮</div><div class="g-face g-front r-${item.hero.r}"><span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>${visual}<span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span><span style="font-size:8px;color:#fde047">★${item.star}</span></div></div>`;
   }).join('');
 
   for (let i = 0; i < results.length; i++) {
     const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
-    if (rank >= 4) {
-      el.classList.add('tease'); playSfx('tease'); await new Promise(r => setTimeout(r, 400));
-      el.classList.remove('tease'); await triggerSlashReveal(results[i].hero); el.classList.add('flipped');
-    } else if (rank === 3) {
-      el.classList.add('tease'); await new Promise(r => setTimeout(r, 200));
-      el.classList.remove('tease'); el.classList.add('flipped'); playSfx('lvup');
-    } else {
-      await new Promise(r => setTimeout(r, 60)); el.classList.add('flipped'); playSfx('flip');
-    }
+    if (rank >= 4) { el.classList.add('tease'); playSfx('tease'); await new Promise(r => setTimeout(r, 400)); el.classList.remove('tease'); await triggerSlashReveal(results[i].hero); el.classList.add('flipped'); }
+    else if (rank === 3) { el.classList.add('tease'); await new Promise(r => setTimeout(r, 200)); el.classList.remove('tease'); el.classList.add('flipped'); playSfx('lvup'); }
+    else { await new Promise(r => setTimeout(r, 60)); el.classList.add('flipped'); playSfx('flip'); }
   }
   document.getElementById('btnAutoHero').style.display = 'block';
   G.gachaBusy = false; renderGachaHeader(); syncCloud(false);
 }
 
-// ================= 14. 專屬 GM 全服控管後台 =================
+// ================= 14. 👑 升級版專屬 GM 全服控管後台 =================
 function initGmModal() {
+  if (!G.isAdmin) return;
   const heroOpts = HEROES.map(h => `<option value="${h.id}">[${h.r}] ${h.id} ${h.name}</option>`).join('');
   document.getElementById('gmHeroSel').innerHTML = heroOpts;
   document.getElementById('gmCodeHero').innerHTML = `<option value="">不附贈女角</option>` + heroOpts;
-  if (G.gmPin) {
-    document.getElementById('gmPinBox').style.display = 'none';
-    document.getElementById('gmMainBox').style.display = 'block';
-    gmRefreshData();
-  }
+  if (G.gmPin) { document.getElementById('gmPinBox').style.display = 'none'; document.getElementById('gmMainBox').style.display = 'block'; gmRefreshData(); }
 }
 async function gmLogin() {
-  const pin = document.getElementById('gmPinInput').value.trim();
-  if (!pin) { showToast('⚠️ 請輸入管理密碼'); return; }
+  const pin = document.getElementById('gmPinInput').value.trim(); if (!pin) { showToast('⚠️ 請輸入管理密碼'); return; }
   const res = await callApi('gmListAll', { pin });
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 驗證失敗'); return; }
-  G.gmPin = pin;
-  document.getElementById('gmPinBox').style.display = 'none';
-  document.getElementById('gmMainBox').style.display = 'block';
-  gmHydrateLists(res); showToast('👑 GM 權限已解鎖！');
+  G.gmPin = pin; document.getElementById('gmPinBox').style.display = 'none'; document.getElementById('gmMainBox').style.display = 'block';
+  gmHydrateLists(res); showToast('👑 GM 全服最高權限已解鎖！');
 }
 async function gmRefreshData() {
   if (!G.gmPin) return;
   const res = await callApi('gmListAll', { pin: G.gmPin });
-  if (res && res.ok) { gmHydrateLists(res); showToast('🔄 已重新整理全服玩家資料'); }
+  if (res && res.ok) { gmHydrateLists(res); showToast('🔄 已同步全服最新資料'); }
 }
 function gmHydrateLists(res) {
-  G.gmPlayers = res.players || []; G.gmCodes = res.codes || [];
-  const prevUid = document.getElementById('gmPlayerSel').value;
-  document.getElementById('gmPlayerSel').innerHTML = G.gmPlayers.map(p =>
-    `<option value="${p.uid}">${p.banned ? '[停權] ' : ''}${p.name} (Lv.${fmt(p.lv)}｜💎${fmt(p.diamonds)})</option>`
-  ).join('');
-  if (prevUid && G.gmPlayers.some(p => p.uid === prevUid)) document.getElementById('gmPlayerSel').value = prevUid;
-  gmRenderSelectedPlayer(); gmRenderCodeList();
+  G.gmPlayers = res.players || []; G.gmCodes = res.codes || []; G.gmBroadcasts = res.broadcasts || [];
+  gmFilterPlayers(); gmRenderCodeList(); gmRenderBroadList();
+}
+function gmFilterPlayers() {
+  const kw = (document.getElementById('gmSearchInput').value || '').trim().toLowerCase();
+  const sortBy = document.getElementById('gmSortSel').value || 'cp';
+  let arr = G.gmPlayers.filter(p => !kw || p.name.toLowerCase().includes(kw) || p.uid.toLowerCase().includes(kw));
+  if (sortBy === 'vip') arr.sort((a, b) => (b.vipExp - a.vipExp) || (b.cp - a.cp));
+  else if (sortBy === 'lv') arr.sort((a, b) => b.lv - a.lv);
+  else arr.sort((a, b) => b.cp - a.cp);
+  G.gmFiltered = arr;
+
+  const sel = document.getElementById('gmPlayerSel'), prev = sel.value;
+  sel.innerHTML = arr.length ? arr.map(p => `<option value="${p.uid}">${p.banned ? '[停權]' : ''}${p.vipLv > 0 ? `[V${p.vipLv}]` : ''}${p.name} (Lv.${fmt(p.lv)}｜💎${fmt(p.diamonds)})</option>`).join('') : '<option value="">查無符合玩家</option>';
+  if (prev && arr.some(p => p.uid === prev)) sel.value = prev;
+  gmRenderSelectedPlayer();
 }
 function switchGmTab(tab) {
   ['players', 'codes', 'broad'].forEach(k => {
@@ -2869,22 +2384,26 @@ function gmRenderSelectedPlayer() {
   if (!p) { document.getElementById('gmPlayerInfo').textContent = '尚無玩家資料'; return; }
   const hList = Object.keys(p.heroes || {}).map(k => `${k}★${p.heroes[k]}`).join('、');
   document.getElementById('gmPlayerInfo').innerHTML = `
-    <div><b style="color:#fde047">${p.name}</b> ${p.banned ? '<span style="color:#f43f5e">[已封鎖]</span>' : '<span style="color:#4ade80">[正常]</span>'}｜UID尾碼：${p.uid.slice(-6)}</div>
-    <div>⚡戰力 ${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜版本 v${p.adminVer}</div>
-    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${p.stones}石</div>
-    <div style="font-size:10.5px;color:#94a3b8;">持有女角：${hList || '無'}</div>`;
+    <div><b style="color:#fde047">${p.name}</b> ${p.banned ? '<span style="color:#f43f5e">[已封鎖]</span>' : '<span style="color:#4ade80">[正常]</span>'}｜👑VIP${p.vipLv} (累儲 NT$${p.vipExp})</div>
+    <div>⚡戰力 ${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜尾碼 ${p.uid.slice(-6)}</div>
+    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${fmt(p.stones)}石</div>
+    <div style="font-size:10px;color:#94a3b8;">持有女角：${hList || '無'}</div>`;
   const banBtn = document.getElementById('gmBanBtn');
   banBtn.textContent = p.banned ? '🔓 解除封鎖' : '🚫 封鎖帳號';
   banBtn.className = p.banned ? 'up-btn green' : 'up-btn';
 }
 async function gmExecModify(ops) {
-  const targetUid = document.getElementById('gmPlayerSel').value;
-  if (!targetUid) return;
+  const targetUid = document.getElementById('gmPlayerSel').value; if (!targetUid) return;
   const res = await callApi('gmModifyPlayer', { pin: G.gmPin, targetUid, ops });
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 操作失敗'); return; }
   showToast(res.msg);
   if (targetUid === UID && res.updatedState) { G.data = res.updatedState; G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = ''; renderAllUI(true); }
   gmRefreshData();
+}
+function gmQuickGive(type, amt) {
+  if (type === 'dia') gmExecModify({ diaDelta: amt });
+  if (type === 'chest') gmExecModify({ chestDelta: amt });
+  if (type === 'stone') gmExecModify({ stoneDelta: amt });
 }
 function gmApplyResources(refillOnly) {
   if (refillOnly) { gmExecModify({ refillTickets: true }); return; }
@@ -2893,102 +2412,140 @@ function gmApplyResources(refillOnly) {
     goldDelta: Number(document.getElementById('gmGoldDelta').value) || 0,
     chestDelta: Number(document.getElementById('gmChestDelta').value) || 0,
     stoneDelta: Number(document.getElementById('gmStoneDelta').value) || 0,
+    vipDelta: Number(document.getElementById('gmVipDelta').value) || 0,
     lvSet: Number(document.getElementById('gmLvSet').value) || 0,
-    stageSet: Number(document.getElementById('gmStageSet').value) || 0
+    stageSet: Number(document.getElementById('gmStageSet').value) || 0,
+    rename: document.getElementById('gmRenameInput').value.trim()
   };
-  ['gmDiaDelta','gmGoldDelta','gmChestDelta','gmStoneDelta','gmLvSet','gmStageSet'].forEach(id => document.getElementById(id).value = '');
+  ['gmDiaDelta','gmGoldDelta','gmChestDelta','gmStoneDelta','gmVipDelta','gmLvSet','gmStageSet','gmRenameInput'].forEach(id => document.getElementById(id).value = '');
   gmExecModify(ops);
 }
 function gmHeroOp(mode) {
   const hid = document.getElementById('gmHeroSel').value, star = Number(document.getElementById('gmHeroStar').value) || 1;
-  if (mode === 'add') gmExecModify({ addHeroId: hid, addHeroStar: star }); else gmExecModify({ removeHeroId: hid });
+  if (mode === 'add') gmExecModify({ addHeroId: hid, addHeroStar: star });
+  else if (mode === 'main') gmExecModify({ addHeroId: hid, addHeroStar: star, setHeroMain: true });
+  else gmExecModify({ removeHeroId: hid });
 }
 function gmToggleBan() {
-  const p = G.gmPlayers.find(x => x.uid === document.getElementById('gmPlayerSel').value);
-  if (!p) return;
+  const p = G.gmPlayers.find(x => x.uid === document.getElementById('gmPlayerSel').value); if (!p) return;
   if (!p.banned && p.uid === UID) { showToast('⚠️ 無法封鎖管理員自己'); return; }
-  gmExecModify({ banned: !p.banned, banReason: '管理員已暫停此帳號權限' });
+  const reason = document.getElementById('gmBanReason').value.trim() || '違反遊戲規範，帳號已遭管理員停權';
+  gmExecModify({ banned: !p.banned, banReason: reason });
 }
-function gmResetPlayer() {
-  if (!confirm('確定要將此玩家的所有進度、資源與女角重置回 Lv.1 嗎？')) return;
-  gmExecModify({ resetAll: true });
-}
+function gmResetPlayer() { if (confirm('確定要將此玩家的所有進度、資源與女角重置回 Lv.1 嗎？')) gmExecModify({ resetAll: true }); }
 async function gmDeletePlayer() {
   const targetUid = document.getElementById('gmPlayerSel').value;
   if (!targetUid || targetUid === UID) { showToast('⚠️ 無法刪除管理員自己'); return; }
   if (!confirm('⚠️ 警告：將徹底刪除此玩家試算表存檔並強制踢線，確定執行？')) return;
   const res = await callApi('gmDeletePlayer', { pin: G.gmPin, targetUid });
-  showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 刪除失敗'));
-  gmRefreshData();
+  showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 刪除失敗')); gmRefreshData();
+}
+async function gmGiveAllPlayers() {
+  const ops = { dia: Number(document.getElementById('gmAllDia').value) || 0, chests: Number(document.getElementById('gmAllChest').value) || 0, stones: Number(document.getElementById('gmAllStone').value) || 0 };
+  if (!confirm(`確定要向全服所有玩家發放 💎+${ops.dia}｜🔮+${ops.chests}箱｜💠+${ops.stones}石？`)) return;
+  const res = await callApi('gmGiveAll', { pin: G.gmPin, ops });
+  showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 發放失敗')); gmRefreshData();
+}
+
+function gmGenRandomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'VIP'; for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('gmCodeId').value = out;
+}
+function gmPresetCode(price) {
+  const pk = SHOP_PACKS.find(x => x.price === price); if (!pk) return;
+  gmGenRandomCode();
+  document.getElementById('gmCodeTitle').value = pk.title.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+\s*/, '');
+  document.getElementById('gmCodeDia').value = pk.dia;
+  document.getElementById('gmCodeGold').value = pk.gold;
+  document.getElementById('gmCodeChest').value = pk.chests;
+  document.getElementById('gmCodeStone').value = pk.stones;
+  document.getElementById('gmCodeHero').value = pk.hero;
+  document.getElementById('gmCodeUses').value = 1;
+  document.getElementById('gmCodePrice').value = pk.price;
+  showToast(`⚡ 已帶入 NT$${price} 檔位並生成一次性序號！`);
 }
 async function gmCreateCode() {
   const cfg = {
     code: document.getElementById('gmCodeId').value.trim(), title: document.getElementById('gmCodeTitle').value.trim(),
     dia: Number(document.getElementById('gmCodeDia').value) || 0, gold: Number(document.getElementById('gmCodeGold').value) || 0,
     chests: Number(document.getElementById('gmCodeChest').value) || 0, stones: Number(document.getElementById('gmCodeStone').value) || 0,
-    heroId: document.getElementById('gmCodeHero').value, maxUses: Number(document.getElementById('gmCodeUses').value) || 1
+    heroId: document.getElementById('gmCodeHero').value, maxUses: Number(document.getElementById('gmCodeUses').value) || 1,
+    priceNt: Number(document.getElementById('gmCodePrice').value) || 0
   };
   const res = await callApi('gmCreateCode', { pin: G.gmPin, cfg });
   showToast(res && res.ok ? res.msg : (res ? res.error : '❌ 建立失敗'));
   if (res && res.ok) { document.getElementById('gmCodeId').value = ''; gmRefreshData(); }
 }
+function gmCopyCode(code) {
+  const c = G.gmCodes.find(x => x.code === code); if (!c) return;
+  const txt = `🎁【緋紅女武神 專屬兌換序號】\n方案：${c.title}\n序號：${c.code}\n👉 進入遊戲點左側「💎 儲值」輸入序號即可立即入帳（首儲鑽石自動雙倍）！`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(`📋 已複製發貨訊息【${c.code}】！`)).catch(() => prompt('請複製發貨訊息：', txt));
+  } else prompt('請複製發貨訊息：', txt);
+}
 function gmRenderCodeList() {
   document.getElementById('gmCodeList').innerHTML = G.gmCodes.map(c => `
     <div class="up-row">
-      <div style="font-size:11px;">
-        <b style="color:#fde047;font-size:12.5px;">${c.code}</b>（${c.title}）｜剩餘 <b>${c.remain}</b> 次<br>
-        <span style="color:#94a3b8;">💎${fmt(c.dia)} 💰${fmt(c.gold)} 🔮${c.chests} 💠${c.stones} ${c.heroId ? '👑'+c.heroId : ''}</span>
+      <div style="font-size:11px;min-width:0;">
+        <b style="color:#fde047;font-size:12px;">${c.code}</b>（${c.title}）${c.priceNt > 0 ? `<span style="color:#4ade80">NT$${c.priceNt}</span>` : ''}｜剩 <b>${c.remain}</b> 次<br>
+        <span style="color:#94a3b8;">💎${fmt(c.dia)} 🔮${c.chests} 💠${c.stones} ${c.heroId ? '👑'+c.heroId : ''}</span>
       </div>
-      <button class="up-btn danger" style="min-width:54px;padding:6px;" onclick="gmDeleteCode('${c.code}')">刪除</button>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="up-btn blue" style="min-width:46px;padding:6px 5px;" onclick="gmCopyCode('${c.code}')">📋複製</button>
+        <button class="up-btn danger" style="min-width:42px;padding:6px 5px;" onclick="gmDeleteCode('${c.code}')">刪除</button>
+      </div>
     </div>`).join('');
 }
 async function gmDeleteCode(code) {
   const res = await callApi('gmDeleteCode', { pin: G.gmPin, code });
-  showToast(res && res.ok ? res.msg : '❌ 刪除失敗');
-  gmRefreshData();
+  showToast(res && res.ok ? res.msg : '❌ 刪除失敗'); gmRefreshData();
 }
-async function gmSendBroadcast() {
-  const msg = document.getElementById('gmBroadInput').value.trim();
-  if (!msg) return;
-  const res = await callApi('gmBroadcast', { pin: G.gmPin, msg });
+async function gmSendBroadcast(urgent) {
+  const msg = document.getElementById('gmBroadInput').value.trim(); if (!msg) return;
+  const res = await callApi('gmBroadcast', { pin: G.gmPin, msg, urgent });
   showToast(res && res.ok ? res.msg : '❌ 發送失敗');
-  if (res && res.ok) { document.getElementById('gmBroadInput').value = ''; updateTicker(res.broadcasts); }
+  if (res && res.ok) {
+    document.getElementById('gmBroadInput').value = '';
+    G.gmBroadcasts = res.broadcasts || [];
+    updateTicker(G.gmBroadcasts); gmRenderBroadList();
+  }
+}
+function gmRenderBroadList() {
+  document.getElementById('gmBroadList').innerHTML = G.gmBroadcasts.length ? G.gmBroadcasts.map((b, i) => `
+    <div class="up-row" style="padding:7px 8px;margin-bottom:5px;">
+      <div style="font-size:11px;color:#e2e8f0;word-break:break-all;">${b}</div>
+      <button class="up-btn danger" style="min-width:42px;padding:5px;" onclick="gmDeleteBroadcast(${i})">刪</button>
+    </div>`).join('') : '<div style="font-size:11px;color:#94a3b8;">目前無自訂公告</div>';
+}
+async function gmDeleteBroadcast(index) {
+  const res = await callApi('gmDeleteBroadcast', { pin: G.gmPin, index });
+  if (res && res.ok) { G.gmBroadcasts = res.broadcasts || []; updateTicker(G.gmBroadcasts); gmRenderBroadList(); showToast(res.msg); }
 }
 
-// ================= 15. 雲端同步（含防卡死機制）與啟動 =================
+// ================= 15. 雲端同步與啟動（非管理員徹底銷毀 GM 介面） =================
 async function syncCloud(showMsg) {
   if (!G.ready || G.syncing) return;
   G.syncing = true; G.lastSyncMs = Date.now();
-  const btn = document.getElementById('syncBtn');
-  btn.textContent = '⏳';
-
-  const payload = { ...G.data, cp: calcDerived().cp };
-  const bMsg = G.pendingBroadcast; G.pendingBroadcast = '';
-
+  const btn = document.getElementById('syncBtn'); btn.textContent = '⏳';
+  const payload = { ...G.data, cp: calcDerived().cp }, bMsg = G.pendingBroadcast; G.pendingBroadcast = '';
   const res = await callApi('syncGameV4', { state: payload, broadcast: bMsg });
   G.syncing = false;
-  if (!res || !res.ok) {
-    btn.textContent = '⚠️';
-    if (showMsg) showToast(res ? res.error : '⚠️ 存檔連線不穩，稍後自動重試');
-    return;
-  }
-  G.dirty = false;
-  btn.textContent = '☁️';
+  if (!res || !res.ok) { btn.textContent = '⚠️'; if (showMsg) showToast(res ? res.error : '⚠️ 存檔連線不穩'); return; }
+  G.dirty = false; btn.textContent = '☁️';
   if (res.broadcasts) updateTicker(res.broadcasts);
+  if (res.urgentBanner) checkUrgentBanner(res.urgentBanner);
   if (res.forceDeleted) { showBanScreen('帳號存檔已被管理員清除', '請關閉視窗後重新進入即可重新開始冒險。'); return; }
   if (res.forceReload && res.state) {
     G.data = res.state;
     if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
     G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = '';
-    renderAllUI(true); showToast('🔄 已即時同步管理員調整的帳號資料！');
-    return;
+    renderAllUI(true); showToast('🔄 已即時同步管理員調整的帳號資料！'); return;
   }
   if (showMsg) showToast('☁️ 進度已安全同步至雲端試算表！');
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && G.dirty) syncCloud(false);
-});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && G.dirty) syncCloud(false); });
 
 window.onload = async () => {
   resizeCanvas();
@@ -2997,35 +2554,37 @@ window.onload = async () => {
   UID = await resolveUid();
   if (!UID) { showToast('⚠️ 請從 LINE 聊天室輸入「動畫打怪」點擊按鈕開啟！'); return; }
 
-  // 還原本地快捷開關設定
   try {
     G.autoBoss = localStorage.getItem('valk_autoboss_' + UID) === '1';
     G.turbo = localStorage.getItem('valk_turbo_' + UID) === '1';
   } catch (e) {}
-  const ab = document.getElementById('autoBossPill');
-  ab.classList.toggle('on', G.autoBoss);
-  ab.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
-  const tb = document.getElementById('turboPill');
-  tb.classList.toggle('spd-on', G.turbo);
-  tb.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
+  const ab = document.getElementById('autoBossPill'); ab.classList.toggle('on', G.autoBoss); ab.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
+  const tb = document.getElementById('turboPill'); tb.classList.toggle('spd-on', G.turbo); tb.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
 
   const res = await callApi('getGameV4');
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 載入存檔失敗'); return; }
   if (res.broadcasts) updateTicker(res.broadcasts);
+  if (res.urgentBanner) checkUrgentBanner(res.urgentBanner);
+
+  // ⚠️ 安全鎖：只有後端驗證為 ADMIN_UID 才顯示 GM 按鈕；其餘玩家直接將 GM 按鈕與視窗從 DOM 徹底移除！
   G.isAdmin = !!res.isAdmin;
-  if (G.isAdmin) document.getElementById('gmBtn').style.display = 'flex';
+  if (G.isAdmin) {
+    const gmBtn = document.getElementById('gmBtn');
+    if (gmBtn) gmBtn.style.display = 'flex';
+  } else {
+    const gmBtn = document.getElementById('gmBtn'); if (gmBtn) gmBtn.remove();
+    const gmModal = document.getElementById('gmModal'); if (gmModal) gmModal.remove();
+  }
 
   G.data = res.state;
   if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
 
   resolveSubHero();
-  G.heroHp = calcDerived().maxHp;
-  G.lastCp = calcDerived().cp;
+  G.heroHp = calcDerived().maxHp; G.lastCp = calcDerived().cp;
   G.hx = G.heroX; G.hy = CH * 0.72;
   G.subX = Math.max(36, G.heroX - 54); G.subY = CH * 0.58;
   G.petX = Math.max(22, G.subX - 24); G.petY = Math.max(66, G.subY - 34);
-  G.lastSyncMs = Date.now();
-  G.ready = true;
+  G.lastSyncMs = Date.now(); G.ready = true;
 
   spawnWave();
   renderAllUI(true);
@@ -3033,9 +2592,7 @@ window.onload = async () => {
   if (res.offlineReward) {
     const r = res.offlineReward;
     document.getElementById('offlineBody').innerHTML = `
-      <div style="text-align:center;font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">
-        離線自動掛機 <b style="color:#fde047">${r.mins} 分鐘</b>，共斬殺 <b>${fmt(r.kills)}</b> 隻魔物！
-      </div>
+      <div style="text-align:center;font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">離線自動掛機 <b style="color:#fde047">${r.mins} 分鐘</b>，共斬殺 <b>${fmt(r.kills)}</b> 隻魔物！</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12.5px;font-weight:900;">
         <div class="gm-card" style="margin:0;color:#fde047;">💰 金幣 +${fmt(r.gold)}</div>
         <div class="gm-card" style="margin:0;color:#38bdf8;">💎 鑽石 +${fmt(r.diamonds)}</div>
@@ -3044,7 +2601,7 @@ window.onload = async () => {
       </div>`;
     openModal('offlineModal');
   } else {
-    showToast('🔥 V4.3 滿版無橫幅引擎就緒！支援 2 倍極速與 ×50 連開！');
+    showToast('👑 V4.4 滿版商業版就緒！開放 VIP 累儲特權與首儲雙倍！');
   }
   requestAnimationFrame(loop);
 };
