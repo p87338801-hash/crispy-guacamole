@@ -205,7 +205,7 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V6.0 滿版互動舞台（32 層模擬關節網格 ＋ 無黑屏雙影片 3D 骨架 ＋ 部位專屬字幕） */
+    /* 💖 V6.1 滿版互動舞台（緊貼部位動態跟隨 ＋ 32 層關節物理 ＋ 無黑屏雙影片 ＋ 部位獨立語音） */
     .int-stage {
       position: relative; height: 60vh; min-height: 370px; max-height: 475px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 8px;
@@ -218,10 +218,8 @@
     .int-aura { position: absolute; width: 260px; height: 260px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.6} 50%{transform:scale(1.12);opacity:0.95} }
 
-    /* 關節網格畫布（靜態角色主層 ＋ 影片角色防黑屏底層） */
     canvas#intCharCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
-    /* 雙緩衝影片 3D 骨架層：裁除右下浮水印並隨觸控產生彈簧微動 */
     .int-vid-rig {
       position: absolute; inset: 0; z-index: 3; pointer-events: none;
       transform-origin: 50% 60%; will-change: transform;
@@ -241,7 +239,6 @@
     }
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
-    /* 底部半透明字幕條（附帶部位小標籤，3.2 秒自動淡出） */
     .int-bubble {
       position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6; pointer-events: none;
       background: rgba(9, 13, 24, 0.80); border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 10px;
@@ -255,7 +252,6 @@
       margin-right: 5px; vertical-align: middle;
     }
 
-    /* 僅在橫滑開啟螢光棒時顯示的小換色／收起浮鈕 */
     .int-prop-ctrls { position: absolute; top: 10px; right: 10px; z-index: 7; display: none; gap: 5px; }
     .int-prop-ctrls.show { display: flex; }
     .int-color-btn {
@@ -630,7 +626,7 @@
   </div>
 </div>
 
-<!-- 💖 V6.0 滿版觸控互動室（無黑屏雙影片 ＋ 32層關節物理 ＋ 5部位專屬台詞） -->
+<!-- 💖 V6.1 滿版觸控互動室（緊貼部位動態判定 ＋ 32層關節物理 ＋ 獨立部位語音） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
@@ -1039,7 +1035,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v60'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v61'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1529,16 +1525,18 @@ function applyConfig(cfg) {
   };
 }
 
-// ================= 4. 純淨音訊引擎（MP3 優先 ＋ 柔和備援） =================
+// ================= 4. 純淨音訊引擎（支援各部位獨立 MP3 ＋ 句次分檔 ＋ BGM 自動壓低） =================
 async function detectAudioAssets() {
-  const [bEpic, sSlash, vH1, vH10, vidIdle, vidDance, vidHeart, vidShy] = await Promise.all([
+  const [bEpic, sSlash, vIdle, vHead, vHead1, vGreet, vidIdle, vidDance, vidHeart, vidShy] = await Promise.all([
     probeMedia('audio/bgm/epic.mp3'), probeMedia('audio/sfx/slash.mp3'),
-    probeMedia('audio/voice/H1_greet.mp3'), probeMedia('audio/voice/H10_greet.mp3'),
+    probeMedia('audio/voice/H10_idle.mp3'), probeMedia('audio/voice/H10_head.mp3'),
+    probeMedia('audio/voice/H10_head_1.mp3'), probeMedia('audio/voice/H10_greet.mp3'),
     probeMedia('video/H10_idle.mp4'), probeMedia('video/H10_dance.mp4'),
     probeMedia('video/H10_heart.mp4'), probeMedia('video/H10_shy.mp4')
   ]);
   DIAG.mp3BgmReady = bEpic; DIAG.mp3SfxReady = sSlash;
-  DIAG.mp3VoiceReady = vH1 || vH10; DIAG.mp4Ready = vidIdle || vidDance || vidHeart || vidShy;
+  DIAG.mp3VoiceReady = vIdle || vHead || vHead1 || vGreet;
+  DIAG.mp4Ready = vidIdle || vidDance || vidHeart || vidShy;
 }
 
 const BGM_CHORDS = {
@@ -1548,7 +1546,7 @@ const BGM_CHORDS = {
 };
 
 function updateBgmGainNow() {
-  const base = AUDIO.bgmOn ? AUDIO.bgmVol : 0, eff = bgmDucked ? base * 0.38 : base;
+  const base = AUDIO.bgmOn ? AUDIO.bgmVol : 0, eff = bgmDucked ? base * 0.34 : base;
   if (bgmAudioEl) bgmAudioEl.volume = Math.max(0, Math.min(1, eff * 0.65));
   if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(eff * 0.14, audioCtx.currentTime, 0.08);
 }
@@ -1616,22 +1614,29 @@ function stopHeroVoice() {
   setBgmDuck(false);
 }
 
-async function speakHeroLine(hid, text, kind = 'greet') {
+// 優先序：1. 部位+句次 (H10_head_1.mp3) → 2. 部位通用 (H10_head.mp3) → 3. 舊版備援 (H10_gift.mp3 / H10_greet.mp3) → 柔和鈴聲
+async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0) {
   if (!AUDIO.voiceOn || AUDIO.voiceVol <= 0) return;
   stopHeroVoice();
   const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const mapKind = { idle: 'greet', head: 'gift', chest: 'gift', wing: 'battle', waist: 'greet', legs: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
-  const fileKind = mapKind[kind] || kind;
-  const mp3Path = `audio/voice/${hid}_${fileKind}.mp3`;
-  if (await probeMedia(mp3Path)) {
-    DIAG.mp3VoiceReady = true;
-    const el = new Audio(mp3Path);
-    el.volume = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.85));
-    voiceAudioEl = el; setBgmDuck(true);
-    el.onended = () => { if (voiceAudioEl === el) voiceAudioEl = null; setBgmDuck(false); };
-    el.onerror = () => { if (voiceAudioEl === el) voiceAudioEl = null; setBgmDuck(false); };
-    el.play().catch(() => setBgmDuck(false));
-    return;
+  const legacyMap = { idle: 'greet', head: 'gift', chest: 'gift', wing: 'battle', waist: 'greet', legs: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
+  const candidates = [];
+  if (lineNum > 0) candidates.push(`audio/voice/${hid}_${kind}_${lineNum}.mp3`);
+  candidates.push(`audio/voice/${hid}_${kind}.mp3`);
+  const leg = legacyMap[kind];
+  if (leg && leg !== kind) candidates.push(`audio/voice/${hid}_${leg}.mp3`);
+
+  for (const path of candidates) {
+    if (await probeMedia(path)) {
+      DIAG.mp3VoiceReady = true;
+      const el = new Audio(path);
+      el.volume = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.90));
+      voiceAudioEl = el; setBgmDuck(true);
+      el.onended = () => { if (voiceAudioEl === el) voiceAudioEl = null; setBgmDuck(false); };
+      el.onerror = () => { if (voiceAudioEl === el) voiceAudioEl = null; setBgmDuck(false); };
+      el.play().catch(() => setBgmDuck(false));
+      return;
+    }
   }
   playSfx('voiceChime', vp.note / 523);
 }
@@ -1711,7 +1716,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 V6.0 模擬關節物理 ＋ 5 部位專屬台詞 ＋ 無黑屏雙影片引擎 =================
+// ================= 5. 💖 V6.1 緊貼部位動態跟隨判定 ＋ 32層關節物理 ＋ 無黑屏雙影片引擎 =================
 const STICK_COLORS = [
   { name: '櫻粉', hex: '#f472b6', glow: '#ec4899' },
   { name: '霓藍', hex: '#38bdf8', glow: '#0284c7' },
@@ -1720,6 +1725,37 @@ const STICK_COLORS = [
   { name: '翡翠', hex: '#4ade80', glow: '#16a34a' }
 ];
 
+// 緊貼角色輪廓的橢圓判定框（空白背景與邊角留白，絕不誤觸）
+const HITBOX_PROFILES = {
+  // 動態影片遠景（H10_dance.mp4 經裁除右下浮水印後的角色實際輪廓）
+  videoBase: [
+    { part: 'head',  cx: 0.56, cy: 0.36, rx: 0.11, ry: 0.085 },
+    { part: 'chest', cx: 0.56, cy: 0.49, rx: 0.10, ry: 0.075 },
+    { part: 'waist', cx: 0.56, cy: 0.61, rx: 0.11, ry: 0.075 },
+    { part: 'legs',  cx: 0.56, cy: 0.78, rx: 0.14, ry: 0.125 },
+    { part: 'wing',  cx: 0.30, cy: 0.41, rx: 0.16, ry: 0.135 },
+    { part: 'wing',  cx: 0.78, cy: 0.41, rx: 0.15, ry: 0.135 },
+    { part: 'wing',  cx: 0.80, cy: 0.59, rx: 0.15, ry: 0.085 }
+  ],
+  // 動態影片摸頭比心特寫（H10_heart.mp4 半身近景實際輪廓）
+  videoReact: [
+    { part: 'head',  cx: 0.53, cy: 0.34, rx: 0.15, ry: 0.135 },
+    { part: 'chest', cx: 0.53, cy: 0.60, rx: 0.17, ry: 0.145 },
+    { part: 'waist', cx: 0.53, cy: 0.82, rx: 0.18, ry: 0.115 },
+    { part: 'wing',  cx: 0.25, cy: 0.48, rx: 0.13, ry: 0.175 },
+    { part: 'wing',  cx: 0.81, cy: 0.48, rx: 0.13, ry: 0.175 }
+  ],
+  // 靜態立繪角色（以實際繪製出的角色外框為基準 0~1，並隨關節物理即時位移）
+  staticBox: [
+    { part: 'head',  cx: 0.50, cy: 0.23, rx: 0.15, ry: 0.115 },
+    { part: 'chest', cx: 0.50, cy: 0.39, rx: 0.15, ry: 0.085 },
+    { part: 'waist', cx: 0.50, cy: 0.54, rx: 0.16, ry: 0.090 },
+    { part: 'legs',  cx: 0.50, cy: 0.76, rx: 0.19, ry: 0.165 },
+    { part: 'wing',  cx: 0.23, cy: 0.42, rx: 0.16, ry: 0.190 },
+    { part: 'wing',  cx: 0.77, cy: 0.42, rx: 0.16, ry: 0.190 }
+  ]
+};
+
 const INT = {
   open: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0,
   px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0,
@@ -1727,7 +1763,10 @@ const INT = {
   trails: [], sparks: [], ripples: [], partCycles: {},
   bound: false, vidBound: false, bubTimer: null,
   baseUrl: '', reactUrl: '', hasVideo: false, mode: 'base', vidSlot: 0, switching: false, loadSeq: 0,
-  // 模擬關節彈簧骨骼狀態（頭部點頭/傾斜、胸口呼吸/彈回、腰椎跟隨、局部壓彈、3D 影片骨架）
+  // 記錄角色每幀實際繪製外框與即時位移，讓判定區真正跟隨部位移動
+  charRect: { left: 0, top: 0, w: 0, h: 0 },
+  partShift: { headDx: 0, headDy: 0, bodyDx: 0, bodyDy: 0 },
+  vidOffset: { dx: 0, dy: 0 },
   j: {
     headTilt: 0, headTiltV: 0,
     headNod: 0, headNodV: 0,
@@ -1746,6 +1785,7 @@ function resetJointState() {
   j.pokeAmp = 0; j.pokeAmpV = 0; j.pokeX = 0; j.pokeY = 0.35;
   j.vidRotX = 0; j.vidRotXV = 0; j.vidRotY = 0; j.vidRotYV = 0;
   j.vidScale = 1; j.vidScaleV = 0; j.blush = 0; j.blushTimer = 0;
+  INT.vidOffset.dx = 0; INT.vidOffset.dy = 0;
 }
 
 function stepSpring(obj, key, target, k, d, dt) {
@@ -1833,7 +1873,6 @@ async function crossfadeToVideo(url, targetMode) {
   INT.switching = true;
   const seq = INT.loadSeq;
 
-  // 舊影片留在 z-index:2 不透明墊底，新影片放 z-index:3 等解碼出畫面後才淡入，杜絕黑屏
   curV.style.zIndex = '2';
   nextV.style.zIndex = '3';
   nextV.classList.remove('active');
@@ -1914,12 +1953,38 @@ async function initHeroStageVideos(hid) {
   }
 }
 
-function detectTouchPart(xRatio, yRatio) {
-  if (yRatio < 0.34 && xRatio >= 0.24 && xRatio <= 0.76) return 'head';
-  if ((xRatio < 0.24 || xRatio > 0.76) && yRatio < 0.74) return 'wing';
-  if (yRatio >= 0.34 && yRatio < 0.50) return 'chest';
-  if (yRatio >= 0.50 && yRatio < 0.70) return 'waist';
-  return 'legs';
+// 精準橢圓碰撞測試：依角色當下模式與即時位移計算，點到空白背景回傳 null
+function hitTestEllipses(nx, ny, zones) {
+  let bestPart = null, bestDist = 1.0;
+  for (const z of zones) {
+    const dx = (nx - z.cx) / z.rx, dy = (ny - z.cy) / z.ry;
+    const d2 = dx * dx + dy * dy;
+    if (d2 <= 1.0 && d2 < bestDist) {
+      bestDist = d2;
+      bestPart = z.part;
+    }
+  }
+  return bestPart;
+}
+
+function detectTouchPart(tx, ty, stageW, stageH) {
+  if (INT.hasVideo) {
+    const nx = (tx - INT.vidOffset.dx) / Math.max(1, stageW);
+    const ny = (ty - INT.vidOffset.dy) / Math.max(1, stageH);
+    const zones = (INT.mode === 'react') ? HITBOX_PROFILES.videoReact : HITBOX_PROFILES.videoBase;
+    return hitTestEllipses(nx, ny, zones);
+  }
+  const cr = INT.charRect;
+  if (cr.w <= 10 || cr.h <= 10) return null;
+  // 先依頭部即時關節偏移測試頭部，再依身體位移測試其餘部位
+  const hx = (tx - INT.partShift.headDx - cr.left) / cr.w;
+  const hy = (ty - INT.partShift.headDy - cr.top) / cr.h;
+  const headHit = hitTestEllipses(hx, hy, [HITBOX_PROFILES.staticBox[0]]);
+  if (headHit) return headHit;
+
+  const bx = (tx - INT.partShift.bodyDx - cr.left) / cr.w;
+  const by = (ty - INT.partShift.bodyDy - cr.top) / cr.h;
+  return hitTestEllipses(bx, by, HITBOX_PROFILES.staticBox.slice(1));
 }
 
 function pickPartLine(hid, part) {
@@ -1928,7 +1993,7 @@ function pickPartLine(hid, part) {
   const key = hid + '_' + part;
   const idx = INT.partCycles[key] || 0;
   INT.partCycles[key] = (idx + 1) % list.length;
-  return list[idx];
+  return { line: list[idx], num: idx + 1 };
 }
 
 function triggerPartImpulse(part, xRatio, yRatio) {
@@ -1937,46 +2002,35 @@ function triggerPartImpulse(part, xRatio, yRatio) {
   j.pokeY = Math.max(0.12, Math.min(0.88, yRatio));
 
   if (part === 'head') {
-    // 摸頭：頭部輕壓點頭回彈＋微歪頭＋臉紅
-    j.headNodV += 6.2;
-    j.headTiltV += side * 5.2;
-    j.waistXV += side * 2.4;
-    j.pokeAmpV += 5.5;
+    j.headNodV += 6.2; j.headTiltV += side * 5.2; j.waistXV += side * 2.4; j.pokeAmpV += 5.5;
     j.vidRotXV -= 14; j.vidRotYV += side * 12; j.vidScaleV -= 0.16;
     j.blushTimer = 3.2;
   } else if (part === 'chest') {
-    // 胸口：胸口彈性起伏＋微仰臉紅
-    j.chestBounceV += 9.5;
-    j.headNodV -= 3.2;
-    j.headTiltV -= side * 3.8;
-    j.pokeAmpV += 7.5;
+    j.chestBounceV += 9.5; j.headNodV -= 3.2; j.headTiltV -= side * 3.8; j.pokeAmpV += 7.5;
     j.vidRotXV += 12; j.vidScaleV += 0.22;
     j.blushTimer = 3.0;
   } else if (part === 'wing') {
-    // 雙翼武器：側身回彈與肩膀展開感
-    j.waistXV -= side * 7.8;
-    j.headTiltV -= side * 5.5;
-    j.pokeAmpV += 6.5;
+    j.waistXV -= side * 7.8; j.headTiltV -= side * 5.5; j.pokeAmpV += 6.5;
     j.vidRotYV -= side * 22; j.vidScaleV += 0.12;
   } else if (part === 'waist') {
-    // 腰手：怕癢式快速扭腰微縮
-    j.waistXV -= side * 8.6;
-    j.headTiltV += side * 6.2;
-    j.chestBounceV += 4.2;
-    j.pokeAmpV += 7.2;
+    j.waistXV -= side * 8.6; j.headTiltV += side * 6.2; j.chestBounceV += 4.2; j.pokeAmpV += 7.2;
     j.vidRotYV -= side * 16; j.vidRotXV += 8;
     j.blushTimer = 2.0;
   } else {
-    // 腿部：下盤輕微重心回彈＋低頭看
-    j.headNodV += 4.8;
-    j.waistXV += side * 3.5;
-    j.pokeAmpV += 5.0;
+    j.headNodV += 4.8; j.waistXV += side * 3.5; j.pokeAmpV += 5.0;
     j.vidRotXV -= 10;
   }
 }
 
 function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
   initAudio();
+  // 點到空白背景或角落：僅呈現淡淡光點，不亂跳部位台詞與鏡頭切換
+  if (!part) {
+    spawnIntRipple(tx, ty, 'rgba(255,255,255,0.38)');
+    spawnIntSparks(tx, ty, ['✨'], 2);
+    return;
+  }
+
   const hid = G.interactHeroId, meta = PART_META[part] || PART_META.waist;
   addHeroAffection(hid, 1);
   updateIntTitle();
@@ -1985,17 +2039,13 @@ function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
   spawnIntRipple(tx, ty, meta.color);
   spawnIntSparks(tx, ty, meta.sparks, 9);
 
-  const line = pickPartLine(hid, part);
-  showIntSubtitle(line, part);
-  speakHeroLine(hid, line, part);
+  const picked = pickPartLine(hid, part);
+  showIntSubtitle(picked.line, part);
+  speakHeroLine(hid, picked.line, part, picked.num);
 
-  // 有動態影片時：摸頭或胸口平滑淡入摸頭比心特寫，其餘部位維持舞台穩定不跳切
-  if (INT.hasVideo) {
-    if ((part === 'head' || part === 'chest') && INT.reactUrl) {
-      crossfadeToVideo(INT.reactUrl, 'react');
-    } else if (INT.mode === 'react' && INT.baseUrl) {
-      crossfadeToVideo(INT.baseUrl, 'base');
-    }
+  // 僅「摸頭」觸發摸頭比心特寫；特寫播完會自動淡回，途中點其他部位不硬切中斷
+  if (INT.hasVideo && part === 'head' && INT.reactUrl && INT.mode !== 'react') {
+    crossfadeToVideo(INT.reactUrl, 'react');
   }
 }
 
@@ -2023,7 +2073,7 @@ function bindInteractStageEvents() {
     INT.swingVel = Math.max(-1.8, Math.min(1.8, dx * 24));
     INT.lastPx = nx; INT.px = nx; INT.py = ny;
 
-    // 只有明確左右橫滑超過 52px 才喚出螢光棒，點擊兩側翅膀或武器絕不誤開
+    // 只有明確左右橫滑超過 52px 才喚出螢光棒，點擊角色任何位置不誤開
     if (!INT.propOn && Math.abs(e.clientX - INT.downX) > 52) toggleInteractProp(true);
   });
 
@@ -2035,7 +2085,7 @@ function bindInteractStageEvents() {
       const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
       const xRatio = Math.max(0, Math.min(1, tx / rect.width));
       const yRatio = Math.max(0, Math.min(1, ty / rect.height));
-      const part = detectTouchPart(xRatio, yRatio);
+      const part = detectTouchPart(tx, ty, rect.width, rect.height);
       triggerBodyTouch(part, tx, ty, xRatio, yRatio);
     }
   };
@@ -2044,7 +2094,7 @@ function bindInteractStageEvents() {
   stage.addEventListener('pointerleave', endDrag);
 }
 
-// 32 層網格模擬關節骨骼繪製（頭部、胸口呼吸、腰椎曲線、髮尾飄動、局部壓彈＋臉紅）
+// 32 層網格模擬關節骨骼繪製（同步記錄實際繪製區域與頭部／軀幹位移給碰撞檢測使用）
 function drawJointedCharacter(w, h, dpr, sec) {
   const cvs = document.getElementById('intCharCanvas'); if (!cvs) return;
   if (cvs.width !== Math.floor(w * dpr) || cvs.height !== Math.floor(h * dpr)) {
@@ -2061,21 +2111,25 @@ function drawJointedCharacter(w, h, dpr, sec) {
   let drawH = h * 0.90, drawW = drawH * aspect;
   if (drawW > w * 0.98) { drawW = w * 0.98; drawH = drawW / aspect; }
   const baseX = w * 0.5, baseTop = h * 0.95 - drawH;
+  INT.charRect.left = baseX - drawW * 0.5;
+  INT.charRect.top = baseTop;
+  INT.charRect.w = drawW;
+  INT.charRect.h = drawH;
+
   const j = INT.j, breath = Math.sin(sec * 2.35), idleSway = Math.sin(sec * 1.25);
 
   const SLICES = 32;
   cctx.save();
-  // 有動態影片時仍於底層輕繪立繪防極端網路抖動黑屏
   cctx.globalAlpha = INT.hasVideo ? 0.25 : 1.0;
 
-  let headDx = 0, headDy = 0;
+  let headDx = 0, headDy = 0, bodyDx = 0, bodyDy = 0;
   for (let i = 0; i < SLICES; i++) {
     const t0 = i / SLICES, tm = (i + 0.5) / SLICES;
-    const u = Math.max(0, 1 - tm);          // 腳底 0 → 頭頂 1
-    const spineBend = u * u;                // 腰椎平滑彎曲權重
+    const u = Math.max(0, 1 - tm);
+    const spineBend = u * u;
     const headW = Math.max(0, 1 - tm / 0.34);
-    const headCurve = headW * headW;        // 頸部以上點頭與歪頭
-    const chestW = Math.exp(-Math.pow((tm - 0.36) / 0.14, 2)); // 胸口呼吸與彈跳
+    const headCurve = headW * headW;
+    const chestW = Math.exp(-Math.pow((tm - 0.36) / 0.14, 2));
     const pokeW = Math.exp(-Math.pow((tm - j.pokeY) / 0.16, 2));
     const flutter = Math.sin(sec * 2.7 - tm * 3.6) * (0.6 + 1.8 * u * (1 - tm * 0.35));
 
@@ -2083,7 +2137,8 @@ function drawJointedCharacter(w, h, dpr, sec) {
     const dx = spineBend * (j.waistX * 15 + idleSway * 2.4) + headCurve * (j.headTilt * 11) + flutter + pokeW * j.pokeX * j.pokeAmp * 13;
     const dy = -u * (breath * 2.8) + headCurve * (j.headNod * 12) + chestW * (j.chestBounce * 4.5) + pokeW * j.pokeAmp * 6.5;
 
-    if (i === 8) { headDx = dx; headDy = dy; }
+    if (i === 7)  { headDx = dx; headDy = dy; }
+    if (i === 15) { bodyDx = dx; bodyDy = dy; }
 
     const sy = t0 * sh, sSliceH = sh / SLICES;
     const destY = baseTop + t0 * drawH + dy;
@@ -2092,7 +2147,9 @@ function drawJointedCharacter(w, h, dpr, sec) {
     cctx.drawImage(img, 0, sy, sw, sSliceH, baseX - sliceW * 0.5 + dx, destY, sliceW, destH);
   }
 
-  // 摸頭／胸口害羞臉紅光暈（僅靜態立繪顯示）
+  INT.partShift.headDx = headDx; INT.partShift.headDy = headDy;
+  INT.partShift.bodyDx = bodyDx; INT.partShift.bodyDy = bodyDy;
+
   if (!INT.hasVideo && j.blush > 0.02) {
     const by = baseTop + drawH * 0.24 + headDy;
     const bx = baseX + headDx;
@@ -2120,7 +2177,6 @@ function drawInteractFxLoop(ts) {
   const sec = ts / 1000;
   const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
 
-  // 更新 60fps 模擬關節彈簧物理（拖曳時輕微跟隨手指視線）
   const j = INT.j;
   const trackX = INT.dragging ? (INT.px - 0.5) * 1.15 : 0;
   const trackY = INT.dragging ? (INT.py - 0.45) * 0.65 : 0;
@@ -2137,20 +2193,19 @@ function drawInteractFxLoop(ts) {
   if (j.blushTimer > 0) { j.blushTimer = Math.max(0, j.blushTimer - dt); j.blush = damp(j.blush, 1, 8, dt); }
   else j.blush = damp(j.blush, 0, 4, dt);
 
-  // 套用 3D 骨架微動到影片層（平滑自然不暈眩）
   const vidRig = document.getElementById('intVidRig');
   if (vidRig && INT.hasVideo) {
     const breathY = Math.sin(sec * 2.2) * 1.6;
+    const vx = j.waistX * 3.5, vy = breathY + j.headNod * 2.5;
+    INT.vidOffset.dx = vx; INT.vidOffset.dy = vy;
     const rx = Math.max(-5, Math.min(5, j.vidRotX));
     const ry = Math.max(-6, Math.min(6, j.vidRotY));
     const sc = Math.max(0.97, Math.min(1.04, j.vidScale));
-    vidRig.style.transform = `perspective(720px) translate3d(${(j.waistX * 3.5).toFixed(2)}px, ${(breathY + j.headNod * 2.5).toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    vidRig.style.transform = `perspective(720px) translate3d(${vx.toFixed(2)}px, ${vy.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
   }
 
-  // 繪製 32 層模擬關節角色層
   drawJointedCharacter(w, h, dpr, sec);
 
-  // 繪製前景波紋、螢光棒與粒子
   if (cvs.width !== Math.floor(w * dpr) || cvs.height !== Math.floor(h * dpr)) {
     cvs.width = Math.floor(w * dpr); cvs.height = Math.floor(h * dpr);
   }
@@ -2165,7 +2220,7 @@ function drawInteractFxLoop(ts) {
     const p = 1 - rp.life / rp.maxLife;
     ictx.save();
     ictx.strokeStyle = rp.color; ictx.lineWidth = 2.5 * (1 - p); ictx.globalAlpha = (1 - p) * 0.85;
-    ictx.beginPath(); ictx.arc(rp.x, rp.y, 10 + p * 36, 0, Math.PI * 2); ictx.stroke();
+    ictx.beginPath(); ictx.arc(rp.x, rp.y, 10 + p * 34, 0, Math.PI * 2); ictx.stroke();
     ictx.restore();
     return true;
   });
@@ -2251,6 +2306,7 @@ function renderInteractRoom() {
   }
   updateInteractControls();
   showIntSubtitle(vp.idle);
+  speakHeroLine(hid, vp.idle, 'idle', 0);
   initHeroStageVideos(hid);
 }
 
@@ -2475,11 +2531,11 @@ function triggerSkillCutin(hero, skill) {
   wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
   if (AUDIO.ultVoice && DIAG.mp3VoiceReady && Date.now() - G.lastUltVoiceMs > 12000) {
     G.lastUltVoiceMs = Date.now();
-    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult');
+    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult', 0);
   }
 }
 
-// ================= 7. V6.0 俐落正規橫向 2D 戰鬥引擎 =================
+// ================= 7. V6.1 俐落正規橫向 2D 戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -3405,7 +3461,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v60', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v61', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -3430,20 +3486,20 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 已啟用 30s 瞬開快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '立繪與關節互動', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 交叉淡入' : '32層關節物理'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
-    { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴'}` },
+    { name: '立繪與緊貼部位互動', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 緊貼部位判定' : '32層關節物理'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
+    { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '部位獨立MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
   let score = 100; checks.forEach(c => { if (c.status === 'err') score -= 22; else if (c.status === 'warn') score -= 6; }); score = Math.max(10, score);
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.0</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.1</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V6.0 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V6.1 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
@@ -3713,7 +3769,7 @@ async function triggerSlashReveal(hero) {
   if (art) { art.src = HERO_IMG_MAP[hero.id] || ''; art.style.display = 'block'; }
   document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
   ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play'); playSfx('legend');
-  if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult');
+  if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult', 0);
   await new Promise(r => setTimeout(r, 680));
 }
 async function doGacha(count) {
@@ -3755,7 +3811,7 @@ async function doGacha(count) {
     });
     const bestRank = bestHero ? RARITY[bestHero.r].rank : 1;
     playSfx(bestRank >= 4 ? 'legend' : bestRank === 3 ? 'lvup' : 'flip');
-    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult'); }
+    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult', 0); }
   } else {
     for (let i = 0; i < results.length; i++) {
       const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
