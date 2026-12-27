@@ -174,7 +174,6 @@
     .red-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; display: none; }
     .red-dot.show { display: block; }
 
-    /* Toast 移至底部導覽列上方，徹底不再蓋到頂部跑馬燈與關卡條 */
     .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 190; background: rgba(15, 23, 42, 0.96); border: 1px solid #fde047; color: #fef08a; padding: 6px 13px; border-radius: 99px; font-size: 11px; font-weight: 800; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75); }
     .toast.show { opacity: 1; }
 
@@ -182,8 +181,8 @@
     .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; align-items: flex-end; justify-content: center; z-index: 95; }
     .modal.open { display: flex; }
     .modal.center { align-items: center; padding: 14px; }
-    .sheet { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, #172038, #0b101d); border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55); padding: 13px 13px 22px; animation: sheetUp 0.16s ease-out; }
-    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 88vh; }
+    .sheet { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, #172038, #0b101d); border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55); padding: 13px 13px 22px; animation: sheetUp 0.16s ease-out; }
+    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 90vh; }
     @keyframes sheetUp { from{transform:translateY(20px);opacity:0.5} to{transform:translateY(0);opacity:1} }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 6px; }
     .sheet-title { font-size: 15px; font-weight: 900; color: #fef08a; }
@@ -206,26 +205,39 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V5.8 極簡 9:16 互動舞台（無遮擋＋字幕自動淡出） */
+    /* 💖 V5.9 滿版觸控互動舞台（去浮水印裁切 ＋ 雙影片無縫淡入連播 ＋ 無多餘按鈕） */
     .int-stage {
-      position: relative; height: 52vh; min-height: 330px; max-height: 420px; border-radius: 16px;
+      position: relative; height: 60vh; min-height: 370px; max-height: 475px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 8px;
       background: radial-gradient(circle at 50% 55%, #3b0764 0%, #172038 55%, #070a12 100%);
       border: 2px solid #f472b6; display: flex; align-items: flex-end; justify-content: center;
       transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .int-stage.pose-heart { box-shadow: inset 0 0 55px rgba(244, 114, 182, 0.55); }
-    .int-stage.pose-dance { box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.38); }
+    .int-stage.pose-heart { box-shadow: inset 0 0 55px rgba(244, 114, 182, 0.52); }
+    .int-stage.pose-dance { box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.35); }
     .int-aura { position: absolute; width: 250px; height: 250px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.6} 50%{transform:scale(1.12);opacity:0.95} }
 
-    .int-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; z-index: 2; display: none; pointer-events: none; }
-    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.25, 1); pointer-events: none; }
+    /* 雙緩衝影片層：微幅放大 1.15 倍並向左上偏移重心，完整移出右下角 Vidu 浮水印 */
+    .int-video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 20%;
+      transform: scale(1.15); transform-origin: 26% 22%;
+      z-index: 2; opacity: 0; pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .int-video.active { opacity: 1; z-index: 3; }
+    .int-vignette {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      background: linear-gradient(180deg, rgba(7,10,18,0.12) 0%, transparent 18%, transparent 82%, rgba(7,10,18,0.68) 100%);
+    }
+
+    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.25s; pointer-events: none; }
     .int-stage.pose-heart .int-cam { transform: scale(1.12) translateY(10px); }
     .int-stage.pose-shy .int-cam   { transform: scale(1.08) translateY(6px); }
 
-    .int-rig { position: relative; width: 270px; height: 270px; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
-    .int-art { height: 266px; width: 266px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
+    .int-rig { position: relative; width: 276px; height: 276px; margin-bottom: 12px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
+    .int-art { height: 272px; width: 272px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
     .int-blush { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); width: 66px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.65), transparent 72%); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .int-stage.pose-shy .int-blush, .int-stage.pose-heart .int-blush { opacity: 1; }
 
@@ -237,34 +249,27 @@
     @keyframes intHeartPose { 0%,100%{transform:scale(1.02) translateY(0) rotate(-2deg)} 50%{transform:scale(1.09,0.96) translateY(-10px) rotate(2deg)} }
     @keyframes intShyPose { 0%,100%{transform:translateX(-5px) rotate(-5deg) scale(0.97,1.02)} 50%{transform:translateX(5px) rotate(5deg) scale(1.02,0.97)} }
 
-    canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+    canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
-    /* 底部半透明字幕條（顯示 3.2 秒後自動淡出） */
+    /* 底部半透明字幕條（顯示 3.0 秒自動淡出） */
     .int-bubble {
-      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 5; pointer-events: none;
+      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6; pointer-events: none;
       background: rgba(9, 13, 24, 0.78); border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 10px;
       padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fef08a; line-height: 1.4;
       text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.28s, transform 0.28s;
     }
     .int-bubble.show { opacity: 1; transform: translateY(0); }
 
-    /* 僅在開啟螢光棒時顯示的小換色按鈕 */
+    /* 僅在開啟螢光棒時顯示的小換色／收起浮鈕 */
+    .int-prop-ctrls { position: absolute; top: 10px; right: 10px; z-index: 7; display: none; gap: 5px; }
+    .int-prop-ctrls.show { display: flex; }
     .int-color-btn {
-      position: absolute; top: 10px; right: 10px; z-index: 6; display: none;
-      background: rgba(15, 23, 42, 0.82); border: 1.5px solid #f472b6; color: #fff;
+      background: rgba(15, 23, 42, 0.84); border: 1.5px solid #f472b6; color: #fff;
       font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 99px; cursor: pointer;
     }
-    .int-color-btn.show { display: inline-flex; align-items: center; gap: 4px; }
-
-    .int-pose-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
-    .int-pose-btn { background: #1e293b; border: 1.5px solid #475569; border-radius: 10px; padding: 6px 2px; color: #e2e8f0; font-size: 10px; font-weight: 900; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
-    .int-pose-btn .pi { font-size: 15px; line-height: 1; }
-    .int-pose-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; color: #fff; }
-    .int-pose-btn.prop-on { background: linear-gradient(180deg, #ec4899, #9d174d); border-color: #fde047; color: #fff; }
-    .int-pose-btn:active { transform: scale(0.94); }
 
     .int-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .int-mini { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.6; }
+    .int-mini { width: 42px; height: 42px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.6; }
     .int-mini.active { border-color: #fde047; opacity: 1; }
 
     /* 🏆 前三名頒獎台 */
@@ -431,7 +436,7 @@
     <div class="ticker-wrap"><span class="ticker-txt" id="tickerText">🔥 連線戰場中...</span></div>
   </div>
 
-  <!-- 2. 滿版 Canvas 戰場（極簡單列頂部 HUD，徹底消除重疊） -->
+  <!-- 2. 滿版 Canvas 戰場 -->
   <div class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas"></canvas>
 
@@ -630,32 +635,30 @@
   </div>
 </div>
 
-<!-- 💖 V5.8 極簡女武神互動室 -->
+<!-- 💖 V5.9 滿版觸控互動室（移除底下按鈕，直接摸頭/身體/手部觸發連播） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet" style="padding-bottom:14px;">
+  <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
       <span class="sheet-title" id="intTitle">💖 女武神互動</span>
       <button class="close-btn" onclick="closeModals()">關閉</button>
     </div>
     <div class="int-stage" id="intStage">
       <div class="int-aura" id="intAura"></div>
-      <video class="int-video" id="intVideo" autoplay playsinline muted loop></video>
-      <div class="int-cam">
+      <video class="int-video" id="intVideoA" playsinline muted preload="auto"></video>
+      <video class="int-video" id="intVideoB" playsinline muted preload="auto"></video>
+      <div class="int-vignette"></div>
+      <div class="int-cam" id="intCam">
         <div class="int-rig" id="intRig">
           <img class="int-art" id="intArt" src="" alt="" />
           <div class="int-blush" id="intBlush"></div>
         </div>
       </div>
       <canvas id="intFxCanvas"></canvas>
-      <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
+      <div class="int-prop-ctrls" id="intPropCtrls">
+        <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
+        <button class="int-color-btn" style="border-color:#94a3b8;" onclick="event.stopPropagation();toggleInteractProp(false)">✕ 收起</button>
+      </div>
       <div class="int-bubble" id="intBubble"></div>
-    </div>
-    <div class="int-pose-bar">
-      <button class="int-pose-btn active" id="btnIntIdle" onclick="setInteractPose('idle')"><span class="pi">🌸</span><span>待機</span></button>
-      <button class="int-pose-btn" id="btnIntDance" onclick="setInteractPose('dance')"><span class="pi">💃</span><span>熱舞</span></button>
-      <button class="int-pose-btn" id="btnIntHeart" onclick="setInteractPose('heart')"><span class="pi">🫶</span><span>比心</span></button>
-      <button class="int-pose-btn" id="btnIntShy" onclick="setInteractPose('shy')"><span class="pi">😳</span><span>害羞</span></button>
-      <button class="int-pose-btn" id="btnIntProp" onclick="toggleInteractProp()"><span class="pi">✨</span><span>應援</span></button>
     </div>
     <div class="int-strip" id="intHeroList"></div>
   </div>
@@ -1044,7 +1047,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v58'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v59'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1438,13 +1441,14 @@ function applyConfig(cfg) {
 
 // ================= 4. 純淨音訊引擎（MP3 優先 ＋ 柔和備援） =================
 async function detectAudioAssets() {
-  const [bEpic, sSlash, vH1, vH10, vidIdle, vidDance, vidShy] = await Promise.all([
+  const [bEpic, sSlash, vH1, vH10, vidIdle, vidDance, vidHeart, vidShy] = await Promise.all([
     probeMedia('audio/bgm/epic.mp3'), probeMedia('audio/sfx/slash.mp3'),
     probeMedia('audio/voice/H1_greet.mp3'), probeMedia('audio/voice/H10_greet.mp3'),
-    probeMedia('video/H10_idle.mp4'), probeMedia('video/H10_dance.mp4'), probeMedia('video/H10_shy.mp4')
+    probeMedia('video/H10_idle.mp4'), probeMedia('video/H10_dance.mp4'),
+    probeMedia('video/H10_heart.mp4'), probeMedia('video/H10_shy.mp4')
   ]);
   DIAG.mp3BgmReady = bEpic; DIAG.mp3SfxReady = sSlash;
-  DIAG.mp3VoiceReady = vH1 || vH10; DIAG.mp4Ready = vidIdle || vidDance || vidShy;
+  DIAG.mp3VoiceReady = vH1 || vH10; DIAG.mp4Ready = vidIdle || vidDance || vidHeart || vidShy;
 }
 
 const BGM_CHORDS = {
@@ -1617,7 +1621,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 V5.8 極簡無遮擋互動引擎 =================
+// ================= 5. 💖 V5.9 部位觸控 ＋ 雙影片無縫連播引擎 =================
 const STICK_COLORS = [
   { name: '櫻粉', hex: '#f472b6', glow: '#ec4899', line: '粉紅燈海好浪漫喔！繼續揮舞吧！' },
   { name: '霓藍', hex: '#38bdf8', glow: '#0284c7', line: '冰藍星海好耀眼，全場焦點都是我們！' },
@@ -1629,18 +1633,24 @@ const STICK_COLORS = [
 const INT = {
   open: false, rafId: 0, pose: 'idle', propOn: false, colorIdx: 0,
   px: 0.5, py: 0.55, dragging: false, moved: false, downX: 0, downY: 0,
-  swingVel: 0, lastPx: 0.5, cheerEnergy: 0, trails: [], sparks: [], bound: false, bubTimer: null
+  swingVel: 0, lastPx: 0.5, cheerEnergy: 0,
+  trails: [], sparks: [], ripples: [],
+  bound: false, vidBound: false, bubTimer: null,
+  // 雙緩衝無縫連播狀態（把 dance / heart / shy 自動串成一整套循環動作）
+  playlist: [], playIdx: 0, vidSlot: 0, switching: false, loadSeq: 0
 };
 
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
 function addHeroAffection(hid, inc = 1) { const n = getHeroAffection(hid) + inc; try { localStorage.setItem('valk_aff_' + UID + '_' + hid, String(n)); } catch (e) {} return n; }
+
+function getIntVideos() { return [document.getElementById('intVideoA'), document.getElementById('intVideoB')]; }
 
 function showIntSubtitle(line) {
   const b = document.getElementById('intBubble'); if (!b) return;
   b.textContent = `「${line}」`;
   b.classList.add('show');
   clearTimeout(INT.bubTimer);
-  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3200);
+  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3000);
 }
 
 function updateIntTitle() {
@@ -1654,6 +1664,189 @@ function spawnIntSparks(x, y, symbols, count = 8) {
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2, sp = 36 + Math.random() * 88;
     INT.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 44, sym: symbols[i % symbols.length], size: 14 + Math.random() * 8, life: 0.82, maxLife: 0.82 });
+  }
+}
+
+function spawnIntRipple(x, y, color = '#fde047') {
+  INT.ripples.push({ x, y, color, life: 0.36, maxLife: 0.36 });
+}
+
+function bindVideoChainEvents() {
+  if (INT.vidBound) return;
+  const vids = getIntVideos();
+  if (!vids[0] || !vids[1]) return;
+  INT.vidBound = true;
+  vids.forEach((v, slot) => {
+    v.addEventListener('timeupdate', () => {
+      if (!INT.open || INT.playlist.length < 2 || slot !== INT.vidSlot || INT.switching) return;
+      if (v.duration && isFinite(v.duration) && v.duration > 0.6 && (v.duration - v.currentTime) <= 0.28) {
+        switchToPlaylistIndex((INT.playIdx + 1) % INT.playlist.length, true);
+      }
+    });
+    v.addEventListener('ended', () => {
+      if (!INT.open || slot !== INT.vidSlot) return;
+      if (INT.playlist.length >= 2) switchToPlaylistIndex((INT.playIdx + 1) % INT.playlist.length, true);
+      else { v.currentTime = 0; v.play().catch(() => {}); }
+    });
+  });
+}
+
+function setVideoSrcIfNeeded(v, url) {
+  if (!v) return;
+  if (v.getAttribute('data-src') !== url) {
+    v.setAttribute('data-src', url);
+    v.src = url;
+    v.load();
+  }
+}
+
+function switchToPlaylistIndex(targetIdx, isAutoChain = false) {
+  if (!INT.open || INT.playlist.length === 0) return;
+  const vids = getIntVideos();
+  if (!vids[0] || !vids[1]) return;
+  const seq = INT.loadSeq;
+  const nextIdx = ((targetIdx % INT.playlist.length) + INT.playlist.length) % INT.playlist.length;
+  const nextItem = INT.playlist[nextIdx];
+
+  // 單支影片直接從頭循環
+  if (INT.playlist.length === 1) {
+    const v = vids[INT.vidSlot];
+    v.loop = true;
+    if (!isAutoChain) v.currentTime = 0;
+    v.play().catch(() => {});
+    INT.pose = nextItem.pose;
+    return;
+  }
+
+  INT.switching = true;
+  const curSlot = INT.vidSlot, nextSlot = 1 - curSlot;
+  const curV = vids[curSlot], nextV = vids[nextSlot];
+  curV.loop = false; nextV.loop = false;
+  setVideoSrcIfNeeded(nextV, nextItem.url);
+  try { nextV.currentTime = 0; } catch (e) {}
+  nextV.muted = true; nextV.playsInline = true;
+
+  const commitSwap = () => {
+    if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
+    nextV.classList.add('active');
+    curV.classList.remove('active');
+    INT.vidSlot = nextSlot;
+    INT.playIdx = nextIdx;
+    INT.pose = nextItem.pose;
+    const stage = document.getElementById('intStage');
+    if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + nextItem.pose); }
+
+    // 淡出結束後暫停舊播放器，並預先載入下一段影片讓下次銜接 0ms 無縫切換
+    setTimeout(() => {
+      if (seq !== INT.loadSeq) return;
+      try { curV.pause(); } catch (e) {}
+      if (INT.open && INT.playlist.length >= 2) {
+        const preloadIdx = (INT.playIdx + 1) % INT.playlist.length;
+        setVideoSrcIfNeeded(curV, INT.playlist[preloadIdx].url);
+      }
+      INT.switching = false;
+    }, 260);
+  };
+
+  const p = nextV.play();
+  if (p && p.then) p.then(commitSwap).catch(commitSwap);
+  else commitSwap();
+}
+
+async function loadHeroVideoPlaylist(hid) {
+  const seq = ++INT.loadSeq;
+  INT.playlist = []; INT.playIdx = 0; INT.vidSlot = 0; INT.switching = false;
+  const vids = getIntVideos(), cam = document.getElementById('intCam');
+  vids.forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
+  if (cam) cam.style.opacity = '1';
+
+  // 依序偵測角色所有影片，把 dance → heart → shy → idle 自動串接成一套連貫動作
+  const order = ['dance', 'heart', 'shy', 'idle'];
+  const checks = await Promise.all(order.map(p => probeMedia(`video/${hid}_${p}.mp4`)));
+  if (!INT.open || seq !== INT.loadSeq) return;
+
+  order.forEach((pose, i) => { if (checks[i]) INT.playlist.push({ pose, url: `video/${hid}_${pose}.mp4` }); });
+  if (INT.playlist.length === 0) {
+    applyStaticPose(INT.pose);
+    return;
+  }
+
+  DIAG.mp4Ready = true;
+  if (cam) cam.style.opacity = '0';
+  const v0 = vids[0], v1 = vids[1];
+  v0.muted = true; v0.playsInline = true; v0.loop = (INT.playlist.length === 1);
+  setVideoSrcIfNeeded(v0, INT.playlist[0].url);
+  try { v0.currentTime = 0; } catch (e) {}
+  v0.classList.add('active');
+  INT.pose = INT.playlist[0].pose;
+  v0.play().catch(() => {});
+
+  // 若有 2 支以上影片，預先載入第 2 支到備用層，播完前 0.28 秒自動淡入無縫銜接
+  if (INT.playlist.length >= 2 && v1) {
+    v1.muted = true; v1.playsInline = true; v1.loop = false;
+    setVideoSrcIfNeeded(v1, INT.playlist[1].url);
+  }
+}
+
+function applyStaticPose(pose) {
+  INT.pose = pose;
+  const stage = document.getElementById('intStage'), art = document.getElementById('intArt');
+  if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + pose); }
+  if (art) art.className = 'int-art' + (pose !== 'idle' ? (' mode-' + pose) : '');
+}
+
+function triggerBodyTouch(zone, tx, ty) {
+  initAudio();
+  const hid = G.interactHeroId, vp = HERO_VOICES[hid] || HERO_VOICES.H1;
+  addHeroAffection(hid, 1);
+  updateIntTitle();
+
+  if (zone === 'head') {
+    // 摸頭：直接切到害羞／比心影片段（或靜態害羞臉紅）
+    spawnIntRipple(tx, ty, '#f472b6');
+    spawnIntSparks(tx, ty, ['💕', '😳', '💖', '✨'], 10);
+    const line = vp.shy || vp.heart;
+    showIntSubtitle(line);
+    speakHeroLine(hid, line, 'shy');
+    if (INT.playlist.length > 0) {
+      let idx = INT.playlist.findIndex(x => x.pose === 'shy' || x.pose === 'heart');
+      if (idx < 0) idx = INT.playlist.length - 1;
+      switchToPlaylistIndex(idx, false);
+    } else {
+      applyStaticPose('shy');
+    }
+  } else if (zone === 'side') {
+    // 觸碰手部／武器兩側：召喚或切換應援螢光棒
+    spawnIntRipple(tx, ty, '#38bdf8');
+    if (!INT.propOn) {
+      toggleInteractProp(true);
+      spawnIntSparks(tx, ty, ['✨', '🌟', '🎵'], 9);
+    } else {
+      cycleLightstickColor();
+    }
+  } else {
+    // 摸身體中央：順播下一段完整動作（在熱舞與比心之間無縫切換並繼續連播）
+    spawnIntRipple(tx, ty, '#fde047');
+    if (INT.playlist.length >= 2) {
+      const nextIdx = (INT.playIdx + 1) % INT.playlist.length;
+      const nextPose = INT.playlist[nextIdx].pose;
+      const line = vp[nextPose] || vp.dance;
+      showIntSubtitle(line);
+      speakHeroLine(hid, line, nextPose);
+      spawnIntSparks(tx, ty, nextPose === 'heart' ? ['💖', '🫶', '💕'] : ['🎵', '✨', '🌟'], 9);
+      switchToPlaylistIndex(nextIdx, false);
+    } else if (INT.playlist.length === 1) {
+      const p = INT.playlist[0].pose, line = vp[p] || vp.dance;
+      showIntSubtitle(line); speakHeroLine(hid, line, p);
+      spawnIntSparks(tx, ty, ['💖', '✨', '🎵'], 9);
+      switchToPlaylistIndex(0, false);
+    } else {
+      const next = INT.pose === 'idle' ? 'dance' : INT.pose === 'dance' ? 'heart' : 'idle';
+      applyStaticPose(next);
+      const line = vp[next] || vp.idle;
+      showIntSubtitle(line); speakHeroLine(hid, line, next);
+      spawnIntSparks(tx, ty, next === 'heart' ? ['💖', '🫶'] : ['🎵', '✨'], 9);
+    }
   }
 }
 
@@ -1673,7 +1866,8 @@ function bindInteractStageEvents() {
 
   stage.addEventListener('pointermove', e => {
     if (!INT.dragging) return;
-    if (Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY) > 10) INT.moved = true;
+    const moveDist = Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY);
+    if (moveDist > 12) INT.moved = true;
     const rect = stage.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
@@ -1681,12 +1875,13 @@ function bindInteractStageEvents() {
     INT.swingVel = Math.max(-1.8, Math.min(1.8, dx * 24));
     INT.lastPx = nx; INT.px = nx; INT.py = ny;
 
+    // 左右滑動超過一定距離時自動召喚螢光棒揮舞應援
+    if (!INT.propOn && Math.abs(e.clientX - INT.downX) > 42) toggleInteractProp(true);
     if (INT.propOn && Math.abs(dx) > 0.014) {
       INT.cheerEnergy = Math.min(100, INT.cheerEnergy + Math.abs(dx) * 95);
-      if (INT.cheerEnergy >= 60 && INT.pose === 'idle') setInteractPose('dance', false);
     }
-    const rig = document.getElementById('intRig');
-    if (rig && rig.style.opacity !== '0') {
+    const cam = document.getElementById('intCam'), rig = document.getElementById('intRig');
+    if (rig && cam && cam.style.opacity !== '0') {
       rig.style.transform = `translate(${((nx - 0.5) * 14).toFixed(1)}px, ${((ny - 0.5) * 8).toFixed(1)}px) rotate(${((nx - 0.5) * 6).toFixed(1)}deg)`;
     }
   });
@@ -1698,15 +1893,11 @@ function bindInteractStageEvents() {
     if (rig) rig.style.transform = 'translate(0px, 0px) rotate(0deg)';
     if (!INT.moved && e && e.type === 'pointerup') {
       const rect = stage.getBoundingClientRect();
-      const tx = e.clientX - rect.left, ty = e.clientY - rect.top, yRatio = ty / rect.height;
-      if (yRatio < 0.36) {
-        setInteractPose('shy', false);
-        spawnIntSparks(tx, ty, ['💕', '😳', '✨'], 8);
-      } else {
-        const next = INT.pose === 'idle' ? 'dance' : INT.pose === 'dance' ? 'heart' : 'idle';
-        setInteractPose(next, false);
-        spawnIntSparks(tx, ty, next === 'heart' ? ['💖', '🫶'] : ['✨', '🎵'], 8);
-      }
+      const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+      const xRatio = tx / rect.width, yRatio = ty / rect.height;
+      if (yRatio < 0.36) triggerBodyTouch('head', tx, ty);
+      else if (xRatio < 0.22 || xRatio > 0.78) triggerBodyTouch('side', tx, ty);
+      else triggerBodyTouch('body', tx, ty);
     }
   };
   stage.addEventListener('pointerup', endDrag);
@@ -1730,6 +1921,17 @@ function drawInteractFxLoop(ts) {
   const sec = ts / 1000;
   INT.swingVel *= 0.90;
   INT.cheerEnergy = Math.max(0, INT.cheerEnergy - 0.16);
+
+  // 觸碰波紋光圈回饋
+  compactArr(INT.ripples, rp => {
+    rp.life -= 0.016; if (rp.life <= 0) return false;
+    const p = 1 - rp.life / rp.maxLife;
+    ictx.save();
+    ictx.strokeStyle = rp.color; ictx.lineWidth = 2.5 * (1 - p); ictx.globalAlpha = (1 - p) * 0.85;
+    ictx.beginPath(); ictx.arc(rp.x, rp.y, 10 + p * 36, 0, Math.PI * 2); ictx.stroke();
+    ictx.restore();
+    return true;
+  });
 
   if (INT.propOn) {
     const col = STICK_COLORS[INT.colorIdx];
@@ -1774,27 +1976,10 @@ function drawInteractFxLoop(ts) {
 }
 
 function stopInteractAnim() {
-  INT.open = false; clearTimeout(INT.bubTimer);
+  INT.open = false; INT.loadSeq++; INT.switching = false;
+  clearTimeout(INT.bubTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
-  const vid = document.getElementById('intVideo');
-  if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
-}
-
-async function applyInteractVisual(hid, pose) {
-  const stage = document.getElementById('intStage'), vid = document.getElementById('intVideo'), rig = document.getElementById('intRig'), art = document.getElementById('intArt');
-  if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + pose); }
-  const mp4Path = `video/${hid}_${pose}.mp4`;
-  if (vid && await probeMedia(mp4Path)) {
-    DIAG.mp4Ready = true;
-    if (vid.getAttribute('data-src') !== mp4Path) { vid.setAttribute('data-src', mp4Path); vid.src = mp4Path; }
-    vid.muted = true; vid.playsInline = true; vid.loop = true;
-    vid.style.display = 'block'; if (rig) rig.style.opacity = '0';
-    vid.play().catch(() => {});
-  } else {
-    if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
-    if (rig) rig.style.opacity = '1';
-    if (art) art.className = 'int-art' + (pose !== 'idle' ? (' mode-' + pose) : '');
-  }
+  getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
 }
 
 function openInteractModal(heroId) {
@@ -1805,15 +1990,17 @@ function openInteractModal(heroId) {
   document.getElementById('interactModal').classList.add('open');
   G.modalOpen = true;
   bindInteractStageEvents();
-  INT.open = true; INT.pose = 'idle'; INT.propOn = false; INT.trails.length = 0; INT.sparks.length = 0;
-  renderInteractRoom(true);
+  bindVideoChainEvents();
+  INT.open = true; INT.pose = 'idle'; INT.propOn = false;
+  INT.trails.length = 0; INT.sparks.length = 0; INT.ripples.length = 0;
+  renderInteractRoom();
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 
-function selectInteractHero(hid) { G.interactHeroId = hid; INT.pose = 'idle'; renderInteractRoom(true); }
+function selectInteractHero(hid) { G.interactHeroId = hid; INT.pose = 'idle'; renderInteractRoom(); }
 
-function renderInteractRoom(speakNow) {
-  const hid = G.interactHeroId, h = getHeroInfo(hid);
+function renderInteractRoom() {
+  const hid = G.interactHeroId, h = getHeroInfo(hid), vp = HERO_VOICES[hid] || HERO_VOICES.H1;
   updateIntTitle();
   document.getElementById('intArt').src = HERO_IMG_MAP[hid] || '';
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${(h.aura || '#f472b6')}77, transparent 70%)`;
@@ -1825,33 +2012,15 @@ function renderInteractRoom(speakNow) {
     strip.innerHTML = owned.map(id => `<div class="int-mini ${id === hid ? 'active' : ''}" onclick="selectInteractHero('${id}')"><img class="art-thumb" src="${HERO_IMG_MAP[id]}" alt=""></div>`).join('');
   }
   updateInteractControls();
-  setInteractPose(INT.pose, !speakNow);
+  showIntSubtitle(vp.idle);
+  loadHeroVideoPlaylist(hid);
 }
 
 function updateInteractControls() {
   const c = STICK_COLORS[INT.colorIdx];
-  const cb = document.getElementById('intColorBtn'), pb = document.getElementById('btnIntProp');
-  if (cb) { cb.classList.toggle('show', INT.propOn); cb.style.borderColor = c.hex; cb.textContent = `🎨 ${c.name}`; }
-  if (pb) pb.classList.toggle('prop-on', INT.propOn);
-  ['Idle', 'Dance', 'Heart', 'Shy'].forEach(k => {
-    const b = document.getElementById('btnInt' + k);
-    if (b) b.classList.toggle('active', INT.pose === k.toLowerCase());
-  });
-}
-
-function setInteractPose(pose, silent = false) {
-  initAudio();
-  INT.pose = pose;
-  const hid = G.interactHeroId, vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const line = vp[pose] || vp.idle;
-  showIntSubtitle(line);
-  applyInteractVisual(hid, pose);
-  updateInteractControls();
-  if (!silent) {
-    addHeroAffection(hid, 1);
-    updateIntTitle();
-    speakHeroLine(hid, line, pose);
-  }
+  const wrap = document.getElementById('intPropCtrls'), cb = document.getElementById('intColorBtn');
+  if (wrap) wrap.classList.toggle('show', INT.propOn);
+  if (cb) { cb.style.borderColor = c.hex; cb.textContent = `🎨 ${c.name}`; }
 }
 
 function toggleInteractProp(force) {
@@ -1859,12 +2028,8 @@ function toggleInteractProp(force) {
   INT.propOn = (typeof force === 'boolean') ? force : !INT.propOn;
   playSfx(INT.propOn ? 'equip' : 'flip');
   updateInteractControls();
-  if (INT.propOn) {
-    showIntSubtitle('左右滑動揮舞螢光棒，右上可切換光棒顏色！');
-    if (INT.pose === 'idle') setInteractPose('dance', false);
-  } else {
-    INT.trails.length = 0;
-  }
+  if (INT.propOn) showIntSubtitle('左右滑動揮舞螢光棒，右上可換色或收起！');
+  else INT.trails.length = 0;
 }
 
 function cycleLightstickColor() {
@@ -2078,7 +2243,7 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. V5.8 俐落正規橫向 2D 戰鬥引擎（零爆白、零鬼畜、零誤觸） =================
+// ================= 7. V5.9 俐落正規橫向 2D 戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -2593,7 +2758,7 @@ function renderCanvasFrame(nowSec) {
   ctx.restore();
 }
 
-// 點擊戰場畫面只加速攻擊，徹底移除誤觸打開互動視窗！
+// 點擊戰場畫面只加速攻擊，不誤觸打開互動視窗
 document.getElementById('stageWrap').addEventListener('pointerdown', e => {
   if (!G.ready) return;
   initAudio();
@@ -3004,7 +3169,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v58', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v59', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -3029,7 +3194,7 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 已啟用 30s 瞬開快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 已就緒' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
+    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 連播已就緒' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -3037,12 +3202,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.8</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.9</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V5.8 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V5.9 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
