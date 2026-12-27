@@ -60,7 +60,7 @@
     .urgent-banner { position: fixed; top: 44px; left: 50%; transform: translateX(-50%) translateY(-140%); width: calc(100% - 20px); max-width: 460px; z-index: 175; background: linear-gradient(90deg, #7f1d1d, #dc2626, #991b1b); border: 2px solid #fde047; border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(220, 38, 38, 0.75); display: flex; align-items: center; gap: 8px; transition: transform 0.3s ease, opacity 0.28s; opacity: 0; pointer-events: none; }
     .urgent-banner.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
 
-    /* 2. Canvas 戰場（極簡單列頂部 HUD，零遮擋） */
+    /* 2. Canvas 戰場 */
     .stage-wrap { position: relative; flex: 1; min-height: 185px; overflow: hidden; background: #060912; cursor: pointer; }
     canvas#gameCanvas { display: block; width: 100%; height: 100%; }
 
@@ -205,7 +205,7 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V5.9 滿版觸控互動舞台（去浮水印裁切 ＋ 雙影片無縫淡入連播 ＋ 無多餘按鈕） */
+    /* 💖 V6.0 滿版互動舞台（32 層模擬關節網格 ＋ 無黑屏雙影片 3D 骨架 ＋ 部位專屬字幕） */
     .int-stage {
       position: relative; height: 60vh; min-height: 370px; max-height: 475px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 8px;
@@ -214,53 +214,48 @@
       transition: border-color 0.25s, box-shadow 0.25s;
     }
     .int-stage.pose-heart { box-shadow: inset 0 0 55px rgba(244, 114, 182, 0.52); }
-    .int-stage.pose-dance { box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.35); }
-    .int-aura { position: absolute; width: 250px; height: 250px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
+    .int-stage.pose-dance { box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.32); }
+    .int-aura { position: absolute; width: 260px; height: 260px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.6} 50%{transform:scale(1.12);opacity:0.95} }
 
-    /* 雙緩衝影片層：微幅放大 1.15 倍並向左上偏移重心，完整移出右下角 Vidu 浮水印 */
+    /* 關節網格畫布（靜態角色主層 ＋ 影片角色防黑屏底層） */
+    canvas#intCharCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+    /* 雙緩衝影片 3D 骨架層：裁除右下浮水印並隨觸控產生彈簧微動 */
+    .int-vid-rig {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      transform-origin: 50% 60%; will-change: transform;
+    }
     .int-video {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover; object-position: center 20%;
-      transform: scale(1.15); transform-origin: 26% 22%;
-      z-index: 2; opacity: 0; pointer-events: none;
-      transition: opacity 0.24s ease;
+      transform: scale(1.17); transform-origin: 22% 20%;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease;
     }
-    .int-video.active { opacity: 1; z-index: 3; }
+    .int-video.active { opacity: 1; }
+
     .int-vignette {
       position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      background: linear-gradient(180deg, rgba(7,10,18,0.12) 0%, transparent 18%, transparent 82%, rgba(7,10,18,0.68) 100%);
+      background: linear-gradient(180deg, rgba(7,10,18,0.10) 0%, transparent 18%, transparent 82%, rgba(7,10,18,0.70) 100%);
     }
-
-    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.25s; pointer-events: none; }
-    .int-stage.pose-heart .int-cam { transform: scale(1.12) translateY(10px); }
-    .int-stage.pose-shy .int-cam   { transform: scale(1.08) translateY(6px); }
-
-    .int-rig { position: relative; width: 276px; height: 276px; margin-bottom: 12px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
-    .int-art { height: 272px; width: 272px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
-    .int-blush { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); width: 66px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.65), transparent 72%); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
-    .int-stage.pose-shy .int-blush, .int-stage.pose-heart .int-blush { opacity: 1; }
-
-    @keyframes intBreathe { 0%,100%{transform:scale(1,1) translateY(0)} 50%{transform:scale(1.03,0.975) translateY(-4px)} }
-    .int-art.mode-dance { animation: intDance 0.68s ease-in-out infinite !important; }
-    .int-art.mode-heart { animation: intHeartPose 1.05s ease-in-out infinite !important; }
-    .int-art.mode-shy   { animation: intShyPose 0.48s ease-in-out infinite !important; }
-    @keyframes intDance { 0%,100%{transform:translateX(-14px) rotate(-6deg) scale(1.03)} 25%{transform:translateY(-18px) scale(0.95,1.08)} 50%{transform:translateX(14px) rotate(6deg) scale(1.03)} 75%{transform:translateY(-15px) scale(0.96,1.06)} }
-    @keyframes intHeartPose { 0%,100%{transform:scale(1.02) translateY(0) rotate(-2deg)} 50%{transform:scale(1.09,0.96) translateY(-10px) rotate(2deg)} }
-    @keyframes intShyPose { 0%,100%{transform:translateX(-5px) rotate(-5deg) scale(0.97,1.02)} 50%{transform:translateX(5px) rotate(5deg) scale(1.02,0.97)} }
-
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
-    /* 底部半透明字幕條（顯示 3.0 秒自動淡出） */
+    /* 底部半透明字幕條（附帶部位小標籤，3.2 秒自動淡出） */
     .int-bubble {
       position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6; pointer-events: none;
-      background: rgba(9, 13, 24, 0.78); border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 10px;
-      padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fef08a; line-height: 1.4;
-      text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.28s, transform 0.28s;
+      background: rgba(9, 13, 24, 0.80); border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 10px;
+      padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fef08a; line-height: 1.45;
+      text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.26s, transform 0.26s;
     }
     .int-bubble.show { opacity: 1; transform: translateY(0); }
+    .int-part-tag {
+      display: inline-block; background: rgba(244, 114, 182, 0.28); border: 1px solid rgba(244, 114, 182, 0.7);
+      color: #fbcfe8; font-size: 9.5px; font-weight: 900; padding: 0 5px; border-radius: 5px;
+      margin-right: 5px; vertical-align: middle;
+    }
 
-    /* 僅在開啟螢光棒時顯示的小換色／收起浮鈕 */
+    /* 僅在橫滑開啟螢光棒時顯示的小換色／收起浮鈕 */
     .int-prop-ctrls { position: absolute; top: 10px; right: 10px; z-index: 7; display: none; gap: 5px; }
     .int-prop-ctrls.show { display: flex; }
     .int-color-btn {
@@ -635,7 +630,7 @@
   </div>
 </div>
 
-<!-- 💖 V5.9 滿版觸控互動室（移除底下按鈕，直接摸頭/身體/手部觸發連播） -->
+<!-- 💖 V6.0 滿版觸控互動室（無黑屏雙影片 ＋ 32層關節物理 ＋ 5部位專屬台詞） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
@@ -644,15 +639,12 @@
     </div>
     <div class="int-stage" id="intStage">
       <div class="int-aura" id="intAura"></div>
-      <video class="int-video" id="intVideoA" playsinline muted preload="auto"></video>
-      <video class="int-video" id="intVideoB" playsinline muted preload="auto"></video>
-      <div class="int-vignette"></div>
-      <div class="int-cam" id="intCam">
-        <div class="int-rig" id="intRig">
-          <img class="int-art" id="intArt" src="" alt="" />
-          <div class="int-blush" id="intBlush"></div>
-        </div>
+      <canvas id="intCharCanvas"></canvas>
+      <div class="int-vid-rig" id="intVidRig">
+        <video class="int-video" id="intVideoA" playsinline muted preload="auto"></video>
+        <video class="int-video" id="intVideoB" playsinline muted preload="auto"></video>
       </div>
+      <div class="int-vignette"></div>
       <canvas id="intFxCanvas"></canvas>
       <div class="int-prop-ctrls" id="intPropCtrls">
         <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
@@ -1047,7 +1039,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v59'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v60'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1193,7 +1185,7 @@ function getMobImgUrl(m) {
   return (m.mobKind === 1) ? ART_ASSETS.mobGolem : ART_ASSETS.mobSkeleton;
 }
 
-// ================= 2. 靜態資料庫與互動台詞 =================
+// ================= 2. 靜態資料庫與 5 部位專屬台詞庫 =================
 const VIP_TIERS = [
   { lv:0, need:0,    atk:0,   gold:0,  cdr:0,    critDmg:0,   desc:'無額外加成（儲值 NT$99 立即晉升 VIP1）' },
   { lv:1, need:99,   atk:15,  gold:15, cdr:0,    critDmg:0,   desc:'全隊攻擊 +15%｜金幣收益 +15%' },
@@ -1282,17 +1274,115 @@ const HEROES = [
   { id:'H10', name:'緋紅龍女帝', r:'UR',  style:'sword',   ico:'🐉', ownAtk:100, eqAtk:400, wp:'#fbbf24', aura:'#f59e0b' }
 ];
 
+const PART_META = {
+  head:  { label: '💕 摸頭',     color: '#f472b6', sparks: ['💕', '😳', '💖', '✨'] },
+  chest: { label: '💓 胸口',     color: '#fb7185', sparks: ['💓', '💖', '🫶', '✨'] },
+  wing:  { label: '⚔️ 雙翼武器', color: '#fbbf24', sparks: ['🔥', '⚔️', '✨', '🌟'] },
+  waist: { label: '✨ 腰手',     color: '#c084fc', sparks: ['✨', '💫', '🎵', '💕'] },
+  legs:  { label: '👢 腿部',     color: '#38bdf8', sparks: ['✨', '⚡', '🌟'] }
+};
+
 const HERO_VOICES = {
-  H1:  { tag:'甜美少女', note:659, idle:'指揮官早安！今天的舞台與戰場我都準備好了！', dance:'揮起螢光棒吧指揮官！跟著節奏一起舞動！', heart:'這是只給指揮官的專屬愛心喔～收到了嗎？', shy:'咦？突然摸人家的頭會害羞啦…不過好開心！', ult:'旋風斬！請見證我的成長吧！' },
-  H2:  { tag:'活潑元氣', note:587, idle:'嘿嘿！別發呆啦指揮官，快來幫我應援！', dance:'全場嗨起來！螢光棒再揮快一點吧！', heart:'拿去！這顆火熱的大愛心是給你的！', shy:'哇啊別戳臉啦，我可是很強的戰姬耶！', ult:'烈焰火浪！燃盡一切吧！' },
-  H3:  { tag:'清冷冰霜', note:523, idle:'指揮官，難得休戰時刻，需要我陪你嗎？', dance:'既然是指揮官的應援…那我也配合節奏起舞吧。', heart:'冰霜也會為你融化…這個手勢，只為你比一次。', shy:'…你的掌心意外地溫暖，別靠太近。', ult:'蒼藍劍氣，凍結萬物！' },
-  H4:  { tag:'靈動影忍', note:740, idle:'咻！我在你眼前喔，有沒有被嚇到呀？', dance:'影分身應援舞！指揮官的螢光棒跟得上我嗎？', heart:'忍者秘術・愛心狙擊！正中指揮官紅心！', shy:'嗚哇！頭上被摸到就沒辦法隱身了啦！', ult:'瞬步影斬！一閃定勝負！' },
-  H5:  { tag:'魅惑紫電', note:622, idle:'呵呵，指揮官想看我表演哪一段呢？', dance:'閃耀的燈海配紫電舞步，今晚別移開視線喔。', heart:'把心交給你了，小心被電流電到喔～', shy:'哎呀，指揮官的手好大膽呢…', ult:'紫電狂舞，貫穿黑夜！' },
-  H6:  { tag:'溫柔聖潔', note:554, idle:'願聖光照耀你，我的劍與歌聲都屬於你。', dance:'在你的應援光輝下，騎士也能綻放耀眼舞姿！', heart:'獻上聖潔的祝福與心意，願你永遠平安。', shy:'被指揮官稱讚…臉頰好像有點發燙呢。', ult:'聖光降臨，審判一切邪惡！' },
-  H7:  { tag:'傲嬌炎姬', note:493, idle:'嗯哼？終於想到要來幫本小姐應援了嗎？', dance:'看好了！這才是煉獄偶像的華麗演出！', heart:'哼、才不是特別為你比的，剛好手勢而已！', shy:'喂！不准亂摸本小姐的頭髮啦！…再摸一下倒也行。', ult:'滅世隕石！欣賞這場煉獄煙火吧！' },
-  H8:  { tag:'英氣戰神', note:587, idle:'雷鳴已響，指揮官，今天也要拿下勝利！', dance:'戰鼓與螢光交織！跟上戰神的節拍吧！', heart:'強者的溫柔，只留給並肩作戰的你。', shy:'咳…在戰場外被這樣對待，還真有點不習慣。', ult:'九天雷劫！萬雷聽我號令！' },
-  H9:  { tag:'慵懶血皇', note:440, idle:'血月升起了呢…指揮官，今晚只屬於我們兩人。', dance:'迷人的夜色與燈光…陪我跳完這支舞吧？', heart:'深紅的誓言與愛心，別想從我身邊逃走喔。', shy:'你的氣息真令人沉醉…再靠近一點也沒關係。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！' },
-  H10: { tag:'華麗龍帝', note:523, idle:'吾乃緋紅龍女帝。唯有指揮官，配立於吾之舞台前。', dance:'為吾揮舞光芒吧！見證龍帝最華麗的舞步！', heart:'此乃龍帝的恩賜與心意，好好銘記於心。', shy:'大膽…竟敢觸碰龍帝之首？罷了，僅此下不為例。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！' }
+  H1: {
+    tag:'甜美少女', note:659, idle:'指揮官早安！今天的訓練和互動我都準備好了！', ult:'旋風斬！請見證我的成長吧！',
+    parts: {
+      head:  ['咦？突然摸人家的頭會害羞啦…不過好喜歡！', '指揮官的掌心好溫暖，再多摸兩下也可以喔～'],
+      chest: ['哇啊！別突然戳胸甲啦，心跳聲會被你聽見的！', '這顆只給指揮官的心意，收到了嗎？'],
+      wing:  ['這把見習劍我每天都擦得很亮，隨時能保護你！', '輕輕碰劍柄就好，劍刃很鋒利小心別割到手喔！'],
+      waist: ['呀！腰側很怕癢啦指揮官，別逗人家了～', '想牽我的手嗎？好呀，一起去下個戰場吧！'],
+      legs:  ['長靴綁帶沒鬆掉吧？今天也要輕快地奔跑！', '嘿嘿，我的腳步跟之前比起來是不是穩重多了？']
+    }
+  },
+  H2: {
+    tag:'活潑元氣', note:587, idle:'嘿嘿！別發呆啦指揮官，快來找我玩嘛！', ult:'烈焰火浪！燃盡一切吧！',
+    parts: {
+      head:  ['哇啊頭髮會亂掉啦！…好吧，看在是指揮官的份上！', '嘿嘿，被你摸頭就覺得幹勁瞬間爆表了！'],
+      chest: ['喂喂！手往哪裡擺呢！小心我臉紅給你看喔！', '感受到我胸口燃燒的熱血了嗎？這份熱情只給你！'],
+      wing:  ['烈焰武器燙燙的喔，不過對指揮官我會收好火候！', '想試揮看看嗎？我從背後握著你的手教你！'],
+      waist: ['哈哈好癢好癢！指揮官居然偷襲人家腰間！', '來擊掌吧！今天我們也是默契滿分！'],
+      legs:  ['這雙戰靴踩起來超有爆發力，隨時可以衝鋒！', '蹲下來幫我檢查護膝嗎？指揮官真貼心！']
+    }
+  },
+  H3: {
+    tag:'清冷冰霜', note:523, idle:'指揮官，難得休戰片刻，要我陪你靜一靜嗎？', ult:'蒼藍劍氣，凍結萬物！',
+    parts: {
+      head:  ['…你的手心意外地溫暖。別把我的頭髮弄亂了。', '只有指揮官被允許這樣碰我的頭…僅此一次。'],
+      chest: ['冰霜也會為你融化…別靠這麼近，會失禮的。', '心率稍微加快了…指揮官，你在考驗我的定力嗎？'],
+      wing:  ['這柄冰劍只斬魔物，絕不傷你分毫。', '披風上的寒氣會冷嗎？需要我替你披上嗎？'],
+      waist: ['別突然扶我的腰…我站得很穩。', '若是想牽手，直接說一聲便好。'],
+      legs:  ['冰晶戰靴讓我在雪地也不會打滑，不用擔心。', '視線請往上移一點，指揮官。']
+    }
+  },
+  H4: {
+    tag:'靈動影忍', note:740, idle:'咻！我在你眼前喔，有沒有被嚇到呀？', ult:'瞬步影斬！一閃定勝負！',
+    parts: {
+      head:  ['嗚哇！摸到頭就沒辦法用隱身術了啦！', '嗯～被指揮官稱讚的話，比任務獎金還開心！'],
+      chest: ['忍法・心動警報！指揮官的手太犯規了喔！', '心臟撲通撲通跳個不停，這可不在忍術講義裡！'],
+      wing:  ['暗器跟苦無都收好了，不會傷到指揮官的！', '圍巾飄起來很帥吧？這是影忍的招牌！'],
+      waist: ['咻的一聲抓到你的手了！想偷戳我腰沒那麼容易！', '腰帶上的忍具袋不能亂翻喔，裡面藏著給你的驚喜！'],
+      legs:  ['我的輕功可是全隊第一，落地完全沒聲音！', '腿上的綁帶很緊實，隨時能陪你飛簷走壁！']
+    }
+  },
+  H5: {
+    tag:'魅惑紫電', note:622, idle:'呵呵，指揮官今晚想怎麼與我獨處呢？', ult:'紫電狂舞，貫穿黑夜！',
+    parts: {
+      head:  ['哎呀，指揮官摸頭的手勢好溫柔，會讓我上癮呢…', '再這樣寵我，我可就不想回到冷冰冰的戰場囉。'],
+      chest: ['呵呵，指揮官的手好大膽呢…小心被電流電麻喔～', '這份心意只留給你，敢不敢再靠近一點確認？'],
+      wing:  ['紫電雙刃感應到你的靠近，也跟著興奮起來了。', '別怕火花，我的雷電只會乖乖聽指揮官的話。'],
+      waist: ['摟住我的腰，是想邀我跳一支夜舞嗎？', '指尖相觸的酥麻感…指揮官也感受到了吧？'],
+      legs:  ['絲襪與長靴的細節，指揮官觀察得很仔細呢～', '這雙腿能追上任何獵物…當然也包括你喔。']
+    }
+  },
+  H6: {
+    tag:'溫柔聖潔', note:554, idle:'願聖光照耀你，我的劍與心都屬於你。', ult:'聖光降臨，審判一切邪惡！',
+    parts: {
+      head:  ['被指揮官輕撫額頭…感覺比聖光祈禱還要安心呢。', '臉頰好像有點發燙…指揮官真的好溫柔。'],
+      chest: ['獻上最虔誠的心意與祝福，願你永遠平安。', '胸口這份溫暖的悸動，都是因為你在我身邊。'],
+      wing:  ['聖翼展開時能為你擋下一切風雨，請放心依靠我。', '聖劍只為守護指揮官的笑容而揮舞。'],
+      waist: ['呀…指揮官靠得這麼近，我會害羞的。', '把手交給我吧，無論前路多暗我都陪你走。'],
+      legs:  ['騎士戰靴沾了點塵土，休息完我再好好擦拭。', '能與你並肩前行，走多遠都不會覺得累。']
+    }
+  },
+  H7: {
+    tag:'傲嬌炎姬', note:493, idle:'嗯哼？終於想到要來陪本小姐了嗎？', ult:'滅世隕石！欣賞這場煉獄煙火吧！',
+    parts: {
+      head:  ['喂！不准隨便摸本小姐的頭髮啦！…再摸一下倒也行。', '哼、才沒有很舒服呢！只是懶得甩開你的手而已！'],
+      chest: ['笨蛋指揮官你在碰哪裡啊！臉都燙起來了啦！', '才、才不是特別為你心動，是煉獄火焰太熱的關係！'],
+      wing:  ['小心燙傷喔！不過對你的話，我會把火焰調成暖暖的溫度。', '別亂敲我的炎刃啦，這可是本小姐最得意的武器！'],
+      waist: ['嗚哇！不准趁我沒注意偷戳腰側！', '想牽手就直說嘛，本小姐勉為其難借你牽一下。'],
+      legs:  ['盯著腿甲看什麼看，這可是精鋼打造的戰鬥護具！', '哼，想幫我按摩腿的話，倒是可以排隊預約喔。']
+    }
+  },
+  H8: {
+    tag:'英氣戰神', note:587, idle:'雷鳴已響，指揮官，今天也要並肩拿下勝利！', ult:'九天雷劫！萬雷聽我號令！',
+    parts: {
+      head:  ['咳…在戰場外被這樣摸頭，還真有點不習慣呢。', '只有面對你時，我才願意卸下戰神的防備。'],
+      chest: ['強者的溫柔，只留給並肩作戰的你。', '這份沉穩的心跳，是為了守護你而存在的。'],
+      wing:  ['雷神之槍重逾千斤，不過你想握握看我隨時幫你托著。', '鎧甲上的雷紋亮起來了，它在回應你的戰意。'],
+      waist: ['哈哈，腰間可是沒有破綻的，唯獨對你沒轍。', '緊握我的手，下一場硬仗我們一起贏下來！'],
+      legs:  ['長途行軍後舒展一下雙腿真暢快，指揮官也別累著了。', '這副戰靴陪我踏遍百戰，永遠站在你身前。']
+    }
+  },
+  H9: {
+    tag:'慵懶血皇', note:440, idle:'血月升起了呢…指揮官，今晚只屬於我們兩人。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！',
+    parts: {
+      head:  ['嗯…你的掌心真令人沉醉，再多撫摸我一會兒吧。', '敢碰血皇的髮絲，你已經做好留在這座古堡的覺悟了嗎？'],
+      chest: ['深紅的誓言與愛意都在這裡，別想從我身邊逃走喔。', '聽見心跳了嗎？那是渴望著指揮官的節拍呢…'],
+      wing:  ['展開血翼將你包圍起來，世界就只剩下我們兩個了。', '緋紅魔劍沾了月光，是不是美得讓人移不開眼？'],
+      waist: ['主動把手放上我的腰…指揮官今晚很積極呢。', '牽起我的手，陪我漫步在血月長廊吧。'],
+      legs:  ['真是不老實的視線呢…需要我把腿抬高一點給你看嗎？', '長夜漫漫，慢慢欣賞也沒關係喔。']
+    }
+  },
+  H10: {
+    tag:'華麗龍帝', note:523, idle:'吾乃緋紅龍女帝。唯有指揮官，配立於吾之身前。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！',
+    parts: {
+      head:  ['大膽…竟敢觸碰龍帝之首與龍角？…罷了，唯獨你例外。', '哼，摸頭就想讓吾臉紅比心嗎？…拿你真是沒辦法。'],
+      chest: ['此乃龍帝的恩賜與心意，好好銘記於心，不許移開視線！', '吾之龍心正為你炙熱鼓動…這份寵愛僅屬於指揮官一人。'],
+      wing:  ['龍翼與炎劍乃吾之威儀！小心別被龍焰灼傷手指了。', '輕撫龍翼讓吾頗感愜意…再靠過來一點也無妨。'],
+      waist: ['敢直接觸碰龍帝腰鎧，指揮官的膽識果然過人。', '把手伸過來吧，吾准許你與龍帝十指相扣。'],
+      legs:  ['龍鱗戰靴踩碎過無數魔龍，指揮官是在欣賞吾的凱旋姿態嗎？', '想向龍帝行單膝禮嗎？免禮，站到吾身旁來便好。']
+    }
+  }
 };
 
 const PETS = [
@@ -1530,7 +1620,7 @@ async function speakHeroLine(hid, text, kind = 'greet') {
   if (!AUDIO.voiceOn || AUDIO.voiceVol <= 0) return;
   stopHeroVoice();
   const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const mapKind = { idle: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
+  const mapKind = { idle: 'greet', head: 'gift', chest: 'gift', wing: 'battle', waist: 'greet', legs: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
   const fileKind = mapKind[kind] || kind;
   const mp3Path = `audio/voice/${hid}_${fileKind}.mp3`;
   if (await probeMedia(mp3Path)) {
@@ -1621,36 +1711,60 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 V5.9 部位觸控 ＋ 雙影片無縫連播引擎 =================
+// ================= 5. 💖 V6.0 模擬關節物理 ＋ 5 部位專屬台詞 ＋ 無黑屏雙影片引擎 =================
 const STICK_COLORS = [
-  { name: '櫻粉', hex: '#f472b6', glow: '#ec4899', line: '粉紅燈海好浪漫喔！繼續揮舞吧！' },
-  { name: '霓藍', hex: '#38bdf8', glow: '#0284c7', line: '冰藍星海好耀眼，全場焦點都是我們！' },
-  { name: '璀金', hex: '#fde047', glow: '#eab308', line: '金色應援光芒！感覺充滿力量了！' },
-  { name: '紫電', hex: '#c084fc', glow: '#9333ea', line: '神秘的紫色螢光…沉醉在我的舞台吧！' },
-  { name: '翡翠', hex: '#4ade80', glow: '#16a34a', line: '清爽的翡翠光芒，看你應援心情真好！' }
+  { name: '櫻粉', hex: '#f472b6', glow: '#ec4899' },
+  { name: '霓藍', hex: '#38bdf8', glow: '#0284c7' },
+  { name: '璀金', hex: '#fde047', glow: '#eab308' },
+  { name: '紫電', hex: '#c084fc', glow: '#9333ea' },
+  { name: '翡翠', hex: '#4ade80', glow: '#16a34a' }
 ];
 
 const INT = {
-  open: false, rafId: 0, pose: 'idle', propOn: false, colorIdx: 0,
-  px: 0.5, py: 0.55, dragging: false, moved: false, downX: 0, downY: 0,
-  swingVel: 0, lastPx: 0.5, cheerEnergy: 0,
-  trails: [], sparks: [], ripples: [],
+  open: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0,
+  px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0,
+  swingVel: 0, lastPx: 0.5,
+  trails: [], sparks: [], ripples: [], partCycles: {},
   bound: false, vidBound: false, bubTimer: null,
-  // 雙緩衝無縫連播狀態（把 dance / heart / shy 自動串成一整套循環動作）
-  playlist: [], playIdx: 0, vidSlot: 0, switching: false, loadSeq: 0
+  baseUrl: '', reactUrl: '', hasVideo: false, mode: 'base', vidSlot: 0, switching: false, loadSeq: 0,
+  // 模擬關節彈簧骨骼狀態（頭部點頭/傾斜、胸口呼吸/彈回、腰椎跟隨、局部壓彈、3D 影片骨架）
+  j: {
+    headTilt: 0, headTiltV: 0,
+    headNod: 0, headNodV: 0,
+    waistX: 0, waistXV: 0,
+    chestBounce: 0, chestBounceV: 0,
+    pokeAmp: 0, pokeAmpV: 0, pokeX: 0, pokeY: 0.35,
+    vidRotX: 0, vidRotXV: 0, vidRotY: 0, vidRotYV: 0, vidScale: 1, vidScaleV: 0,
+    blush: 0, blushTimer: 0
+  }
 };
+
+function resetJointState() {
+  const j = INT.j;
+  j.headTilt = 0; j.headTiltV = 0; j.headNod = 0; j.headNodV = 0;
+  j.waistX = 0; j.waistXV = 0; j.chestBounce = 0; j.chestBounceV = 0;
+  j.pokeAmp = 0; j.pokeAmpV = 0; j.pokeX = 0; j.pokeY = 0.35;
+  j.vidRotX = 0; j.vidRotXV = 0; j.vidRotY = 0; j.vidRotYV = 0;
+  j.vidScale = 1; j.vidScaleV = 0; j.blush = 0; j.blushTimer = 0;
+}
+
+function stepSpring(obj, key, target, k, d, dt) {
+  const vk = key + 'V';
+  obj[vk] += ((target - obj[key]) * k - obj[vk] * d) * dt;
+  obj[key] += obj[vk] * dt;
+}
 
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
 function addHeroAffection(hid, inc = 1) { const n = getHeroAffection(hid) + inc; try { localStorage.setItem('valk_aff_' + UID + '_' + hid, String(n)); } catch (e) {} return n; }
-
 function getIntVideos() { return [document.getElementById('intVideoA'), document.getElementById('intVideoB')]; }
 
-function showIntSubtitle(line) {
+function showIntSubtitle(line, partKey = '') {
   const b = document.getElementById('intBubble'); if (!b) return;
-  b.textContent = `「${line}」`;
+  const tag = partKey && PART_META[partKey] ? `<span class="int-part-tag">${PART_META[partKey].label}</span>` : '';
+  b.innerHTML = `${tag}「${line}」`;
   b.classList.add('show');
   clearTimeout(INT.bubTimer);
-  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3000);
+  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3300);
 }
 
 function updateIntTitle() {
@@ -1666,7 +1780,6 @@ function spawnIntSparks(x, y, symbols, count = 8) {
     INT.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 44, sym: symbols[i % symbols.length], size: 14 + Math.random() * 8, life: 0.82, maxLife: 0.82 });
   }
 }
-
 function spawnIntRipple(x, y, color = '#fde047') {
   INT.ripples.push({ x, y, color, life: 0.36, maxLife: 0.36 });
 }
@@ -1678,174 +1791,210 @@ function bindVideoChainEvents() {
   INT.vidBound = true;
   vids.forEach((v, slot) => {
     v.addEventListener('timeupdate', () => {
-      if (!INT.open || INT.playlist.length < 2 || slot !== INT.vidSlot || INT.switching) return;
+      if (!INT.open || slot !== INT.vidSlot || INT.mode !== 'react' || INT.switching) return;
       if (v.duration && isFinite(v.duration) && v.duration > 0.6 && (v.duration - v.currentTime) <= 0.28) {
-        switchToPlaylistIndex((INT.playIdx + 1) % INT.playlist.length, true);
+        crossfadeToVideo(INT.baseUrl, 'base');
       }
     });
     v.addEventListener('ended', () => {
       if (!INT.open || slot !== INT.vidSlot) return;
-      if (INT.playlist.length >= 2) switchToPlaylistIndex((INT.playIdx + 1) % INT.playlist.length, true);
+      if (INT.mode === 'react' && INT.baseUrl) crossfadeToVideo(INT.baseUrl, 'base');
       else { v.currentTime = 0; v.play().catch(() => {}); }
     });
   });
 }
 
-function setVideoSrcIfNeeded(v, url) {
-  if (!v) return;
-  if (v.getAttribute('data-src') !== url) {
-    v.setAttribute('data-src', url);
-    v.src = url;
-    v.load();
-  }
+function waitVideoFirstFrame(v, timeoutMs = 900) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    const check = () => {
+      if (done) return;
+      if (v.readyState >= 2 && v.currentTime > 0.02) finish();
+      else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+    setTimeout(finish, timeoutMs);
+  });
 }
 
-function switchToPlaylistIndex(targetIdx, isAutoChain = false) {
-  if (!INT.open || INT.playlist.length === 0) return;
+async function crossfadeToVideo(url, targetMode) {
+  if (!INT.open || !url || INT.switching) return;
   const vids = getIntVideos();
   if (!vids[0] || !vids[1]) return;
-  const seq = INT.loadSeq;
-  const nextIdx = ((targetIdx % INT.playlist.length) + INT.playlist.length) % INT.playlist.length;
-  const nextItem = INT.playlist[nextIdx];
 
-  // 單支影片直接從頭循環
-  if (INT.playlist.length === 1) {
-    const v = vids[INT.vidSlot];
-    v.loop = true;
-    if (!isAutoChain) v.currentTime = 0;
-    v.play().catch(() => {});
-    INT.pose = nextItem.pose;
+  const curSlot = INT.vidSlot, nextSlot = 1 - curSlot;
+  const curV = vids[curSlot], nextV = vids[nextSlot];
+  if (curV.getAttribute('data-src') === url && INT.mode === targetMode) {
+    if (curV.paused) curV.play().catch(() => {});
     return;
   }
 
   INT.switching = true;
-  const curSlot = INT.vidSlot, nextSlot = 1 - curSlot;
-  const curV = vids[curSlot], nextV = vids[nextSlot];
-  curV.loop = false; nextV.loop = false;
-  setVideoSrcIfNeeded(nextV, nextItem.url);
-  try { nextV.currentTime = 0; } catch (e) {}
+  const seq = INT.loadSeq;
+
+  // 舊影片留在 z-index:2 不透明墊底，新影片放 z-index:3 等解碼出畫面後才淡入，杜絕黑屏
+  curV.style.zIndex = '2';
+  nextV.style.zIndex = '3';
+  nextV.classList.remove('active');
   nextV.muted = true; nextV.playsInline = true;
+  nextV.loop = (targetMode === 'base');
+  if (nextV.getAttribute('data-src') !== url) {
+    nextV.setAttribute('data-src', url);
+    nextV.src = url;
+    nextV.load();
+  }
+  try { nextV.currentTime = 0; } catch (e) {}
+  try { await nextV.play(); } catch (e) {}
+  await waitVideoFirstFrame(nextV, 900);
 
-  const commitSwap = () => {
-    if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
-    nextV.classList.add('active');
+  if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
+
+  nextV.classList.add('active');
+  INT.vidSlot = nextSlot;
+  INT.mode = targetMode;
+
+  const stage = document.getElementById('intStage');
+  if (stage) {
+    stage.classList.remove('pose-dance', 'pose-heart');
+    stage.classList.add(targetMode === 'react' ? 'pose-heart' : 'pose-dance');
+  }
+
+  setTimeout(() => {
+    if (seq !== INT.loadSeq) return;
     curV.classList.remove('active');
-    INT.vidSlot = nextSlot;
-    INT.playIdx = nextIdx;
-    INT.pose = nextItem.pose;
-    const stage = document.getElementById('intStage');
-    if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + nextItem.pose); }
-
-    // 淡出結束後暫停舊播放器，並預先載入下一段影片讓下次銜接 0ms 無縫切換
-    setTimeout(() => {
-      if (seq !== INT.loadSeq) return;
-      try { curV.pause(); } catch (e) {}
-      if (INT.open && INT.playlist.length >= 2) {
-        const preloadIdx = (INT.playIdx + 1) % INT.playlist.length;
-        setVideoSrcIfNeeded(curV, INT.playlist[preloadIdx].url);
+    try { curV.pause(); } catch (e) {}
+    if (INT.open && targetMode === 'base' && INT.reactUrl) {
+      curV.loop = false;
+      if (curV.getAttribute('data-src') !== INT.reactUrl) {
+        curV.setAttribute('data-src', INT.reactUrl);
+        curV.src = INT.reactUrl;
+        curV.load();
       }
-      INT.switching = false;
-    }, 260);
-  };
-
-  const p = nextV.play();
-  if (p && p.then) p.then(commitSwap).catch(commitSwap);
-  else commitSwap();
+    }
+    INT.switching = false;
+  }, 320);
 }
 
-async function loadHeroVideoPlaylist(hid) {
+async function initHeroStageVideos(hid) {
   const seq = ++INT.loadSeq;
-  INT.playlist = []; INT.playIdx = 0; INT.vidSlot = 0; INT.switching = false;
-  const vids = getIntVideos(), cam = document.getElementById('intCam');
+  INT.baseUrl = ''; INT.reactUrl = ''; INT.hasVideo = false; INT.mode = 'base'; INT.vidSlot = 0; INT.switching = false;
+  const vids = getIntVideos(), stage = document.getElementById('intStage');
   vids.forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
-  if (cam) cam.style.opacity = '1';
+  if (stage) stage.classList.remove('pose-dance', 'pose-heart');
 
-  // 依序偵測角色所有影片，把 dance → heart → shy → idle 自動串接成一套連貫動作
-  const order = ['dance', 'heart', 'shy', 'idle'];
-  const checks = await Promise.all(order.map(p => probeMedia(`video/${hid}_${p}.mp4`)));
+  const [hasDance, hasIdle, hasHeart, hasShy] = await Promise.all([
+    probeMedia(`video/${hid}_dance.mp4`),
+    probeMedia(`video/${hid}_idle.mp4`),
+    probeMedia(`video/${hid}_heart.mp4`),
+    probeMedia(`video/${hid}_shy.mp4`)
+  ]);
   if (!INT.open || seq !== INT.loadSeq) return;
 
-  order.forEach((pose, i) => { if (checks[i]) INT.playlist.push({ pose, url: `video/${hid}_${pose}.mp4` }); });
-  if (INT.playlist.length === 0) {
-    applyStaticPose(INT.pose);
-    return;
-  }
+  INT.baseUrl = hasDance ? `video/${hid}_dance.mp4` : (hasIdle ? `video/${hid}_idle.mp4` : '');
+  INT.reactUrl = hasHeart ? `video/${hid}_heart.mp4` : (hasShy ? `video/${hid}_shy.mp4` : '');
+  if (!INT.baseUrl && !INT.reactUrl) return;
+  if (!INT.baseUrl) INT.baseUrl = INT.reactUrl;
 
   DIAG.mp4Ready = true;
-  if (cam) cam.style.opacity = '0';
   const v0 = vids[0], v1 = vids[1];
-  v0.muted = true; v0.playsInline = true; v0.loop = (INT.playlist.length === 1);
-  setVideoSrcIfNeeded(v0, INT.playlist[0].url);
-  try { v0.currentTime = 0; } catch (e) {}
-  v0.classList.add('active');
-  INT.pose = INT.playlist[0].pose;
-  v0.play().catch(() => {});
+  v0.style.zIndex = '3'; v0.muted = true; v0.playsInline = true; v0.loop = true;
+  v0.setAttribute('data-src', INT.baseUrl); v0.src = INT.baseUrl; v0.load();
+  try { await v0.play(); } catch (e) {}
+  await waitVideoFirstFrame(v0, 900);
+  if (!INT.open || seq !== INT.loadSeq) return;
 
-  // 若有 2 支以上影片，預先載入第 2 支到備用層，播完前 0.28 秒自動淡入無縫銜接
-  if (INT.playlist.length >= 2 && v1) {
-    v1.muted = true; v1.playsInline = true; v1.loop = false;
-    setVideoSrcIfNeeded(v1, INT.playlist[1].url);
+  v0.classList.add('active');
+  INT.hasVideo = true;
+  if (stage) stage.classList.add('pose-dance');
+
+  if (INT.reactUrl && v1) {
+    v1.style.zIndex = '2'; v1.muted = true; v1.playsInline = true; v1.loop = false;
+    v1.setAttribute('data-src', INT.reactUrl); v1.src = INT.reactUrl; v1.load();
   }
 }
 
-function applyStaticPose(pose) {
-  INT.pose = pose;
-  const stage = document.getElementById('intStage'), art = document.getElementById('intArt');
-  if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + pose); }
-  if (art) art.className = 'int-art' + (pose !== 'idle' ? (' mode-' + pose) : '');
+function detectTouchPart(xRatio, yRatio) {
+  if (yRatio < 0.34 && xRatio >= 0.24 && xRatio <= 0.76) return 'head';
+  if ((xRatio < 0.24 || xRatio > 0.76) && yRatio < 0.74) return 'wing';
+  if (yRatio >= 0.34 && yRatio < 0.50) return 'chest';
+  if (yRatio >= 0.50 && yRatio < 0.70) return 'waist';
+  return 'legs';
 }
 
-function triggerBodyTouch(zone, tx, ty) {
+function pickPartLine(hid, part) {
+  const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
+  const list = (vp.parts && vp.parts[part]) || [vp.idle];
+  const key = hid + '_' + part;
+  const idx = INT.partCycles[key] || 0;
+  INT.partCycles[key] = (idx + 1) % list.length;
+  return list[idx];
+}
+
+function triggerPartImpulse(part, xRatio, yRatio) {
+  const j = INT.j, side = xRatio < 0.5 ? -1 : 1;
+  j.pokeX = (xRatio - 0.5) * 2;
+  j.pokeY = Math.max(0.12, Math.min(0.88, yRatio));
+
+  if (part === 'head') {
+    // 摸頭：頭部輕壓點頭回彈＋微歪頭＋臉紅
+    j.headNodV += 6.2;
+    j.headTiltV += side * 5.2;
+    j.waistXV += side * 2.4;
+    j.pokeAmpV += 5.5;
+    j.vidRotXV -= 14; j.vidRotYV += side * 12; j.vidScaleV -= 0.16;
+    j.blushTimer = 3.2;
+  } else if (part === 'chest') {
+    // 胸口：胸口彈性起伏＋微仰臉紅
+    j.chestBounceV += 9.5;
+    j.headNodV -= 3.2;
+    j.headTiltV -= side * 3.8;
+    j.pokeAmpV += 7.5;
+    j.vidRotXV += 12; j.vidScaleV += 0.22;
+    j.blushTimer = 3.0;
+  } else if (part === 'wing') {
+    // 雙翼武器：側身回彈與肩膀展開感
+    j.waistXV -= side * 7.8;
+    j.headTiltV -= side * 5.5;
+    j.pokeAmpV += 6.5;
+    j.vidRotYV -= side * 22; j.vidScaleV += 0.12;
+  } else if (part === 'waist') {
+    // 腰手：怕癢式快速扭腰微縮
+    j.waistXV -= side * 8.6;
+    j.headTiltV += side * 6.2;
+    j.chestBounceV += 4.2;
+    j.pokeAmpV += 7.2;
+    j.vidRotYV -= side * 16; j.vidRotXV += 8;
+    j.blushTimer = 2.0;
+  } else {
+    // 腿部：下盤輕微重心回彈＋低頭看
+    j.headNodV += 4.8;
+    j.waistXV += side * 3.5;
+    j.pokeAmpV += 5.0;
+    j.vidRotXV -= 10;
+  }
+}
+
+function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
   initAudio();
-  const hid = G.interactHeroId, vp = HERO_VOICES[hid] || HERO_VOICES.H1;
+  const hid = G.interactHeroId, meta = PART_META[part] || PART_META.waist;
   addHeroAffection(hid, 1);
   updateIntTitle();
 
-  if (zone === 'head') {
-    // 摸頭：直接切到害羞／比心影片段（或靜態害羞臉紅）
-    spawnIntRipple(tx, ty, '#f472b6');
-    spawnIntSparks(tx, ty, ['💕', '😳', '💖', '✨'], 10);
-    const line = vp.shy || vp.heart;
-    showIntSubtitle(line);
-    speakHeroLine(hid, line, 'shy');
-    if (INT.playlist.length > 0) {
-      let idx = INT.playlist.findIndex(x => x.pose === 'shy' || x.pose === 'heart');
-      if (idx < 0) idx = INT.playlist.length - 1;
-      switchToPlaylistIndex(idx, false);
-    } else {
-      applyStaticPose('shy');
-    }
-  } else if (zone === 'side') {
-    // 觸碰手部／武器兩側：召喚或切換應援螢光棒
-    spawnIntRipple(tx, ty, '#38bdf8');
-    if (!INT.propOn) {
-      toggleInteractProp(true);
-      spawnIntSparks(tx, ty, ['✨', '🌟', '🎵'], 9);
-    } else {
-      cycleLightstickColor();
-    }
-  } else {
-    // 摸身體中央：順播下一段完整動作（在熱舞與比心之間無縫切換並繼續連播）
-    spawnIntRipple(tx, ty, '#fde047');
-    if (INT.playlist.length >= 2) {
-      const nextIdx = (INT.playIdx + 1) % INT.playlist.length;
-      const nextPose = INT.playlist[nextIdx].pose;
-      const line = vp[nextPose] || vp.dance;
-      showIntSubtitle(line);
-      speakHeroLine(hid, line, nextPose);
-      spawnIntSparks(tx, ty, nextPose === 'heart' ? ['💖', '🫶', '💕'] : ['🎵', '✨', '🌟'], 9);
-      switchToPlaylistIndex(nextIdx, false);
-    } else if (INT.playlist.length === 1) {
-      const p = INT.playlist[0].pose, line = vp[p] || vp.dance;
-      showIntSubtitle(line); speakHeroLine(hid, line, p);
-      spawnIntSparks(tx, ty, ['💖', '✨', '🎵'], 9);
-      switchToPlaylistIndex(0, false);
-    } else {
-      const next = INT.pose === 'idle' ? 'dance' : INT.pose === 'dance' ? 'heart' : 'idle';
-      applyStaticPose(next);
-      const line = vp[next] || vp.idle;
-      showIntSubtitle(line); speakHeroLine(hid, line, next);
-      spawnIntSparks(tx, ty, next === 'heart' ? ['💖', '🫶'] : ['🎵', '✨'], 9);
+  triggerPartImpulse(part, xRatio, yRatio);
+  spawnIntRipple(tx, ty, meta.color);
+  spawnIntSparks(tx, ty, meta.sparks, 9);
+
+  const line = pickPartLine(hid, part);
+  showIntSubtitle(line, part);
+  speakHeroLine(hid, line, part);
+
+  // 有動態影片時：摸頭或胸口平滑淡入摸頭比心特寫，其餘部位維持舞台穩定不跳切
+  if (INT.hasVideo) {
+    if ((part === 'head' || part === 'chest') && INT.reactUrl) {
+      crossfadeToVideo(INT.reactUrl, 'react');
+    } else if (INT.mode === 'react' && INT.baseUrl) {
+      crossfadeToVideo(INT.baseUrl, 'base');
     }
   }
 }
@@ -1866,8 +2015,7 @@ function bindInteractStageEvents() {
 
   stage.addEventListener('pointermove', e => {
     if (!INT.dragging) return;
-    const moveDist = Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY);
-    if (moveDist > 12) INT.moved = true;
+    if (Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY) > 12) INT.moved = true;
     const rect = stage.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
@@ -1875,29 +2023,20 @@ function bindInteractStageEvents() {
     INT.swingVel = Math.max(-1.8, Math.min(1.8, dx * 24));
     INT.lastPx = nx; INT.px = nx; INT.py = ny;
 
-    // 左右滑動超過一定距離時自動召喚螢光棒揮舞應援
-    if (!INT.propOn && Math.abs(e.clientX - INT.downX) > 42) toggleInteractProp(true);
-    if (INT.propOn && Math.abs(dx) > 0.014) {
-      INT.cheerEnergy = Math.min(100, INT.cheerEnergy + Math.abs(dx) * 95);
-    }
-    const cam = document.getElementById('intCam'), rig = document.getElementById('intRig');
-    if (rig && cam && cam.style.opacity !== '0') {
-      rig.style.transform = `translate(${((nx - 0.5) * 14).toFixed(1)}px, ${((ny - 0.5) * 8).toFixed(1)}px) rotate(${((nx - 0.5) * 6).toFixed(1)}deg)`;
-    }
+    // 只有明確左右橫滑超過 52px 才喚出螢光棒，點擊兩側翅膀或武器絕不誤開
+    if (!INT.propOn && Math.abs(e.clientX - INT.downX) > 52) toggleInteractProp(true);
   });
 
   const endDrag = (e) => {
     if (!INT.dragging) return;
     INT.dragging = false;
-    const rig = document.getElementById('intRig');
-    if (rig) rig.style.transform = 'translate(0px, 0px) rotate(0deg)';
     if (!INT.moved && e && e.type === 'pointerup') {
       const rect = stage.getBoundingClientRect();
       const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
-      const xRatio = tx / rect.width, yRatio = ty / rect.height;
-      if (yRatio < 0.36) triggerBodyTouch('head', tx, ty);
-      else if (xRatio < 0.22 || xRatio > 0.78) triggerBodyTouch('side', tx, ty);
-      else triggerBodyTouch('body', tx, ty);
+      const xRatio = Math.max(0, Math.min(1, tx / rect.width));
+      const yRatio = Math.max(0, Math.min(1, ty / rect.height));
+      const part = detectTouchPart(xRatio, yRatio);
+      triggerBodyTouch(part, tx, ty, xRatio, yRatio);
     }
   };
   stage.addEventListener('pointerup', endDrag);
@@ -1905,12 +2044,113 @@ function bindInteractStageEvents() {
   stage.addEventListener('pointerleave', endDrag);
 }
 
+// 32 層網格模擬關節骨骼繪製（頭部、胸口呼吸、腰椎曲線、髮尾飄動、局部壓彈＋臉紅）
+function drawJointedCharacter(w, h, dpr, sec) {
+  const cvs = document.getElementById('intCharCanvas'); if (!cvs) return;
+  if (cvs.width !== Math.floor(w * dpr) || cvs.height !== Math.floor(h * dpr)) {
+    cvs.width = Math.floor(w * dpr); cvs.height = Math.floor(h * dpr);
+  }
+  const cctx = cvs.getContext('2d');
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cctx.clearRect(0, 0, w, h);
+
+  const img = loadImg(HERO_IMG_MAP[G.interactHeroId]);
+  if (!img) return;
+
+  const sw = img.naturalWidth, sh = img.naturalHeight, aspect = sw / sh;
+  let drawH = h * 0.90, drawW = drawH * aspect;
+  if (drawW > w * 0.98) { drawW = w * 0.98; drawH = drawW / aspect; }
+  const baseX = w * 0.5, baseTop = h * 0.95 - drawH;
+  const j = INT.j, breath = Math.sin(sec * 2.35), idleSway = Math.sin(sec * 1.25);
+
+  const SLICES = 32;
+  cctx.save();
+  // 有動態影片時仍於底層輕繪立繪防極端網路抖動黑屏
+  cctx.globalAlpha = INT.hasVideo ? 0.25 : 1.0;
+
+  let headDx = 0, headDy = 0;
+  for (let i = 0; i < SLICES; i++) {
+    const t0 = i / SLICES, tm = (i + 0.5) / SLICES;
+    const u = Math.max(0, 1 - tm);          // 腳底 0 → 頭頂 1
+    const spineBend = u * u;                // 腰椎平滑彎曲權重
+    const headW = Math.max(0, 1 - tm / 0.34);
+    const headCurve = headW * headW;        // 頸部以上點頭與歪頭
+    const chestW = Math.exp(-Math.pow((tm - 0.36) / 0.14, 2)); // 胸口呼吸與彈跳
+    const pokeW = Math.exp(-Math.pow((tm - j.pokeY) / 0.16, 2));
+    const flutter = Math.sin(sec * 2.7 - tm * 3.6) * (0.6 + 1.8 * u * (1 - tm * 0.35));
+
+    const sx = 1 + chestW * (breath * 0.017 + j.chestBounce * 0.055) + pokeW * Math.abs(j.pokeAmp) * 0.035;
+    const dx = spineBend * (j.waistX * 15 + idleSway * 2.4) + headCurve * (j.headTilt * 11) + flutter + pokeW * j.pokeX * j.pokeAmp * 13;
+    const dy = -u * (breath * 2.8) + headCurve * (j.headNod * 12) + chestW * (j.chestBounce * 4.5) + pokeW * j.pokeAmp * 6.5;
+
+    if (i === 8) { headDx = dx; headDy = dy; }
+
+    const sy = t0 * sh, sSliceH = sh / SLICES;
+    const destY = baseTop + t0 * drawH + dy;
+    const destH = (drawH / SLICES) + 1.6;
+    const sliceW = drawW * sx;
+    cctx.drawImage(img, 0, sy, sw, sSliceH, baseX - sliceW * 0.5 + dx, destY, sliceW, destH);
+  }
+
+  // 摸頭／胸口害羞臉紅光暈（僅靜態立繪顯示）
+  if (!INT.hasVideo && j.blush > 0.02) {
+    const by = baseTop + drawH * 0.24 + headDy;
+    const bx = baseX + headDx;
+    cctx.globalAlpha = j.blush * 0.58;
+    [-1, 1].forEach(dir => {
+      const cx = bx + dir * drawW * 0.065;
+      const rg = cctx.createRadialGradient(cx, by, 1, cx, by, 18);
+      rg.addColorStop(0, 'rgba(244,63,94,0.85)');
+      rg.addColorStop(1, 'transparent');
+      cctx.fillStyle = rg;
+      cctx.beginPath(); cctx.arc(cx, by, 18, 0, Math.PI * 2); cctx.fill();
+    });
+  }
+  cctx.restore();
+}
+
 function drawInteractFxLoop(ts) {
   if (!INT.open) return;
   INT.rafId = requestAnimationFrame(drawInteractFxLoop);
   const cvs = document.getElementById('intFxCanvas'), stage = document.getElementById('intStage');
   if (!cvs || !stage) return;
+
+  const dt = INT.lastTs ? Math.min(0.033, Math.max(0.008, (ts - INT.lastTs) / 1000)) : 0.016;
+  INT.lastTs = ts;
+  const sec = ts / 1000;
   const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  // 更新 60fps 模擬關節彈簧物理（拖曳時輕微跟隨手指視線）
+  const j = INT.j;
+  const trackX = INT.dragging ? (INT.px - 0.5) * 1.15 : 0;
+  const trackY = INT.dragging ? (INT.py - 0.45) * 0.65 : 0;
+  stepSpring(j, 'headTilt', trackX * 0.85, 115, 11, dt);
+  stepSpring(j, 'headNod',  trackY * 0.70, 125, 12, dt);
+  stepSpring(j, 'waistX',   trackX * 0.65, 95,  10, dt);
+  stepSpring(j, 'chestBounce', 0, 150, 10, dt);
+  stepSpring(j, 'pokeAmp', 0, 140, 12, dt);
+
+  stepSpring(j, 'vidRotX', -trackY * 3.5, 110, 12, dt);
+  stepSpring(j, 'vidRotY',  trackX * 4.5, 110, 12, dt);
+  stepSpring(j, 'vidScale', 1, 130, 13, dt);
+
+  if (j.blushTimer > 0) { j.blushTimer = Math.max(0, j.blushTimer - dt); j.blush = damp(j.blush, 1, 8, dt); }
+  else j.blush = damp(j.blush, 0, 4, dt);
+
+  // 套用 3D 骨架微動到影片層（平滑自然不暈眩）
+  const vidRig = document.getElementById('intVidRig');
+  if (vidRig && INT.hasVideo) {
+    const breathY = Math.sin(sec * 2.2) * 1.6;
+    const rx = Math.max(-5, Math.min(5, j.vidRotX));
+    const ry = Math.max(-6, Math.min(6, j.vidRotY));
+    const sc = Math.max(0.97, Math.min(1.04, j.vidScale));
+    vidRig.style.transform = `perspective(720px) translate3d(${(j.waistX * 3.5).toFixed(2)}px, ${(breathY + j.headNod * 2.5).toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  }
+
+  // 繪製 32 層模擬關節角色層
+  drawJointedCharacter(w, h, dpr, sec);
+
+  // 繪製前景波紋、螢光棒與粒子
   if (cvs.width !== Math.floor(w * dpr) || cvs.height !== Math.floor(h * dpr)) {
     cvs.width = Math.floor(w * dpr); cvs.height = Math.floor(h * dpr);
   }
@@ -1918,13 +2158,10 @@ function drawInteractFxLoop(ts) {
   ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ictx.clearRect(0, 0, w, h);
 
-  const sec = ts / 1000;
   INT.swingVel *= 0.90;
-  INT.cheerEnergy = Math.max(0, INT.cheerEnergy - 0.16);
 
-  // 觸碰波紋光圈回饋
   compactArr(INT.ripples, rp => {
-    rp.life -= 0.016; if (rp.life <= 0) return false;
+    rp.life -= dt; if (rp.life <= 0) return false;
     const p = 1 - rp.life / rp.maxLife;
     ictx.save();
     ictx.strokeStyle = rp.color; ictx.lineWidth = 2.5 * (1 - p); ictx.globalAlpha = (1 - p) * 0.85;
@@ -1935,29 +2172,29 @@ function drawInteractFxLoop(ts) {
 
   if (INT.propOn) {
     const col = STICK_COLORS[INT.colorIdx];
-    const autoWave = Math.sin(sec * (INT.pose === 'dance' ? 9.8 : 5.4)) * 0.38;
+    const autoWave = Math.sin(sec * 7.5) * 0.36;
     const ctrlOffset = INT.dragging ? (INT.px - 0.5) * 1.15 : 0;
-    const liftY = INT.dragging ? (INT.py - 0.65) * 44 : Math.sin(sec * 6) * 6;
+    const liftY = INT.dragging ? (INT.py - 0.65) * 36 : Math.sin(sec * 6) * 5;
     const sticks = [
-      { bx: w * 0.20, by: h + 18 + liftY, ang: -0.28 + autoWave + ctrlOffset + INT.swingVel * 0.25 },
-      { bx: w * 0.80, by: h + 18 + liftY, ang: 0.28 - autoWave + ctrlOffset + INT.swingVel * 0.25 }
+      { bx: w * 0.18, by: h - 6 + liftY, ang: -0.26 + autoWave + ctrlOffset + INT.swingVel * 0.25 },
+      { bx: w * 0.82, by: h - 6 + liftY, ang: 0.26 - autoWave + ctrlOffset + INT.swingVel * 0.25 }
     ];
     sticks.forEach(s => {
-      const len = 108, tx = s.bx + Math.sin(s.ang) * len, ty = s.by - Math.cos(s.ang) * len;
+      const len = 112, tx = s.bx + Math.sin(s.ang) * len, ty = s.by - Math.cos(s.ang) * len;
       INT.trails.push({ x: tx, y: ty, col: col.hex, life: 0.20 });
       if (INT.trails.length > 22) INT.trails.shift();
       ictx.save(); ictx.translate(s.bx, s.by); ictx.rotate(s.ang);
       ictx.fillStyle = '#1e293b'; ictx.strokeStyle = '#64748b'; ictx.lineWidth = 1.5;
-      rRect(ictx, -7, -30, 14, 34, 4); ictx.fill(); ictx.stroke();
+      rRect(ictx, -7, -28, 14, 32, 4); ictx.fill(); ictx.stroke();
       ictx.globalCompositeOperation = 'lighter';
       ictx.shadowColor = col.glow; ictx.shadowBlur = 16;
-      ictx.fillStyle = col.hex; rRect(ictx, -7.5, -len, 15, len - 28, 7.5); ictx.fill();
-      ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.85; rRect(ictx, -3, -len + 4, 6, len - 36, 3); ictx.fill();
+      ictx.fillStyle = col.hex; rRect(ictx, -7.5, -len, 15, len - 26, 7.5); ictx.fill();
+      ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.85; rRect(ictx, -3, -len + 4, 6, len - 34, 3); ictx.fill();
       ictx.restore();
     });
     ictx.save(); ictx.globalCompositeOperation = 'lighter';
     compactArr(INT.trails, tr => {
-      tr.life -= 0.016; if (tr.life <= 0) return false;
+      tr.life -= dt; if (tr.life <= 0) return false;
       ictx.globalAlpha = (tr.life / 0.20) * 0.42; ictx.fillStyle = tr.col;
       ictx.beginPath(); ictx.arc(tr.x, tr.y, 9 * (tr.life / 0.20), 0, Math.PI * 2); ictx.fill();
       return true;
@@ -1966,8 +2203,8 @@ function drawInteractFxLoop(ts) {
   }
 
   compactArr(INT.sparks, sp => {
-    sp.life -= 0.016; if (sp.life <= 0) return false;
-    sp.x += sp.vx * 0.016; sp.y += sp.vy * 0.016; sp.vy += 42 * 0.016;
+    sp.life -= dt; if (sp.life <= 0) return false;
+    sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 42 * dt;
     ictx.save(); ictx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
     ictx.font = `${Math.round(sp.size)}px sans-serif`; ictx.textAlign = 'center';
     ictx.fillText(sp.sym, sp.x, sp.y); ictx.restore();
@@ -1976,7 +2213,7 @@ function drawInteractFxLoop(ts) {
 }
 
 function stopInteractAnim() {
-  INT.open = false; INT.loadSeq++; INT.switching = false;
+  INT.open = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0;
   clearTimeout(INT.bubTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
@@ -1991,18 +2228,19 @@ function openInteractModal(heroId) {
   G.modalOpen = true;
   bindInteractStageEvents();
   bindVideoChainEvents();
-  INT.open = true; INT.pose = 'idle'; INT.propOn = false;
+  INT.open = true; INT.propOn = false; INT.lastTs = 0;
   INT.trails.length = 0; INT.sparks.length = 0; INT.ripples.length = 0;
+  resetJointState();
   renderInteractRoom();
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 
-function selectInteractHero(hid) { G.interactHeroId = hid; INT.pose = 'idle'; renderInteractRoom(); }
+function selectInteractHero(hid) { G.interactHeroId = hid; resetJointState(); renderInteractRoom(); }
 
 function renderInteractRoom() {
   const hid = G.interactHeroId, h = getHeroInfo(hid), vp = HERO_VOICES[hid] || HERO_VOICES.H1;
   updateIntTitle();
-  document.getElementById('intArt').src = HERO_IMG_MAP[hid] || '';
+  loadImg(HERO_IMG_MAP[hid]);
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${(h.aura || '#f472b6')}77, transparent 70%)`;
   document.getElementById('intStage').style.borderColor = RARITY[h.r].color;
   const owned = Object.keys(G.data.heroes || {}).filter(k => G.data.heroes[k] > 0).reverse();
@@ -2013,7 +2251,7 @@ function renderInteractRoom() {
   }
   updateInteractControls();
   showIntSubtitle(vp.idle);
-  loadHeroVideoPlaylist(hid);
+  initHeroStageVideos(hid);
 }
 
 function updateInteractControls() {
@@ -2028,7 +2266,7 @@ function toggleInteractProp(force) {
   INT.propOn = (typeof force === 'boolean') ? force : !INT.propOn;
   playSfx(INT.propOn ? 'equip' : 'flip');
   updateInteractControls();
-  if (INT.propOn) showIntSubtitle('左右滑動揮舞螢光棒，右上可換色或收起！');
+  if (INT.propOn) showToast('✨ 應援螢光棒已開啟（右上可換色或收起）');
   else INT.trails.length = 0;
 }
 
@@ -2038,10 +2276,8 @@ function cycleLightstickColor() {
   const col = STICK_COLORS[INT.colorIdx], stage = document.getElementById('intStage');
   playSfx('voiceChime', 1 + INT.colorIdx * 0.09);
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${col.hex}88, transparent 70%)`;
-  showIntSubtitle(col.line);
+  showToast(`🎨 螢光棒切換為【${col.name}】`);
   if (stage) spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.45, ['✨', '🌟', '🎵'], 8);
-  addHeroAffection(G.interactHeroId, 1);
-  updateIntTitle();
   updateInteractControls();
 }
 
@@ -2243,7 +2479,7 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. V5.9 俐落正規橫向 2D 戰鬥引擎 =================
+// ================= 7. V6.0 俐落正規橫向 2D 戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -3169,7 +3405,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v59', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v60', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -3194,7 +3430,7 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 已啟用 30s 瞬開快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 連播已就緒' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
+    { name: '立繪與關節互動', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 交叉淡入' : '32層關節物理'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -3202,12 +3438,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.9</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.0</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V5.9 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V6.0 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
