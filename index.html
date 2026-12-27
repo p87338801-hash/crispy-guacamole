@@ -60,38 +60,26 @@
     .urgent-banner { position: fixed; top: 44px; left: 50%; transform: translateX(-50%) translateY(-140%); width: calc(100% - 20px); max-width: 460px; z-index: 175; background: linear-gradient(90deg, #7f1d1d, #dc2626, #991b1b); border: 2px solid #fde047; border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(220, 38, 38, 0.75); display: flex; align-items: center; gap: 8px; transition: transform 0.3s ease, opacity 0.28s; opacity: 0; pointer-events: none; }
     .urgent-banner.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
 
-    /* 2. Canvas 戰場（移除 backdrop-filter 避免 iOS GPU 掉幀） */
+    /* 2. Canvas 戰場（極簡單列頂部 HUD，零遮擋） */
     .stage-wrap { position: relative; flex: 1; min-height: 185px; overflow: hidden; background: #060912; cursor: pointer; }
     canvas#gameCanvas { display: block; width: 100%; height: 100%; }
 
-    .stage-hud { position: absolute; top: 6px; left: 8px; right: 8px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 8; }
-    .hud-right { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
-    .stage-pill { background: rgba(8, 12, 22, 0.86); border: 1px solid rgba(245, 197, 66, 0.45); border-radius: 99px; padding: 2px 9px; font-size: 10.5px; font-weight: 800; color: #fef08a; }
-    .speed-pill { background: rgba(8, 12, 22, 0.86); border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 99px; padding: 2px 7px; font-size: 10px; font-weight: 900; color: #7dd3fc; }
-    .speed-pill.hot { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.92); }
-    .speed-pill.max { border-color: #fde047; color: #fef08a; background: linear-gradient(90deg, #dc2626, #ea580c); }
+    .stage-hud { position: absolute; top: 6px; left: 7px; right: 7px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; gap: 4px; z-index: 8; }
+    .hud-right { display: flex; align-items: center; gap: 4px; pointer-events: auto; flex-shrink: 0; }
+    .stage-pill { background: rgba(8, 12, 22, 0.86); border: 1px solid rgba(245, 197, 66, 0.45); border-radius: 99px; padding: 2px 8px; font-size: 10px; font-weight: 800; color: #fef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
 
-    .fps-pill { display: none; background: rgba(6, 78, 59, 0.9); border: 1px solid #34d399; color: #a7f3d0; border-radius: 99px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; align-items: center; gap: 3px; }
-    .fps-pill.warn { background: rgba(146, 64, 14, 0.92); border-color: #fbbf24; color: #fef08a; }
-    .fps-pill.bad { background: rgba(153, 27, 27, 0.94); border-color: #f87171; color: #fecaca; animation: pulse 1s infinite; }
-
-    .mode-badges { position: absolute; left: 50px; top: 52px; z-index: 7; pointer-events: none; display: flex; gap: 4px; flex-wrap: wrap; }
-    .mode-tag { display: none; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; border: 1px solid #fde047; color: #fef08a; }
-    .mode-tag.god { background: linear-gradient(90deg, #b91c1c, #ea580c); }
-    .mode-tag.inf { background: linear-gradient(90deg, #7e22ce, #2563eb); }
-
-    .cp-delta { position: absolute; left: 50px; top: 30px; z-index: 12; pointer-events: none; background: rgba(6, 78, 59, 0.94); border: 1px solid #4ade80; border-radius: 99px; padding: 2px 8px; font-size: 10px; font-weight: 900; color: #86efac; opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
-    .cp-delta.show { opacity: 1; transform: translateY(0); }
-
-    .ctrl-pills { position: absolute; top: 30px; right: 50px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .ctrl-pill { background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; color: #94a3b8; border-radius: 99px; padding: 2px 8px; font-size: 9.5px; font-weight: 900; cursor: pointer; }
+    .ctrl-pill { background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; color: #94a3b8; border-radius: 99px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .ctrl-pill.on { background: rgba(185, 28, 28, 0.92); border-color: #fde047; color: #fef08a; }
     .ctrl-pill.spd-on { background: linear-gradient(90deg, #0284c7, #7c3aed); border-color: #7dd3fc; color: #fff; }
 
-    .side-dock { position: absolute; top: 32px; z-index: 7; display: flex; flex-direction: column; gap: 4px; }
+    .fps-pill { display: none; background: rgba(6, 78, 59, 0.9); border: 1px solid #34d399; color: #a7f3d0; border-radius: 99px; padding: 2px 6px; font-size: 9px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; align-items: center; white-space: nowrap; }
+    .fps-pill.warn { background: rgba(146, 64, 14, 0.92); border-color: #fbbf24; color: #fef08a; }
+    .fps-pill.bad { background: rgba(153, 27, 27, 0.94); border-color: #f87171; color: #fecaca; animation: pulse 1s infinite; }
+
+    .side-dock { position: absolute; top: 34px; z-index: 7; display: flex; flex-direction: column; gap: 4px; }
     .side-dock.left { left: 6px; }
     .side-dock.right { right: 6px; }
-    .side-btn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.42); background: rgba(15, 23, 42, 0.92); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.55); }
+    .side-btn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.42); background: rgba(15, 23, 42, 0.9); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.55); }
     .side-btn:active { transform: scale(0.92); }
     .side-btn .si { font-size: 13.5px; line-height: 1; }
     .side-btn .sl { font-size: 8px; font-weight: 900; margin-top: 1px; color: #fef08a; }
@@ -99,28 +87,23 @@
     .side-btn.vip { border-color: #f43f5e; background: linear-gradient(160deg, #881337, #0f172a); }
     .side-btn.pink { border-color: #f472b6; background: linear-gradient(160deg, #831843, #0f172a); }
 
-    .boss-bar { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); width: 50%; display: none; pointer-events: none; text-align: center; z-index: 6; }
+    .boss-bar { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); width: 54%; display: none; pointer-events: none; text-align: center; z-index: 6; }
     .boss-head { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #fca5a5; text-shadow: 0 1px 4px #000; margin-bottom: 2px; }
     .boss-track { height: 9px; background: rgba(0, 0, 0, 0.8); border: 1px solid #f87171; border-radius: 99px; overflow: hidden; }
     .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #991b1b, #ef4444, #fb923c); transition: width 0.1s; }
 
-    .dungeon-bar { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); width: 58%; display: none; z-index: 8; background: rgba(15, 23, 42, 0.94); border: 1.5px solid #fde047; border-radius: 10px; padding: 4px 8px; text-align: center; }
+    .dungeon-bar { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); width: 62%; display: none; z-index: 8; background: rgba(15, 23, 42, 0.94); border: 1.5px solid #fde047; border-radius: 10px; padding: 4px 8px; text-align: center; }
     .dung-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 900; color: #fef08a; }
     .dung-exit { background: #dc2626; color: #fff; border: none; border-radius: 5px; font-size: 9.5px; font-weight: 900; padding: 2px 6px; cursor: pointer; }
 
-    .boss-retry { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); z-index: 7; display: none; background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #fde047; color: #fef08a; font-size: 10.5px; font-weight: 900; padding: 4px 11px; border-radius: 99px; cursor: pointer; animation: pulseCenter 1.2s infinite; }
+    .boss-retry { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 7; display: none; background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #fde047; color: #fef08a; font-size: 10.5px; font-weight: 900; padding: 4px 12px; border-radius: 99px; cursor: pointer; animation: pulseCenter 1.2s infinite; }
     @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-    @keyframes pulseCenter { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.06)} }
-
-    .combo-box { position: absolute; right: 50px; top: 82px; pointer-events: none; text-align: right; opacity: 0; transition: opacity 0.2s; z-index: 5; }
-    .combo-box.show { opacity: 1; }
-    .combo-num { font-size: 24px; font-weight: 900; font-style: italic; color: #fde047; -webkit-text-stroke: 1.3px #9a3412; line-height: 1; text-shadow: 0 3px 10px rgba(0,0,0,0.9); }
-    .combo-lbl { font-size: 9px; font-weight: 900; color: #fb923c; letter-spacing: 1.3px; }
+    @keyframes pulseCenter { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.05)} }
 
     .boss-warn { position: absolute; left: 0; right: 0; top: 44%; transform: translateY(-50%); background: linear-gradient(90deg, transparent, rgba(185, 28, 28, 0.94), transparent); border-top: 2px solid #fde047; border-bottom: 2px solid #fde047; padding: 8px 0; text-align: center; z-index: 18; pointer-events: none; display: none; }
     .boss-warn.play { display: block; animation: warnFlash 1.2s ease-out forwards; }
     @keyframes warnFlash { 0%{opacity:0;transform:translateY(-50%) scaleY(0.4)} 20%{opacity:1;transform:translateY(-50%) scaleY(1)} 80%{opacity:1} 100%{opacity:0} }
-    .boss-warn-t { font-size: 17px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 8px #000; }
+    .boss-warn-t { font-size: 16px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 8px #000; }
 
     .exp-strip { height: 4px; background: #0f172a; width: 100%; flex-shrink: 0; }
     .exp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e); transition: width 0.2s; }
@@ -191,10 +174,11 @@
     .red-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; display: none; }
     .red-dot.show { display: block; }
 
-    .toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%); z-index: 190; background: rgba(15, 23, 42, 0.96); border: 1px solid #fde047; color: #fef08a; padding: 6px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 800; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7); }
+    /* Toast 移至底部導覽列上方，徹底不再蓋到頂部跑馬燈與關卡條 */
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 190; background: rgba(15, 23, 42, 0.96); border: 1px solid #fde047; color: #fef08a; padding: 6px 13px; border-radius: 99px; font-size: 11px; font-weight: 800; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75); }
     .toast.show { opacity: 1; }
 
-    /* 彈窗與通用元件（移除耗 GPU 的 backdrop-filter） */
+    /* 彈窗與通用元件 */
     .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; align-items: flex-end; justify-content: center; z-index: 95; }
     .modal.open { display: flex; }
     .modal.center { align-items: center; padding: 14px; }
@@ -222,7 +206,7 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V5.6 商業級人物動態互動舞台（自動淡出熱區 ＋ 鏡頭特寫 ＋ 臉紅/熱舞/比心動作） */
+    /* 💖 人物動態互動舞台 */
     .int-stage {
       position: relative; height: 306px; border-radius: 16px; overflow: hidden; touch-action: none;
       background: radial-gradient(circle at 50% 58%, #3b0764 0%, #172038 55%, #070a12 100%);
@@ -236,29 +220,14 @@
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.65} 50%{transform:scale(1.14);opacity:1} }
 
     .int-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 2; display: none; pointer-events: none; }
-    .int-cam {
-      position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center;
-      transition: transform 0.35s cubic-bezier(0.2, 0.85, 0.25, 1); pointer-events: none;
-    }
+    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.35s cubic-bezier(0.2, 0.85, 0.25, 1); pointer-events: none; }
     .int-stage.pose-heart .int-cam { transform: scale(1.16) translateY(14px); }
     .int-stage.pose-shy .int-cam   { transform: scale(1.10) translateY(8px); }
     .int-stage.pose-dance .int-cam { transform: scale(1.04); }
 
-    .int-rig {
-      position: relative; width: 240px; height: 240px; margin-bottom: 4px;
-      display: flex; align-items: flex-end; justify-content: center;
-      transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none;
-    }
-    .int-art {
-      height: 236px; width: 236px; object-fit: contain;
-      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85));
-      animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center;
-    }
-    .int-blush {
-      position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 64px; height: 26px;
-      border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.68), transparent 72%);
-      opacity: 0; pointer-events: none; transition: opacity 0.25s;
-    }
+    .int-rig { position: relative; width: 240px; height: 240px; margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
+    .int-art { height: 236px; width: 236px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
+    .int-blush { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 64px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.68), transparent 72%); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .int-stage.pose-shy .int-blush, .int-stage.pose-heart .int-blush { opacity: 1; }
 
     @keyframes intBreathe { 0%,100%{transform:scale(1,1) translateY(0)} 50%{transform:scale(1.03,0.975) translateY(-4px)} }
@@ -271,14 +240,9 @@
 
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 
-    /* 熱區預設可點，提示字 2.2 秒自動淡出不擋臉 */
     .int-hot-wrap { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
     .int-hot { position: absolute; border-radius: 50%; cursor: pointer; pointer-events: auto; display: flex; align-items: center; justify-content: center; }
-    .int-hot-hint {
-      font-size: 9px; font-weight: 900; color: #fef08a; background: rgba(15,23,42,0.78);
-      border: 1px solid rgba(253,224,71,0.55); padding: 2px 7px; border-radius: 99px;
-      pointer-events: none; transition: opacity 0.45s ease;
-    }
+    .int-hot-hint { font-size: 9px; font-weight: 900; color: #fef08a; background: rgba(15,23,42,0.78); border: 1px solid rgba(253,224,71,0.55); padding: 2px 7px; border-radius: 99px; pointer-events: none; transition: opacity 0.45s ease; }
     .int-hot-wrap.faded .int-hot-hint { opacity: 0; }
     .int-hot-head { top: 56px; left: 50%; transform: translateX(-50%); width: 92px; height: 68px; }
     .int-hot-hand { top: 130px; right: 20%; width: 82px; height: 82px; }
@@ -289,13 +253,8 @@
     .int-state-badge { position: absolute; bottom: 8px; left: 10px; z-index: 5; pointer-events: none; background: rgba(15,23,42,0.88); border: 1px solid #f472b6; color: #fbcfe8; font-size: 9.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px; }
     .int-prop-btn { position: absolute; bottom: 7px; right: 10px; z-index: 6; background: linear-gradient(90deg, #ec4899, #8b5cf6); border: 1.5px solid #fde047; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 99px; cursor: pointer; }
 
-    /* 整齊單行不折行的 5 格姿態按鈕列 */
     .int-pose-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
-    .int-pose-btn {
-      background: #1e293b; border: 1.5px solid #475569; border-radius: 10px; padding: 6px 2px;
-      color: #e2e8f0; font-size: 10px; font-weight: 900; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap;
-    }
+    .int-pose-btn { background: #1e293b; border: 1.5px solid #475569; border-radius: 10px; padding: 6px 2px; color: #e2e8f0; font-size: 10px; font-weight: 900; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
     .int-pose-btn .pi { font-size: 15px; line-height: 1; }
     .int-pose-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; color: #fff; }
     .int-pose-btn:active { transform: scale(0.94); }
@@ -420,14 +379,13 @@
     .slash-art { position: relative; z-index: 2; width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 0 24px #fef08a); }
     .slash-txt { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #fef08a; text-shadow: 0 0 24px #ef4444, 0 4px 10px #000; letter-spacing: 3px; text-align: center; }
 
-    /* 修正位置：置於戰場中段，不壓到 HUD 與血條 */
-    .cutin-wrap { position: fixed; left: 0; right: 0; top: 26%; height: 92px; z-index: 35; pointer-events: none; overflow: hidden; display: none; clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%); border-top: 2px solid #fef08a; border-bottom: 2px solid #fef08a; }
-    .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; animation: cutinAnim 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .cutin-wrap { position: fixed; left: 0; right: 0; top: 26%; height: 86px; z-index: 35; pointer-events: none; overflow: hidden; display: none; clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%); border-top: 2px solid #fef08a; border-bottom: 2px solid #fef08a; }
+    .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; animation: cutinAnim 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes cutinAnim { 0% { opacity: 0; transform: translateX(-100%) skewX(-12deg); } 18% { opacity: 1; transform: translateX(0) skewX(0); } 78% { opacity: 1; transform: translateX(0) scale(1.02); } 100% { opacity: 0; transform: translateX(65%) scale(1.06); } }
-    .cutin-art { height: 106px; width: 106px; object-fit: contain; filter: drop-shadow(0 0 12px #fff); }
+    .cutin-art { height: 98px; width: 98px; object-fit: contain; filter: drop-shadow(0 0 10px #fff); }
     .cutin-txt { text-align: right; z-index: 2; }
     .cutin-sub { font-size: 9.5px; font-weight: 900; color: #fef08a; letter-spacing: 1.5px; text-shadow: 0 2px 6px #000; }
-    .cutin-name { font-size: 20px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1px #0f172a; text-shadow: 0 0 14px #fef08a, 0 3px 6px #000; }
+    .cutin-name { font-size: 19px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1px #0f172a; text-shadow: 0 0 12px #fef08a, 0 3px 6px #000; }
 
     .ban-screen { position: fixed; inset: 0; z-index: 200; background: rgba(7, 10, 18, 0.97); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .ban-screen.show { display: flex; }
@@ -442,7 +400,7 @@
   <!-- 1. 頂部狀態與資源列 -->
   <div class="top-bar">
     <div class="prof-box">
-      <div class="avatar-ring" id="topAvatar" onclick="openInteractModal()" title="角色互動">⚔️</div>
+      <div class="avatar-ring" id="topAvatar" onclick="openModal('heroModal')" title="切換女武神">⚔️</div>
       <div class="prof-meta">
         <div class="prof-top">
           <button class="srv-tag" id="pSrvBtn" onclick="openModal('serverModal')">S1</button>
@@ -469,27 +427,17 @@
     <div class="ticker-wrap"><span class="ticker-txt" id="tickerText">🔥 連線戰場中...</span></div>
   </div>
 
-  <!-- 2. 滿版 Canvas 戰場 -->
+  <!-- 2. 滿版 Canvas 戰場（極簡單列頂部 HUD，徹底消除重疊） -->
   <div class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas"></canvas>
 
     <div class="stage-hud">
-      <div class="stage-pill" id="stagePill">📍 關卡 1-1 新手遺跡</div>
+      <div class="stage-pill" id="stagePill">📍 1-1 新手遺跡</div>
       <div class="hud-right">
-        <button class="fps-pill" id="fpsPill" onclick="openModal('diagModal')">🩺 60FPS</button>
-        <div class="speed-pill" id="speedPill">AUTO 1.0x</div>
+        <button class="fps-pill" id="fpsPill" onclick="openModal('diagModal')">60FPS</button>
+        <button class="ctrl-pill" id="autoBossPill" onclick="toggleAutoBoss()">自動王:關</button>
+        <button class="ctrl-pill" id="turboPill" onclick="toggleTurbo()">⚡1倍</button>
       </div>
-    </div>
-
-    <div class="cp-delta" id="cpDelta"></div>
-    <div class="mode-badges">
-      <span class="mode-tag god" id="badgeGod">🛡️ 無敵×5攻</span>
-      <span class="mode-tag inf" id="badgeInf">♾️ 無限資金</span>
-    </div>
-
-    <div class="ctrl-pills">
-      <button class="ctrl-pill" id="autoBossPill" onclick="toggleAutoBoss()">自動打王:關</button>
-      <button class="ctrl-pill" id="turboPill" onclick="toggleTurbo()">⚡ 1倍速</button>
     </div>
 
     <div class="side-dock left">
@@ -522,7 +470,6 @@
     </div>
 
     <button class="boss-retry" id="bossRetry" onclick="triggerBossNow()">🔥 挑戰 BOSS</button>
-    <div class="combo-box" id="comboBox"><div class="combo-num" id="comboNum">0</div><div class="combo-lbl">COMBO</div></div>
     <div class="boss-warn" id="bossWarn"><div class="boss-warn-t" id="bossWarnTxt">⚠️ WARNING: BOSS APPROACHING ⚠️</div></div>
   </div>
   <div class="exp-strip"><div class="exp-fill" id="expFill"></div></div>
@@ -531,14 +478,14 @@
   <div class="mid-dock">
     <div class="skill-bar" id="skillBar"></div>
     <div class="loadout-grid">
-      <div class="hero-mini" id="heroMini" onclick="openInteractModal()">
+      <div class="hero-mini" id="heroMini" onclick="openModal('heroModal')">
         <div class="hm-top">
           <div class="hm-pair"><span class="hm-ico" id="hmIco">⚔️</span><span class="hm-sub-ico" id="hmSubIco"></span></div>
           <span class="hm-star" id="hmStar">★1</span>
         </div>
         <div>
           <div class="hm-name" id="hmName">見習女劍士</div>
-          <div class="hm-style" id="hmStyle">💖點我互動</div>
+          <div class="hm-style" id="hmStyle">點擊切換陣容</div>
         </div>
       </div>
       <div class="main-wp-slot" id="mainWpSlot" onclick="openGearInspect('weapon')"></div>
@@ -679,7 +626,7 @@
   </div>
 </div>
 
-<!-- 💖 V5.6 商業質感互動舞台（不擋臉自動淡出提示 ＋ 鏡頭拉近 ＋ 單行 5 格按鈕） -->
+<!-- 💖 女武神互動密室 -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title" id="intTitle">💖 女武神互動密室</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
@@ -764,7 +711,7 @@
   </div>
 </div>
 
-<!-- 🏆 商業標準四大排行榜（支援 0ms 快取切換 ＋ 手動重整） -->
+<!-- 🏆 商業標準四大排行榜 -->
 <div class="modal" id="rankModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head">
@@ -1091,7 +1038,7 @@
 </div>
 <!-- ========== 第 2 段請直接接貼在下方 ========== -->
 <script>
-// ================= 0. 連線設定與智慧效能監測（辨識 iOS 30Hz 省電鎖幀） =================
+// ================= 0. 連線設定與智慧效能監測 =================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-WZBQVM7To8tNy5_fEeGk4tDIXMGY7_s0HRqjd-Bsch2_e/exec';
 const LIFF_ID = '2013436528-s6vnakLz';
 let UID = '', DISPLAY_NAME = '';
@@ -1104,7 +1051,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v56'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v57'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1173,7 +1120,7 @@ async function resolveIdentity() {
   return { uid, name };
 }
 
-// ================= 1. 高清立繪素材庫 ＋ 序列幀 / 動態短片自動掛載 =================
+// ================= 1. 高清立繪素材庫 ＋ 序列幀 / 短片自動掛載 =================
 const ART_ASSETS = {
   bgLava:       'https://i.ibb.co/ymVwyzFS/4103-EE8-B-BD04-461-D-8-F2-B-55955-CB00667.jpg',
   heroDragon:   'https://i.ibb.co/bMJ2SvFD/70-F73-DBD-48-DC-4-BF4-9910-22348-FC47723.png',
@@ -1359,10 +1306,10 @@ const PETS = [
   { id:'P4', name:'血月不死鳳凰', r:'UR',  ico:'🦅', color:'#f43f5e', cost:15000, atkPct:120, healSec:14, desc:'展翼流火鳳凰，釋放緋紅星羽極致增幅' }
 ];
 const THEMES = [
-  { name:'新手遺跡', tint:'rgba(14, 116, 144, 0.24)', mote:'#7dd3fc', floor:'#38bdf8', mobs:['史萊姆','哥布林'], boss:'史萊姆王' },
-  { name:'幽暗古林', tint:'rgba(88, 28, 135, 0.30)',  mote:'#c084fc', floor:'#c084fc', mobs:['森林野狼','骷髏戰士'], boss:'骸骨領主' },
-  { name:'熔岩煉獄', tint:'rgba(154, 52, 18, 0.16)',  mote:'#fb923c', floor:'#fb923c', mobs:['熔岩魔像','暗影騎士'], boss:'炎獄魔神' },
-  { name:'血月龍殿', tint:'rgba(159, 18, 57, 0.28)',  mote:'#fda4af', floor:'#f43f5e', mobs:['雙足飛龍','遠古紅龍'], boss:'滅世古龍' }
+  { name:'新手遺跡', tint:'rgba(14, 116, 144, 0.22)', mote:'#7dd3fc', mobs:['史萊姆','哥布林'], boss:'史萊姆王' },
+  { name:'幽暗古林', tint:'rgba(88, 28, 135, 0.26)',  mote:'#c084fc', mobs:['森林野狼','骷髏戰士'], boss:'骸骨領主' },
+  { name:'熔岩煉獄', tint:'rgba(154, 52, 18, 0.14)',  mote:'#fb923c', mobs:['熔岩魔像','暗影騎士'], boss:'炎獄魔神' },
+  { name:'血月龍殿', tint:'rgba(159, 18, 57, 0.24)',  mote:'#fda4af', mobs:['雙足飛龍','遠古紅龍'], boss:'滅世古龍' }
 ];
 const DUNGEONS = {
   gold:  { id:'gold',  name:'💰 黃金地精洞窟', dur:20, color:'#fde047', desc:'20 秒極速割草，每擊殺一隻掉落海量金幣！', rewardLbl:'金幣' },
@@ -1407,16 +1354,16 @@ const G = {
   interactHeroId: 'H1',
   pendingDrop: null, pendingBroadcast: '', seenUrgentId: '',
   syncing: false, dirty: false, lastSyncMs: 0, lastSfxMs: 0, lastUltVoiceMs: 0, gachaBusy: false,
-  lastCp: 0, bossTimeLeft: 0, dungeon: null,
-  // 5 段連招主／副角物理狀態
+  bossTimeLeft: 0, dungeon: null,
+  // 正常平穩的 2D 橫向戰鬥動作狀態（無倒立旋轉、無亂瞬移）
   heroHp: 200, heroAtb: 0, heroX: 100, hx: 100, hy: 155, hStrikeX: 150,
-  hPhase: 'idle', hT: 0, hDur: 0.25, hTilt: 0, hSpin: 0, hFlip: false, hSx: 1, hSy: 1,
+  hPhase: 'idle', hT: 0, hDur: 0.25, hTilt: 0, hSx: 1, hSy: 1,
   hStride: 0, hMoveSpd: 0, comboStep: 0,
   heroHitFlash: 0, counterShieldT: 0, heroTrail: [],
-  subX: 48, subY: 120, subT: 0, subDur: 0.32, subPhase: 'idle', subFlip: false, subAtkCd: 1.1, subStrikeX: 140, subTilt: 0, subStride: 0, subTrail: [],
+  subX: 48, subY: 120, subT: 0, subDur: 0.30, subAtkCd: 1.1, subStrikeX: 140, subTilt: 0, subStride: 0,
   petX: 28, petY: 96, petTrail: [], petAtkT: 0,
   camZoom: 1, hitStop: 0, shakeT: 0, shakeP: 0,
-  buffTimer: 0, frenzy: 0, combo: 0, comboTimer: 0,
+  buffTimer: 0, frenzy: 0,
   scrollX: 0, runTrans: 0, dustT: 0, reviveT: 0,
   skillCds: [0, 0, 0, 0, 0], skillDom: [], lastSkillCdTxt: ['', '', '', '', ''],
   hitQueue: [], mobs: [], fxList: [], projectiles: [], particles: [], floats: [], orbs: [], ambients: [],
@@ -1454,7 +1401,7 @@ function fmt(n) {
 function showToast(msg) {
   const el = document.getElementById('toast'); if (!el) return;
   el.textContent = msg; el.classList.add('show');
-  clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
 }
 function updateTicker(list) {
   if (!Array.isArray(list) || list.length === 0) return;
@@ -1497,7 +1444,7 @@ function applyConfig(cfg) {
   };
 }
 
-// ================= 4. 純淨音訊引擎（MP3 優先 ＋ 柔和備援，徹底零機械音） =================
+// ================= 4. 純淨音訊引擎（MP3 優先 ＋ 柔和備援） =================
 async function detectAudioAssets() {
   const [bEpic, sSlash, vH1, vH10, vidH10] = await Promise.all([
     probeMedia('audio/bgm/epic.mp3'), probeMedia('audio/sfx/slash.mp3'),
@@ -1645,7 +1592,7 @@ function playSfx(type, pitch = 1) {
     try { const a = new Audio(mp3SfxPath); a.volume = Math.max(0, Math.min(1, AUDIO.sfxVol * 0.75)); a.play().catch(() => {}); return; } catch (e) {}
   }
   const ac = initAudio(); if (!ac) return;
-  const t = ac.currentTime, vm = AUDIO.sfxVol * 0.68;
+  const t = ac.currentTime, vm = AUDIO.sfxVol * 0.65;
   const whoosh = (f1, f2, dur, vol) => {
     if (!noiseBuf) return;
     const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
@@ -1658,17 +1605,16 @@ function playSfx(type, pitch = 1) {
     const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
     o.type = wave; o.frequency.setValueAtTime(f1 * pitch, t + d);
     if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2 * pitch), t + d + dur);
-    flt.type = 'lowpass'; flt.frequency.setValueAtTime(2000, t + d);
+    flt.type = 'lowpass'; flt.frequency.setValueAtTime(1900, t + d);
     g.gain.setValueAtTime(0.001, t + d); g.gain.linearRampToValueAtTime(Math.max(0.001, vol * vm), t + d + 0.014); g.gain.exponentialRampToValueAtTime(0.0008, t + d + dur);
     o.connect(flt); flt.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + dur + 0.01);
   };
   if (type === 'slash') { whoosh(2200, 480, 0.09, 0.22); }
-  else if (type === 'blink') { whoosh(4200, 900, 0.08, 0.24); chime(1200, 620, 0.08, 'sine', 0.10); }
-  else if (type === 'crit') { whoosh(3000, 320, 0.13, 0.28); chime(130, 50, 0.13, 'sine', 0.22); chime(1120, 740, 0.09, 'triangle', 0.07, 0.01); }
-  else if (type === 'skill') { whoosh(3400, 260, 0.20, 0.30); chime(170, 62, 0.20, 'sine', 0.24); chime(523, 784, 0.16, 'triangle', 0.09, 0.03); }
+  else if (type === 'crit') { whoosh(2900, 320, 0.12, 0.26); chime(130, 50, 0.12, 'sine', 0.20); }
+  else if (type === 'skill') { whoosh(3200, 260, 0.18, 0.28); chime(170, 62, 0.18, 'sine', 0.22); chime(523, 784, 0.15, 'triangle', 0.08, 0.03); }
   else if (type === 'pet') { chime(784, 1046, 0.07, 'sine', 0.05); }
-  else if (type === 'counter') { chime(880, 1320, 0.11, 'triangle', 0.12); whoosh(2400, 800, 0.09, 0.16); }
-  else if (type === 'buff') { chime(392, 587, 0.15, 'sine', 0.11, 0); chime(587, 880, 0.20, 'sine', 0.10, 0.08); }
+  else if (type === 'counter') { chime(880, 1320, 0.11, 'triangle', 0.11); whoosh(2400, 800, 0.09, 0.15); }
+  else if (type === 'buff') { chime(392, 587, 0.14, 'sine', 0.10, 0); chime(587, 880, 0.18, 'sine', 0.09, 0.08); }
   else if (type === 'chest') { chime(587, 880, 0.08, 'sine', 0.08); }
   else if (type === 'equip') { chime(523, 659, 0.09, 'sine', 0.10, 0); chime(659, 1046, 0.15, 'sine', 0.10, 0.06); }
   else if (type === 'flip') { whoosh(1700, 900, 0.06, 0.12); chime(698, 932, 0.06, 'sine', 0.06); }
@@ -1679,7 +1625,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 V5.6 互動舞台（自動淡出熱區 ＋ 鏡頭特寫 ＋ 螢光棒變色即時互動） =================
+// ================= 5. 💖 女武神互動密室 =================
 const STICK_COLORS = [
   { name: '緋紅櫻粉', hex: '#f472b6', glow: '#ec4899', line: '粉紅燈海好浪漫喔！指揮官繼續揮舞吧！' },
   { name: '星穹霓藍', hex: '#38bdf8', glow: '#0284c7', line: '這片冰藍星海好耀眼，全場焦點都是我們！' },
@@ -1772,7 +1718,6 @@ function drawInteractFxLoop(ts) {
   INT.swingVel *= 0.90;
   INT.cheerEnergy = Math.max(0, INT.cheerEnergy - 0.16);
 
-  // 依姿態繪製專屬舞台光效
   if (INT.pose === 'dance' || INT.propOn) {
     const col = STICK_COLORS[INT.colorIdx];
     ictx.save(); ictx.globalCompositeOperation = 'lighter';
@@ -1794,7 +1739,6 @@ function drawInteractFxLoop(ts) {
     ictx.restore();
   }
 
-  // 雙手滑動應援螢光棒
   if (INT.propOn) {
     const col = STICK_COLORS[INT.colorIdx];
     const autoWave = Math.sin(sec * (INT.pose === 'dance' ? 9.8 : 5.4)) * 0.38;
@@ -1838,8 +1782,7 @@ function drawInteractFxLoop(ts) {
 }
 
 function stopInteractAnim() {
-  INT.open = false;
-  clearTimeout(INT.hintTimer);
+  INT.open = false; clearTimeout(INT.hintTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   const vid = document.getElementById('intVideo');
   if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
@@ -1847,10 +1790,7 @@ function stopInteractAnim() {
 
 async function applyInteractVisual(hid, pose) {
   const stage = document.getElementById('intStage'), vid = document.getElementById('intVideo'), rig = document.getElementById('intRig'), art = document.getElementById('intArt');
-  if (stage) {
-    stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy');
-    stage.classList.add('pose-' + pose);
-  }
+  if (stage) { stage.classList.remove('pose-idle', 'pose-dance', 'pose-heart', 'pose-shy'); stage.classList.add('pose-' + pose); }
   const mp4Path = `video/${hid}_${pose}.mp4`;
   if (vid && await probeMedia(mp4Path)) {
     DIAG.mp4Ready = true;
@@ -1874,7 +1814,7 @@ function openInteractModal(heroId) {
   bindInteractStageEvents();
   INT.open = true; INT.pose = 'idle'; INT.propOn = false; INT.trails.length = 0; INT.sparks.length = 0;
   renderInteractRoom(true);
-  peekInteractHints(); // 2.2 秒後自動淡出提示標籤，還原乾淨立繪
+  peekInteractHints();
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 
@@ -1951,7 +1891,6 @@ function cycleLightstickColor() {
   playSfx('voiceChime', 1 + INT.colorIdx * 0.09);
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${col.hex}99, transparent 70%)`;
   document.getElementById('intBubble').textContent = `「${col.line}」`;
-  // 切色時同步給角色一個歡呼彈跳回饋與光粒爆發
   if (INT.pose === 'idle') setInteractPose('dance', true);
   if (stage) spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.45, ['✨','🌟','🎵'], 10);
   const aff = addHeroAffection(G.interactHeroId, 1);
@@ -2021,7 +1960,7 @@ function checkLevelUp() {
   while (d.exp >= expNeeded(d.lv) && guard < 20) { d.exp -= expNeeded(d.lv); d.lv += 1; d.chests += 1; if (d.lv % 5 === 0) { d.awakeningStones = (d.awakeningStones || 0) + 1; gainStones++; } up = true; guard++; }
   if (up) {
     G.heroHp = calcDerived().maxHp; const now = Date.now();
-    if (now - G.lastLvUpFxMs >= 2400) { G.lastLvUpFxMs = now; playSfx('lvup'); addFloat(G.hx, G.hy - 56, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#fde047', 13.5, true); G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 22, color:'#fde047', maxR: 66, life: 0.34, maxLife: 0.34 }); }
+    if (now - G.lastLvUpFxMs >= 2600) { G.lastLvUpFxMs = now; playSfx('lvup'); addFloat(G.hx, G.hy - 30, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#fde047', 12.5, true); }
   }
 }
 
@@ -2045,20 +1984,22 @@ function salvageGear(item) {
   G.data.gold += gold; G.data.exp += exp; checkLevelUp(); return { gold, exp };
 }
 function cycleChestBatch() { initAudio(); G.chestBatch = G.chestBatch === 1 ? 10 : G.chestBatch === 10 ? 50 : 1; document.getElementById('orbBatchBtn').textContent = '×' + G.chestBatch; showToast(`🔮 單次連開 ×${G.chestBatch}`); }
-function openChestManual() { initAudio(); if (G.pendingDrop) resolvePendingDrop(G.pendingDrop.power > G.data.gears[G.pendingDrop.slotKey].power); if (G.chestBatch > 1) executeBatchChests(G.chestBatch); else executeOpenChest(false); }
-function executeBatchChests(count) {
-  const d = G.data, actual = isInf() ? count : Math.min(count, d.chests); if (actual <= 0) { showToast('🔮 裝備箱不足！'); return; }
+function openChestManual() { initAudio(); if (G.pendingDrop) resolvePendingDrop(G.pendingDrop.power > G.data.gears[G.pendingDrop.slotKey].power); if (G.chestBatch > 1) executeBatchChests(G.chestBatch, false); else executeOpenChest(false); }
+function executeBatchChests(count, silent = false) {
+  const d = G.data, actual = isInf() ? count : Math.min(count, d.chests); if (actual <= 0) { if (!silent) showToast('🔮 裝備箱不足！'); return; }
   let eq = 0, tg = 0;
   for (let i = 0; i < actual; i++) {
     if (!isInf()) d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; advanceQuest('chest', 1);
     const it = rollChestGear(); if (it.power > d.gears[it.slotKey].power) { equipNewGear(it); eq++; } else tg += salvageGear(it).gold;
   }
-  G.dirty = true; playSfx(eq > 0 ? 'equip' : 'chest'); showToast(`🔮 連開 ${actual} 箱：換裝 ${eq} 件｜+${fmt(tg)}G`); renderAllUI(eq > 0);
+  G.dirty = true; playSfx(eq > 0 ? 'equip' : 'chest');
+  if (!silent || eq > 0) showToast(`🔮 連開 ${actual} 箱：換裝 ${eq} 件｜+${fmt(tg)}G`);
+  renderAllUI(eq > 0);
 }
 function executeOpenChest(isAuto) {
   const d = G.data;
   if (!isInf() && d.chests <= 0) { if (isAuto) { toggleAutoChest(false); showToast('🔮 裝備箱已開完'); } else showToast('🔮 裝備箱不足'); return; }
-  if (isAuto && G.chestBatch > 1) { executeBatchChests(G.chestBatch); return; }
+  if (isAuto && G.chestBatch > 1) { executeBatchChests(G.chestBatch, true); return; }
   if (!isInf()) d.chests -= 1; d.chestOpened = (d.chestOpened || 0) + 1; G.dirty = true; advanceQuest('chest', 1);
   const item = rollChestGear(), oldG = d.gears[item.slotKey], isBetter = item.power > oldG.power;
   if (isAuto) {
@@ -2094,12 +2035,12 @@ function toggleAutoChest(force) {
 }
 function toggleAutoBoss() {
   initAudio(); G.autoBoss = !G.autoBoss; try { localStorage.setItem('valk_autoboss_' + UID, G.autoBoss ? '1' : '0'); } catch (e) {}
-  const btn = document.getElementById('autoBossPill'); btn.classList.toggle('on', G.autoBoss); btn.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關';
+  const btn = document.getElementById('autoBossPill'); btn.classList.toggle('on', G.autoBoss); btn.textContent = G.autoBoss ? '自動王:開' : '自動王:關';
   if (G.autoBoss && G.data && G.data.bossFarmMode && !G.dungeon) triggerBossNow();
 }
 function toggleTurbo() {
   initAudio(); G.turbo = !G.turbo; try { localStorage.setItem('valk_turbo_' + UID, G.turbo ? '1' : '0'); } catch (e) {}
-  const btn = document.getElementById('turboPill'); btn.classList.toggle('spd-on', G.turbo); btn.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速';
+  const btn = document.getElementById('turboPill'); btn.classList.toggle('spd-on', G.turbo); btn.textContent = G.turbo ? '⚡2倍' : '⚡1倍';
 }
 
 function renderDungeonModal() {
@@ -2121,8 +2062,8 @@ function enterDungeon(id) {
 }
 function spawnDungeonWave() {
   if (!G.dungeon) return; const stg = G.data.stage, scale = Math.pow(1.34, stg - 1); G.mobs.length = 0; G.hitQueue.length = 0;
-  if (G.dungeon.id === 'dia') { const bHp = Math.round(420 * scale); G.mobs.push({ name:'試煉古龍', isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, z:0, vz:0, hp:bHp, maxHp:bHp, atk:Math.round(14*scale), size:1.5, hitFlash:0, atkT:1.4, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:0 }); }
-  else for (let i = 0; i < 5; i++) { const mHp = Math.round(70 * scale); G.mobs.push({ name:G.dungeon.id==='gold'?'黃金地精':'秘寶魔衛', isBoss:false, mobKind:i%2, x:CW+30+i*30, targetX:CW*0.48+i*18, y:CH*(0.62+(i%3)*0.08), z:0, vz:0, hp:mHp, maxHp:mHp, atk:Math.round(6*scale), size:0.9, hitFlash:0, atkT:1.2+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:i }); }
+  if (G.dungeon.id === 'dia') { const bHp = Math.round(420 * scale); G.mobs.push({ name:'試煉古龍', isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, hp:bHp, maxHp:bHp, atk:Math.round(14*scale), size:1.5, hitFlash:0, atkT:1.4, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:0 }); }
+  else for (let i = 0; i < 5; i++) { const mHp = Math.round(70 * scale); G.mobs.push({ name:G.dungeon.id==='gold'?'黃金地精':'秘寶魔衛', isBoss:false, mobKind:i%2, x:CW+30+i*30, targetX:CW*0.48+i*18, y:CH*(0.65+(i%3)*0.06), hp:mHp, maxHp:mHp, atk:Math.round(6*scale), size:0.9, hitFlash:0, atkT:1.2+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:i }); }
 }
 function finishDungeon(completed) {
   if (!G.dungeon) return; const dg = DUNGEONS[G.dungeon.id], r = G.dungeon; G.dungeon = null; G.hitQueue.length = 0;
@@ -2170,18 +2111,17 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. V5.6 5 段連招戰場引擎（浮空擊飛 ＋ 瞬影背刺 ＋ 雙女武神連攜夾擊） =================
+// ================= 7. V5.7 俐落正規橫向 2D 戰鬥引擎（零爆白、零鬼畜、零誤觸） =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
   CW = wrap.clientWidth; CH = wrap.clientHeight;
   canvas.width = Math.floor(CW * dpr); canvas.height = Math.floor(CH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); G.heroX = CW * 0.28;
-  // 預快取暗角漸層，避免每幀重建物件
   vigGrad = ctx.createLinearGradient(0, 0, 0, CH);
-  vigGrad.addColorStop(0, 'rgba(6,9,18,0.40)'); vigGrad.addColorStop(0.55, 'rgba(6,9,18,0.04)'); vigGrad.addColorStop(1, 'rgba(6,9,18,0.54)');
-  if (!G.ready) { G.hx = G.heroX; G.hy = CH * 0.72; G.subX = G.heroX - 54; G.subY = CH * 0.57; G.petX = G.heroX - 74; G.petY = CH * 0.44; }
-  if (G.ambients.length === 0) for (let i = 0; i < 12; i++) G.ambients.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1.5 + Math.random() * 2.1, vy: -12 - Math.random() * 16, vx: -8 - Math.random() * 12, ph: Math.random() * 6 });
+  vigGrad.addColorStop(0, 'rgba(6,9,18,0.38)'); vigGrad.addColorStop(0.55, 'rgba(6,9,18,0.03)'); vigGrad.addColorStop(1, 'rgba(6,9,18,0.50)');
+  if (!G.ready) { G.hx = G.heroX; G.hy = CH * 0.72; G.subX = G.heroX - 54; G.subY = CH * 0.58; G.petX = G.heroX - 74; G.petY = CH * 0.45; }
+  if (G.ambients.length === 0) for (let i = 0; i < 10; i++) G.ambients.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1.4 + Math.random() * 1.8, vy: -10 - Math.random() * 14, vx: -6 - Math.random() * 10, ph: Math.random() * 6 });
 }
 window.addEventListener('resize', resizeCanvas);
 function getTheme() { return THEMES[((G.data ? G.data.stage : 1) - 1) % THEMES.length]; }
@@ -2192,64 +2132,62 @@ function spawnWave() {
   G.mobs.length = 0; G.hitQueue.length = 0;
   if (isBoss) {
     const bHp = Math.round(720 * scale); G.bossTimeLeft = 30.0;
-    G.mobs.push({ name:theme.boss, isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, z:0, vz:0, hp:bHp, maxHp:bHp, atk:Math.round(26*scale), exp:Math.round(220*scale), gold:Math.round(280*scale), size:1.58, hitFlash:0, atkT:1.1, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:0 });
+    G.mobs.push({ name:theme.boss, isBoss:true, mobKind:0, x:CW+50, targetX:CW*0.64, y:CH*0.72, hp:bHp, maxHp:bHp, atk:Math.round(26*scale), exp:Math.round(220*scale), gold:Math.round(280*scale), size:1.58, hitFlash:0, atkT:1.1, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:0 });
     document.getElementById('bossBar').style.display = 'block'; document.getElementById('bossName').textContent = `👑 ${theme.boss}`;
     document.getElementById('bossFill').style.width = '100%'; triggerBossWarn(`⚠️ WARNING: ${theme.boss} 降臨 ⚠️`);
   } else {
     document.getElementById('bossBar').style.display = 'none';
     for (let i = 0; i < 4 + (d.wave % 2); i++) {
       const mHp = Math.round((95 + i * 14) * scale);
-      G.mobs.push({ name:theme.mobs[i%theme.mobs.length], isBoss:false, mobKind:i%2, x:CW+25+i*32, targetX:CW*0.48+i*18+(Math.random()-0.5)*6, y:CH*(0.63+(i%3)*0.08), z:0, vz:0, hp:mHp, maxHp:mHp, atk:Math.round(10*scale), exp:Math.round(32*scale), gold:Math.round(28*scale), size:0.9, hitFlash:0, atkT:0.9+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:i*1.3 });
+      G.mobs.push({ name:theme.mobs[i%theme.mobs.length], isBoss:false, mobKind:i%2, x:CW+25+i*32, targetX:CW*0.50+i*16+(Math.random()-0.5)*5, y:CH*(0.65+(i%3)*0.06), hp:mHp, maxHp:mHp, atk:Math.round(10*scale), exp:Math.round(32*scale), gold:Math.round(28*scale), size:0.9, hitFlash:0, atkT:0.9+i*0.3, dead:false, alpha:1, velX:0, tilt:0, squash:0, walkPh:i*1.3 });
     }
   }
   document.getElementById('bossRetry').style.display = d.bossFarmMode ? 'block' : 'none';
-  document.getElementById('stagePill').textContent = isBoss ? `🔥 關卡 ${d.stage} BOSS` : `📍 關卡 ${d.stage}-${d.wave} ${theme.name}`;
+  document.getElementById('stagePill').textContent = isBoss ? `🔥 ${d.stage} BOSS` : `📍 ${d.stage}-${d.wave} ${theme.name}`;
 }
 function triggerBossNow() { if (G.dungeon) return; initAudio(); G.data.bossFarmMode = false; G.data.wave = 5; G.heroHp = calcDerived().maxHp; spawnWave(); }
 
-const FLOAT_LANES_Y = [-56, -34, -14, -46, -24], FLOAT_LANES_X = [-34, 24, -4, -22, 18];
-function addFloat(x, y, text, color, size = 13, isCrit = false) {
+// 傷害數字嚴格約束在怪物頭頂短距彈出，絕不亂飄蓋到上方按鈕
+const FLOAT_LANES_X = [-24, 18, -4, -16, 12];
+function addFloat(x, y, text, color, size = 12.5, isCrit = false) {
   if (G.modalOpen) return;
-  const maxF = DIAG.effQuality === 'eco' ? 5 : 8; if (G.floats.length >= maxF) G.floats.shift();
+  if (G.floats.length >= 6) G.floats.shift();
   const s = G.floatSlot; G.floatSlot = (G.floatSlot + 1) % 5;
-  G.floats.push({ x: Math.max(46, Math.min(CW - 60, x + FLOAT_LANES_X[s])), y: Math.max(58, y + FLOAT_LANES_Y[s]), vx: FLOAT_LANES_X[s] * 0.6, vy: isCrit ? -64 : -46, text, color, size, isCrit, life: 0.54, maxLife: 0.54 });
+  const clampedY = Math.max(CH * 0.45, Math.min(CH * 0.72, y - 28));
+  G.floats.push({ x: Math.max(52, Math.min(CW - 56, x + FLOAT_LANES_X[s])), y: clampedY, vx: FLOAT_LANES_X[s] * 0.35, vy: isCrit ? -34 : -26, text, color, size, isCrit, life: 0.48, maxLife: 0.48 });
 }
-function addParticles(x, y, color, count = 6, speed = 105) {
+function addParticles(x, y, color, count = 4, speed = 88) {
   if (G.modalOpen) return;
-  const cap = DIAG.effQuality === 'eco' ? 22 : 52, actual = DIAG.effQuality === 'eco' ? Math.ceil(count * 0.5) : count;
+  const cap = DIAG.effQuality === 'eco' ? 18 : 36, actual = DIAG.effQuality === 'eco' ? Math.ceil(count * 0.5) : count;
   for (let i = 0; i < actual; i++) {
     if (G.particles.length >= cap) G.particles.shift();
-    const ang = Math.random() * Math.PI * 2, sp = speed * (0.4 + Math.random() * 0.85);
-    G.particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 28, r: 1.8 + Math.random() * 2.3, color, life: 0.34, maxLife: 0.34 });
+    const ang = Math.random() * Math.PI * 2, sp = speed * (0.4 + Math.random() * 0.8);
+    G.particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 20, r: 1.5 + Math.random() * 2.0, color, life: 0.30, maxLife: 0.30 });
   }
 }
 
-function damageMob(m, rawDmg, critRate, isSkill, tag, launchPower = 0) {
+function damageMob(m, rawDmg, critRate, isSkill, tag) {
   if (m.dead) return;
   const st = calcDerived(), isCrit = Math.random() < critRate;
   const dmg = Math.max(1, Math.round(rawDmg * (0.88 + Math.random() * 0.24) * (isCrit ? st.critDmgMult : 1)));
-  m.hp = Math.max(0, m.hp - dmg); m.hitFlash = 0.12; m.velX += m.isBoss ? 36 : 108; m.squash = 0.24; m.tilt = m.isBoss ? 0.1 : 0.22;
-  if (launchPower > 0) m.vz = m.isBoss ? -launchPower * 0.38 : -launchPower;
-  G.combo += 1; G.comboTimer = 2.6;
-  const fy = m.y + (m.z || 0);
-  if (tag === 'COUNTER') { addFloat(m.x, fy, `🛡️${fmt(dmg)}`, '#7dd3fc', 14.5, true); addParticles(m.x, fy - 12, '#38bdf8', 5, 110); }
-  else if (tag === 'SUB') { addFloat(m.x, fy, `💖${fmt(dmg)}`, '#f472b6', 14, true); addParticles(m.x, fy - 12, '#f472b6', 4, 100); }
-  else if (tag === 'BACK') { addFloat(m.x, fy, `🗡️背刺 ${fmt(dmg)}`, '#c084fc', 15, true); addParticles(m.x, fy - 12, '#c084fc', 6, 125); }
-  else if (isCrit) { addFloat(m.x, fy, `⚡${fmt(dmg)}`, '#fde047', 16, true); addParticles(m.x, fy - 12, '#fde047', 4, 115); }
-  else { addFloat(m.x, fy, fmt(dmg), isSkill ? '#f0abfc' : '#ffffff', 12.5, false); addParticles(m.x, fy - 10, isSkill ? '#e879f9' : '#38bdf8', 3, 75); }
+  m.hp = Math.max(0, m.hp - dmg); m.hitFlash = 0.11; m.velX += m.isBoss ? 24 : 78; m.squash = 0.18; m.tilt = m.isBoss ? 0.08 : 0.16;
+  if (tag === 'COUNTER') { addFloat(m.x, m.y, `🛡️${fmt(dmg)}`, '#7dd3fc', 13.5, true); addParticles(m.x, m.y - 12, '#38bdf8', 4, 90); }
+  else if (tag === 'SUB') { addFloat(m.x, m.y, `💖${fmt(dmg)}`, '#f472b6', 13, true); addParticles(m.x, m.y - 12, '#f472b6', 3, 85); }
+  else if (isCrit) { addFloat(m.x, m.y, `⚡${fmt(dmg)}`, '#fde047', 14.5, true); addParticles(m.x, m.y - 12, '#fde047', 4, 95); }
+  else { addFloat(m.x, m.y, fmt(dmg), isSkill ? '#f0abfc' : '#ffffff', 12, false); addParticles(m.x, m.y - 10, isSkill ? '#e879f9' : '#38bdf8', 2, 65); }
   if (m.isBoss && !G.dungeon) document.getElementById('bossFill').style.width = Math.max(0, (m.hp / m.maxHp) * 100) + '%';
-  if (m.hp <= 0) { m.dead = true; m.velX += 155; m.vz = Math.min(m.vz || 0, -140); onMobKilled(m); }
+  if (m.hp <= 0) { m.dead = true; m.velX += 110; onMobKilled(m); }
 }
 
 function onMobKilled(m) {
   const d = G.data, st = calcDerived();
-  addParticles(m.x, m.y - 12, '#fde047', 8, 130);
+  addParticles(m.x, m.y - 12, '#fde047', 6, 105);
   if (!G.modalOpen) G.orbs.push({ x: m.x, y: m.y - 10, tx: G.hx, ty: CH - 6, color: '#f0abfc', t: 0 });
   if (G.dungeon) {
     G.dungeon.kills += 1;
-    if (G.dungeon.id === 'gold') { const g = Math.round((160 + d.stage * 95) * st.goldMult); G.dungeon.reward += g; addFloat(m.x, m.y - 14, `+${fmt(g)}G`, '#fde047', 12, false); }
-    else if (G.dungeon.id === 'dia') { const dg = 65 + Math.min(200, d.stage * 5); G.dungeon.reward += dg; G.dungeon.bonusStones += 2; addFloat(m.x, m.y - 14, `💎+${dg}`, '#38bdf8', 13, true); }
-    else { const c = 2 + Math.floor(Math.random() * 3); G.dungeon.reward += c; addFloat(m.x, m.y - 14, `🔮+${c}箱`, '#c084fc', 12, false); }
+    if (G.dungeon.id === 'gold') { const g = Math.round((160 + d.stage * 95) * st.goldMult); G.dungeon.reward += g; addFloat(m.x, m.y - 10, `+${fmt(g)}G`, '#fde047', 11.5, false); }
+    else if (G.dungeon.id === 'dia') { const dg = 65 + Math.min(200, d.stage * 5); G.dungeon.reward += dg; G.dungeon.bonusStones += 2; addFloat(m.x, m.y - 10, `💎+${dg}`, '#38bdf8', 12.5, true); }
+    else { const c = 2 + Math.floor(Math.random() * 3); G.dungeon.reward += c; addFloat(m.x, m.y - 10, `🔮+${c}箱`, '#c084fc', 11.5, false); }
     return;
   }
   d.kills += 1; d.gold += Math.round(m.gold * st.goldMult); d.exp += m.exp;
@@ -2266,71 +2204,43 @@ function onMobKilled(m) {
   }
 }
 
-// 🔥 V5.6 5 段動作連招編排（橫斬 → 上挑浮空 → 空中360°旋斬 → 瞬影敵後背刺 → 雙女武神夾擊）
+// 正常俐落的 3 段近戰連擊（前踏橫斬 → 反手雙斬 → 輕跳下劈），絕不倒立、不亂閃
 function performBasicAttack() {
   const st = calcDerived(), alive = G.mobs.filter(m => !m.dead); if (alive.length === 0) return;
   alive.sort((a, b) => a.x - b.x);
-  const front = alive[0], step = G.comboStep % 5;
+  const front = alive[0], step = G.comboStep % 3;
   G.comboStep++;
-  G.hSpin = 0; G.hFlip = false;
+  G.hStrikeX = Math.max(G.heroX + 24, Math.min(CW * 0.50, front.x - 46));
 
   if (step === 0) {
-    // 1. 突進橫斬
     G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24;
-    G.hStrikeX = Math.max(G.heroX + 28, Math.min(CW * 0.54, front.x - 42));
-    G.hSx = 1.20; G.hSy = 0.86;
-    alive.slice(0, 2).forEach(m => damageMob(m, st.atk, st.critRate, false, '', 0));
-    G.fxList.push({ type:'crescent', x: front.x - 8, y: front.y - 16, color: st.active.wp, ang: -0.32, flip: false, r: 38, life: 0.2, maxLife: 0.2 });
+    G.hSx = 1.12; G.hSy = 0.92;
+    alive.slice(0, 2).forEach(m => damageMob(m, st.atk, st.critRate, false, ''));
+    G.fxList.push({ type:'crescent', x: front.x - 10, y: front.y - 14, color: st.active.wp, ang: -0.30, flip: false, r: 30, life: 0.18, maxLife: 0.18 });
     playSfx('slash', 1.0);
   } else if (step === 1) {
-    // 2. 上挑浮空斬（把魔物物理擊飛到空中）
-    G.hPhase = 'uppercut'; G.hDur = 0.30; G.hT = 0.30;
-    G.hStrikeX = Math.max(G.heroX + 30, Math.min(CW * 0.56, front.x - 36));
-    G.hSx = 0.86; G.hSy = 1.24;
-    alive.slice(0, 2).forEach(m => damageMob(m, st.atk * 1.12, st.critRate + 0.05, false, '', 250));
-    G.fxList.push({ type:'crescent', x: front.x - 6, y: front.y - 24, color: '#fde047', ang: -1.15, flip: true, r: 44, life: 0.24, maxLife: 0.24 });
-    playSfx('crit', 1.15);
-  } else if (step === 2) {
-    // 3. 空中 360° 旋風斬
-    G.hPhase = 'airSpin'; G.hDur = 0.36; G.hT = 0.36;
-    G.hStrikeX = Math.max(G.heroX + 36, Math.min(CW * 0.58, front.x - 28));
-    G.hSx = 0.92; G.hSy = 1.14;
-    alive.slice(0, 3).forEach(m => damageMob(m, st.atk * 1.18, st.critRate + 0.08, true, '', 160));
-    G.fxList.push({ type:'whirl', x: front.x, y: front.y - 22, color: st.active.wp, life: 0.28, maxLife: 0.28 });
-    playSfx('slash', 1.25);
-  } else if (step === 3) {
-    // 4. 瞬影敵後背刺交叉斬（瞬移閃現到怪物背後轉身斬擊）
-    G.hPhase = 'blinkBack'; G.hDur = 0.38; G.hT = 0.38;
-    G.hStrikeX = Math.min(CW - 44, front.x + 48);
-    G.hFlip = true; G.hSx = 1.25; G.hSy = 0.82;
-    addParticles(G.hx, G.hy - 12, '#c084fc', 6, 90);
-    G.hx = G.hStrikeX; // 瞬間閃現敵後
-    alive.slice(0, 2).forEach(m => damageMob(m, st.atk * 1.30, st.critRate + 0.15, true, 'BACK', 0));
-    G.fxList.push({ type:'crossSlash', x: front.x, y: front.y - 16, color: '#e879f9', life: 0.28, maxLife: 0.28 });
-    playSfx('blink');
+    G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24;
+    G.hSx = 1.14; G.hSy = 0.90;
+    alive.slice(0, 2).forEach(m => damageMob(m, st.atk * 1.08, st.critRate + 0.05, false, ''));
+    G.fxList.push({ type:'crescent', x: front.x - 10, y: front.y - 16, color: st.active.wp, ang: 0.35, flip: true, r: 32, life: 0.18, maxLife: 0.18 });
+    playSfx('slash', 1.12);
   } else {
-    // 5. 雙女武神連攜夾擊終結技
-    G.hPhase = 'jump'; G.hDur = 0.38; G.hT = 0.38;
-    G.hStrikeX = Math.max(G.heroX + 30, Math.min(CW * 0.54, front.x - 40));
-    alive.slice(0, 3).forEach(m => damageMob(m, st.atk * 1.35, st.critRate + 0.12, true, '', 190));
-    G.fxList.push({ type:'shockwave', x: front.x, y: CH * 0.74 + 14, color: '#fde047', maxR: 76, life: 0.30, maxLife: 0.30 });
-    G.fxList.push({ type:'crossSlash', x: front.x, y: front.y - 18, color: '#fde047', life: 0.26, maxLife: 0.26 });
-    if (st.subHero) performSubAttack(true); // 觸發援護女武神敵後同步夾擊！
-    playSfx('crit', 0.95);
+    G.hPhase = 'jump'; G.hDur = 0.32; G.hT = 0.32;
+    G.hSx = 0.92; G.hSy = 1.12;
+    alive.slice(0, 3).forEach(m => damageMob(m, st.atk * 1.22, st.critRate + 0.10, true, ''));
+    G.fxList.push({ type:'crossSlash', x: front.x - 4, y: front.y - 14, color: '#fde047', life: 0.20, maxLife: 0.20 });
+    playSfx('crit', 1.0);
   }
 }
 
-function performSubAttack(isFlank = false) {
+function performSubAttack() {
   const st = calcDerived(), alive = G.mobs.filter(m => !m.dead); if (!st.subHero || alive.length === 0) return;
   alive.sort((a, b) => a.x - b.x);
   const target = alive[Math.min(1, alive.length - 1)];
-  G.subPhase = isFlank ? 'flank' : 'leap';
-  G.subDur = isFlank ? 0.38 : 0.32; G.subT = G.subDur;
-  G.subFlip = !!isFlank;
-  G.subStrikeX = isFlank ? Math.min(CW - 40, target.x + 42) : Math.max(G.heroX + 16, Math.min(CW * 0.52, target.x - 38));
-  if (isFlank) { addParticles(G.subX, G.subY, '#f472b6', 5, 80); G.subX = G.subStrikeX; }
-  damageMob(target, st.atk * (isFlank ? 0.95 : 0.72), st.critRate * 0.85, true, 'SUB', isFlank ? 140 : 0);
-  G.fxList.push({ type:'crescent', x: target.x - 4, y: target.y - 18, color: st.subHero.wp || '#f472b6', ang: isFlank ? 2.6 : 0.45, flip: true, r: 36, life: 0.22, maxLife: 0.22 });
+  G.subDur = 0.28; G.subT = 0.28;
+  G.subStrikeX = Math.max(G.heroX + 10, Math.min(CW * 0.46, target.x - 46));
+  damageMob(target, st.atk * 0.78, st.critRate * 0.85, true, 'SUB');
+  G.fxList.push({ type:'crescent', x: target.x - 8, y: target.y - 16, color: st.subHero.wp || '#f472b6', ang: 0.4, flip: true, r: 28, life: 0.18, maxLife: 0.18 });
 }
 
 function castSkill(idx) {
@@ -2339,24 +2249,22 @@ function castSkill(idx) {
   if (sk.fx !== 'buff' && alive.length === 0) return;
   const skLv = (G.data.skillLv && G.data.skillLv[idx]) || 1;
   G.skillCds[idx] = +(sk.cd * st.cdrMult).toFixed(2);
-  G.hSpin = 0; G.hFlip = false;
-  if (idx >= 3) { triggerSkillCutin(st.active, sk); G.camZoom = 1.05; G.hitStop = 0.022; } else G.camZoom = 1.02;
+  if (idx >= 3) { triggerSkillCutin(st.active, sk); G.camZoom = 1.035; }
   if (sk.fx === 'buff') {
-    G.buffTimer = sk.buffDur + (skLv - 1) * 0.15; G.hSx = 1.24; G.hSy = 0.82; playSfx('buff');
-    G.fxList.push({ type:'buff', x: G.hx, y: G.hy, color: sk.color, life: 0.5, maxLife: 0.5 });
-    G.fxList.push({ type:'shockwave', x: G.hx, y: CH * 0.72 + 24, color: sk.color, maxR: 88, life: 0.4, maxLife: 0.4 });
-    addFloat(G.hx, G.hy - 28, `${sk.ico} ${sk.name}`, '#fda4af', 14, true); addParticles(G.hx, G.hy, sk.color, 10, 120);
+    G.buffTimer = sk.buffDur + (skLv - 1) * 0.15; G.hSx = 1.14; G.hSy = 0.90; playSfx('buff');
+    G.fxList.push({ type:'buff', x: G.hx, y: G.hy, color: sk.color, life: 0.38, maxLife: 0.38 });
+    addFloat(G.hx, G.hy - 18, `${sk.ico} ${sk.name}`, '#fda4af', 13, true);
     return;
   }
   alive.sort((a, b) => a.x - b.x);
-  G.hStrikeX = Math.max(G.heroX + 32, Math.min(CW * 0.56, (alive[0] ? alive[0].x : CW * 0.56) - 42));
-  if (sk.fx === 'jumpSlash') { G.hPhase = 'jump'; G.hDur = 0.4; G.hT = 0.4; G.hSx = 0.84; G.hSy = 1.22; }
-  else if (sk.fx === 'dashPierce') { G.hPhase = 'dash'; G.hDur = 0.34; G.hT = 0.34; G.hSx = 1.28; G.hSy = 0.78; }
-  else { G.hPhase = 'strike'; G.hDur = 0.28; G.hT = 0.28; G.hSx = 1.22; G.hSy = 0.84; }
-  playSfx('skill'); G.shakeT = 0.16; G.shakeP = idx >= 2 ? 5.2 : 3.2;
-  G.fxList.push({ type: sk.fx, x: G.hStrikeX, y: CH * 0.68, color: sk.color, life: 0.42, maxLife: 0.42 });
+  G.hStrikeX = Math.max(G.heroX + 26, Math.min(CW * 0.52, (alive[0] ? alive[0].x : CW * 0.52) - 44));
+  if (sk.fx === 'jumpSlash') { G.hPhase = 'jump'; G.hDur = 0.36; G.hT = 0.36; }
+  else if (sk.fx === 'dashPierce') { G.hPhase = 'dash'; G.hDur = 0.30; G.hT = 0.30; }
+  else { G.hPhase = 'strike'; G.hDur = 0.26; G.hT = 0.26; }
+  playSfx('skill'); G.shakeT = 0.14; G.shakeP = idx >= 2 ? 3.8 : 2.4;
+  G.fxList.push({ type: sk.fx, x: G.hStrikeX, y: CH * 0.68, color: sk.color, life: 0.34, maxLife: 0.34 });
   const hits = sk.hits || 2, perHit = (st.atk * sk.mult * (1 + (skLv - 1) * 0.10)) / hits;
-  for (let h = 0; h < hits; h++) G.hitQueue.push({ delay: h * 0.065, dmg: perHit, crit: st.critRate + 0.14, launch: (h === 0 && sk.fx === 'jumpSlash') ? 210 : 0 });
+  for (let h = 0; h < hits; h++) G.hitQueue.push({ delay: h * 0.065, dmg: perHit, crit: st.critRate + 0.14 });
 }
 
 function drawScene(nowSec) {
@@ -2364,33 +2272,22 @@ function drawScene(nowSec) {
   if (bgImg) {
     const scale = Math.max(CW / bgImg.width, CH / bgImg.height) * 1.16, dw = bgImg.width * scale, dh = bgImg.height * scale;
     ctx.drawImage(bgImg, -((G.scrollX * 0.32) % Math.max(1, dw - CW)), CH - dh, dw, dh);
-    ctx.fillStyle = G.dungeon ? 'rgba(59, 7, 100, 0.36)' : theme.tint; ctx.fillRect(0, 0, CW, CH);
+    ctx.fillStyle = G.dungeon ? 'rgba(59, 7, 100, 0.34)' : theme.tint; ctx.fillRect(0, 0, CW, CH);
     if (vigGrad) { ctx.fillStyle = vigGrad; ctx.fillRect(0, 0, CW, CH); }
   } else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, CW, CH); }
 
-  // 動態捲動地面石磚標記（讓跑動前進感一目了然）
-  ctx.save();
-  const gy = CH * 0.78;
-  ctx.strokeStyle = theme.floor + '33'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(0, gy - 14); ctx.lineTo(CW, gy - 14); ctx.stroke();
-  const step = 54, off = (G.scrollX * 0.9) % step;
-  for (let x = -off; x < CW + step; x += step) {
-    ctx.beginPath(); ctx.moveTo(x, gy - 14); ctx.lineTo(x - 24, CH); ctx.stroke();
-  }
-  ctx.restore();
-
   if (G.runTrans > 0 && DIAG.effQuality !== 'eco') {
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 6; i++) {
-      const lx = CW - (((nowSec * 620 + i * 95) % (CW + 80)));
-      const ly = CH * (0.58 + (i % 4) * 0.09);
-      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 42, ly); ctx.stroke();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.4;
+    for (let i = 0; i < 5; i++) {
+      const lx = CW - (((nowSec * 580 + i * 98) % (CW + 80)));
+      const ly = CH * (0.60 + (i % 4) * 0.08);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 38, ly); ctx.stroke();
     }
     ctx.restore();
   }
   if (DIAG.effQuality !== 'eco') {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = theme.mote;
-    G.ambients.forEach(a => { ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(nowSec * 2 + a.ph)); ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill(); });
+    G.ambients.forEach(a => { ctx.globalAlpha = 0.20 + 0.28 * Math.abs(Math.sin(nowSec * 2 + a.ph)); ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill(); });
     ctx.restore();
   }
 }
@@ -2402,26 +2299,24 @@ function drawCharacterSprite(hid, action, nowSec, w, h, hitFlash) {
     const f = Math.floor(nowSec * meta.fps) % meta.frames;
     const fw = sheet.naturalWidth / meta.frames, fh = sheet.naturalHeight;
     ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h);
-    if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h); }
+    if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h); }
     return;
   }
   const sprite = loadImg(HERO_IMG_MAP[hid]); if (!sprite) return;
   ctx.drawImage(sprite, -w * 0.5, -h * 0.62, w, h);
-  if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(sprite, -w * 0.5, -h * 0.62, w, h); }
+  if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(sprite, -w * 0.5, -h * 0.62, w, h); }
 }
 
 function drawPet(nowSec) {
-  const st = calcDerived(), pet = st.pet, px = G.petX, py = G.petY + Math.sin(nowSec * 5.2) * 5;
+  const st = calcDerived(), pet = st.pet, px = G.petX, py = G.petY + Math.sin(nowSec * 5.2) * 4;
   ctx.save();
   if (DIAG.effQuality !== 'eco') {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < G.petTrail.length; i++) { const tp = G.petTrail[i]; ctx.fillStyle = pet.color; ctx.globalAlpha = (i + 1) / (G.petTrail.length + 1) * 0.38; ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.8 + i * 0.5, 0, Math.PI * 2); ctx.fill(); }
-    const glow = ctx.createRadialGradient(px, py, 2, px, py, 22); glow.addColorStop(0, pet.color + '88'); glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow; ctx.globalAlpha = 0.65; ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < G.petTrail.length; i++) { const tp = G.petTrail[i]; ctx.fillStyle = pet.color; ctx.globalAlpha = (i + 1) / (G.petTrail.length + 1) * 0.30; ctx.beginPath(); ctx.arc(tp.x, tp.y, 1.6 + i * 0.4, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
   ctx.translate(px, py);
-  const flap = Math.sin(nowSec * 14) * 5;
+  const flap = Math.sin(nowSec * 14) * 4.5;
   if (pet.id === 'P1') {
     const sq = 1 + Math.sin(nowSec * 7) * 0.08; ctx.scale(sq, 2 - sq);
     ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.6;
@@ -2467,21 +2362,14 @@ function drawSubHero(nowSec) {
   const st = calcDerived(); if (!st.subHero) return;
   const isMoving = G.runTrans > 0 || G.subT > 0;
   const act = G.subT > 0 ? 'attack' : (G.runTrans > 0 ? 'run' : 'idle');
-  const strideBob = isMoving ? Math.abs(Math.sin(G.subStride)) * 7 : Math.sin(nowSec * 5.2 + 1.6) * 2.5;
+  const strideBob = isMoving ? Math.abs(Math.sin(G.subStride)) * 6 : Math.sin(nowSec * 5.0 + 1.6) * 2;
   const x = G.subX, y = G.subY - strideBob;
   ctx.save(); if (G.reviveT > 0) ctx.globalAlpha = 0.2;
-  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, CH * 0.62 + 22, 22 - strideBob * 0.4, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-  if (DIAG.effQuality !== 'eco') {
-    for (let i = 0; i < G.subTrail.length; i++) {
-      const tr = G.subTrail[i]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, (tr.life / 0.16) * 0.35);
-      ctx.translate(tr.x, tr.y); if (tr.flip) ctx.scale(-1, 1);
-      drawCharacterSprite(st.subHero.id, act, nowSec, 90, 90, false); ctx.restore();
-    }
-  }
+  ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, CH * 0.62 + 22, 22 - strideBob * 0.35, 5.5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.save(); ctx.translate(x, y);
-  const runSway = G.runTrans > 0 ? Math.sin(G.subStride) * 0.08 : 0;
+  const runSway = G.runTrans > 0 ? Math.sin(G.subStride) * 0.06 : 0;
   const b = 1 + Math.sin(nowSec * 4.8 + 1) * 0.02;
-  ctx.rotate(G.subTilt + runSway); ctx.scale((G.subFlip ? -1 : 1) * b, 2 - b);
+  ctx.rotate(G.subTilt + runSway); ctx.scale(b, 2 - b);
   drawCharacterSprite(st.subHero.id, act, nowSec, 94, 94, false);
   ctx.restore(); ctx.restore();
 }
@@ -2490,35 +2378,30 @@ function drawHero(nowSec) {
   const st = calcDerived(), h = st.active, baseGroundY = CH * 0.74 + 28;
   const isRun = G.runTrans > 0 || G.hMoveSpd > 65;
   const act = G.hT > 0 ? 'attack' : (isRun ? 'run' : 'idle');
-  const strideBob = (G.hPhase === 'idle' && isRun) ? Math.abs(Math.sin(G.hStride)) * 9.5 : (G.hPhase === 'idle' ? Math.sin(nowSec * 5.2) * 2.5 : 0);
-  const strideRock = (G.hPhase === 'idle' && isRun) ? Math.sin(G.hStride) * 0.085 : 0;
-  const strideSquash = (G.hPhase === 'idle' && isRun) ? Math.cos(G.hStride * 2) * 0.05 : 0;
+  const strideBob = (G.hPhase === 'idle' && isRun) ? Math.abs(Math.sin(G.hStride)) * 7.5 : (G.hPhase === 'idle' ? Math.sin(nowSec * 5.0) * 2.2 : 0);
+  const strideRock = (G.hPhase === 'idle' && isRun) ? Math.sin(G.hStride) * 0.065 : 0;
   const x = G.hx, y = G.hy - strideBob;
 
   ctx.save(); if (G.reviveT > 0) ctx.globalAlpha = 0.25;
-  const shScale = Math.max(0.45, 1 - Math.max(0, (CH * 0.72 - y)) / 110);
-  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(x, baseGroundY, 32 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
-  if (isGod()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 4, 42 + Math.sin(nowSec * 8) * 4, 14, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const rad = ctx.createRadialGradient(x, baseGroundY - 6, 4, x, baseGroundY - 6, 46);
-  rad.addColorStop(0, (isGod() ? '#fde047' : G.buffTimer > 0 ? '#f43f5e' : (h.aura || '#f97316')) + '66'); rad.addColorStop(1, 'transparent');
-  ctx.fillStyle = rad; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 6, 46, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  const shScale = Math.max(0.55, 1 - Math.max(0, (CH * 0.72 - y)) / 120);
+  ctx.fillStyle = 'rgba(0,0,0,0.52)'; ctx.beginPath(); ctx.ellipse(x, baseGroundY, 32 * shScale, 7.5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+  if (isGod()) { ctx.save(); ctx.strokeStyle = 'rgba(253,224,71,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, baseGroundY - 3, 38, 12, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
 
   if (DIAG.effQuality !== 'eco') {
     for (let i = 0; i < G.heroTrail.length; i++) {
-      const tr = G.heroTrail[i]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, (tr.life / 0.18) * 0.36);
-      ctx.translate(tr.x, tr.y); ctx.rotate(tr.tilt); if (tr.flip) ctx.scale(-1, 1);
+      const tr = G.heroTrail[i]; ctx.save(); ctx.globalAlpha = Math.max(0, (tr.life / 0.16) * 0.24);
+      ctx.translate(tr.x, tr.y); ctx.rotate(tr.tilt);
       drawCharacterSprite(h.id, act, nowSec, 122, 122, false); ctx.restore();
     }
   }
   ctx.save(); ctx.translate(x, y);
-  const b = 1 + Math.sin(nowSec * 5) * 0.02;
-  ctx.rotate(G.hTilt + G.hSpin + strideRock);
-  ctx.scale((G.hFlip ? -1 : 1) * (G.hSx + strideSquash) * b, (G.hSy - strideSquash) * (2 - b));
+  const b = 1 + Math.sin(nowSec * 5) * 0.018;
+  ctx.rotate(G.hTilt + strideRock);
+  ctx.scale(G.hSx * b, G.hSy * (2 - b));
   drawCharacterSprite(h.id, act, nowSec, 128, 128, G.heroHitFlash > 0);
   ctx.restore();
 
-  if (G.counterShieldT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 7; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.25, 1.25); ctx.stroke(); ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(x + 10, y - 8, 38, -1.2, 1.2); ctx.stroke(); ctx.restore(); }
+  if (G.counterShieldT > 0) { ctx.save(); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(x + 12, y - 8, 36, -1.1, 1.1); ctx.stroke(); ctx.restore(); }
   const hpPct = isGod() ? 1 : Math.max(0, Math.min(1, G.heroHp / st.maxHp));
   ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 26, baseGroundY + 5, 52, 5);
   ctx.fillStyle = isGod() ? '#fde047' : (hpPct > 0.35 ? '#4ade80' : '#ef4444'); ctx.fillRect(x - 26, baseGroundY + 5, 52 * hpPct, 5); ctx.restore();
@@ -2528,15 +2411,15 @@ function drawMonsters(nowSec) {
   G.mobs.forEach((m, idx) => {
     ctx.save(); ctx.globalAlpha = m.alpha;
     const isWalk = !m.dead && m.x > m.targetX + 3;
-    const stepBob = (m.dead || m.z < -1) ? 0 : Math.abs(Math.sin((isWalk ? m.walkPh : nowSec * 5.2 + idx))) * (isWalk ? (m.isBoss ? 7 : 9) : (m.isBoss ? 3 : 4.5));
-    const walkTilt = isWalk ? Math.sin(m.walkPh) * 0.09 : 0;
-    const x = m.x, y = m.y + (m.z || 0) - stepBob, sprite = loadImg(getMobImgUrl(m));
+    const stepBob = m.dead ? 0 : Math.abs(Math.sin((isWalk ? m.walkPh : nowSec * 5.2 + idx))) * (isWalk ? (m.isBoss ? 6 : 7.5) : (m.isBoss ? 2.5 : 3.5));
+    const walkTilt = isWalk ? Math.sin(m.walkPh) * 0.07 : 0;
+    const x = m.x, y = m.y - stepBob, sprite = loadImg(getMobImgUrl(m));
     if (sprite) {
-      const sz = m.isBoss ? 148 : 88, shScale = Math.max(0.45, 1 + (m.z || 0) / 140);
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(x, m.y + (m.isBoss ? 36 : 24), (m.isBoss ? 46 : 24) * shScale, (m.isBoss ? 10 : 6) * shScale, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(x, y); ctx.rotate(m.tilt + walkTilt); const b = 1 + Math.sin(nowSec * 4.5 + idx) * 0.025;
-      ctx.scale((1 - m.squash * 0.65) * b, (1 + m.squash * 0.75) * (2 - b)); ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz);
-      if (m.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.72; ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz); }
+      const sz = m.isBoss ? 148 : 88;
+      ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.beginPath(); ctx.ellipse(x, m.y + (m.isBoss ? 36 : 24), m.isBoss ? 46 : 24, m.isBoss ? 10 : 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(m.tilt + walkTilt); const b = 1 + Math.sin(nowSec * 4.5 + idx) * 0.022;
+      ctx.scale((1 - m.squash * 0.55) * b, (1 + m.squash * 0.6) * (2 - b)); ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz);
+      if (m.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(sprite, -sz * 0.5, -sz * 0.62, sz, sz); }
       ctx.restore();
       if (!m.dead && !m.isBoss) { const pct = Math.max(0, m.hp / m.maxHp); ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(x - 20, y - sz * 0.62 - 6, 40, 4.5); ctx.fillStyle = '#f87171'; ctx.fillRect(x - 20, y - sz * 0.62 - 6, 40 * pct, 4.5); }
     }
@@ -2544,37 +2427,48 @@ function drawMonsters(nowSec) {
   });
 }
 
-function glowLine(x1, y1, x2, y2, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w * 2.4; ctx.globalAlpha *= 0.38; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.75; ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.5); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-function drawCrescent(x, y, r, col, ang, flip, alpha) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (flip) ctx.scale(1, -1); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.75; ctx.beginPath(); ctx.arc(0, 0, r, -1.25, 1.25, false); ctx.arc(-r * 0.34, 0, r * 0.88, 1.05, -1.05, true); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.92; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, -1.05, 1.05, false); ctx.arc(-r * 0.22, 0, r * 0.86, 0.9, -0.9, true); ctx.closePath(); ctx.fill(); ctx.restore(); }
+// 俐落清透特效：移除爆白過曝大光球，不遮蓋角色與魔物
+function glowLine(x1, y1, x2, y2, col, w) {
+  ctx.strokeStyle = col; ctx.lineWidth = w * 1.8; ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.2, w * 0.55); ctx.globalAlpha = Math.min(0.85, ctx.globalAlpha * 1.9); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+function drawCrescent(x, y, r, col, ang, flip, alpha) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (flip) ctx.scale(1, -1);
+  ctx.strokeStyle = col; ctx.lineWidth = 4.5; ctx.globalAlpha = alpha * 0.72;
+  ctx.beginPath(); ctx.arc(0, 0, r, -1.05, 1.05, false); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.globalAlpha = alpha * 0.78;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.94, -0.85, 0.85, false); ctx.stroke();
+  ctx.restore();
+}
 
 function drawFx() {
-  G.projectiles.forEach(pr => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = pr.color; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(pr.x, pr.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(pr.x, pr.y, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
-  G.orbs.forEach(o => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = o.color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(o.x, o.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(o.x, o.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+  G.projectiles.forEach(pr => { ctx.save(); ctx.fillStyle = pr.color; ctx.globalAlpha = 0.65; ctx.beginPath(); ctx.arc(pr.x, pr.y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(pr.x, pr.y, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+  G.orbs.forEach(o => { ctx.save(); ctx.fillStyle = o.color; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(o.x, o.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(o.x, o.y, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
   G.fxList.forEach(fx => {
-    const p = 1 - fx.life / fx.maxLife, a = Math.max(0, 1 - p); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    if (fx.type === 'crescent') drawCrescent(fx.x, fx.y, fx.r * (0.85 + p * 0.35), fx.color, fx.ang + p * 0.5, fx.flip, a);
+    const p = 1 - fx.life / fx.maxLife, a = Math.max(0, 1 - p); ctx.save(); ctx.lineCap = 'round';
+    if (fx.type === 'crescent') drawCrescent(fx.x, fx.y, fx.r * (0.9 + p * 0.25), fx.color, fx.ang + p * 0.4, fx.flip, a);
     else if (fx.type === 'crossSlash') {
-      const len = 34 + p * 26; ctx.globalAlpha = a;
-      glowLine(fx.x - len, fx.y - len, fx.x + len, fx.y + len, fx.color, 5 * a);
-      glowLine(fx.x + len, fx.y - len, fx.x - len, fx.y + len, fx.color, 5 * a);
+      const len = 24 + p * 18; ctx.globalAlpha = a * 0.85;
+      glowLine(fx.x - len, fx.y - len, fx.x + len, fx.y + len, fx.color, 3.2 * a);
+      glowLine(fx.x + len, fx.y - len, fx.x - len, fx.y + len, fx.color, 3.2 * a);
     }
-    else if (fx.type === 'shockwave') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 5 * a; ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p + 12, (fx.maxR * p + 12) * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); }
-    else if (fx.type === 'whirl') { const cx = fx.x || (G.hx + 34), cy = fx.y || (CH * 0.68); drawCrescent(cx, cy, 38 + p * 44, fx.color, p * Math.PI * 5, false, a); drawCrescent(cx, cy, 32 + p * 38, '#ffffff', p * Math.PI * 5 + Math.PI, true, a * 0.8); }
-    else if (fx.type === 'jumpSlash') { drawCrescent(fx.x + 28, CH * 0.64, 48 + p * 44, fx.color, -0.5 + p * 1.1, false, a); ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.7; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(fx.x + 36, CH * 0.76, 20 + p * 72, 6 + p * 20, 0, 0, Math.PI * 2); ctx.stroke(); }
-    else if (fx.type === 'dashPierce') { const endX = G.heroX + CW * 0.64 * Math.min(1, p * 2.2); ctx.globalAlpha = a; glowLine(G.heroX, CH * 0.68, endX, CH * 0.68, fx.color, 7 * a); }
-    else if (fx.type === 'fireWave') { const wx = G.heroX + p * (CW * 0.82); drawCrescent(wx, CH * 0.68, 62, '#f97316', 0, false, a); }
-    else if (fx.type === 'lavaPillars') [0.45, 0.60, 0.75].forEach(r => { const h = Math.sin(p * Math.PI) * CH * 0.68; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.fillRect(CW * r - 18, CH * 0.78 - h, 36, h); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.9; ctx.fillRect(CW * r - 7, CH * 0.78 - h, 14, h); });
-    else if (fx.type === 'meteor') { const mx = CW * 0.60 - (1 - p) * 90, my = p * CH * 0.72; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(mx, my, 34 + p * 28, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(mx, my, 15 + p * 12, 0, Math.PI * 2); ctx.fill(); }
-    else if (fx.type === 'lightning') G.mobs.forEach(m => { const pts = [[m.x + 12, 0], [m.x - 16, CH * 0.25], [m.x + 14, CH * 0.48], [m.x, m.y]]; ctx.strokeStyle = fx.color; ctx.lineWidth = 11 * a; ctx.globalAlpha = a * 0.45; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5 * a; ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); });
-    else if (fx.type === 'swordRain') for (let i = 0; i < 7; i++) { const sx = CW * (0.36 + i * 0.08) + (1 - p) * 44, sy = p * CH * 0.78 - (i % 3) * 20; ctx.globalAlpha = a; glowLine(sx + 20, sy - 38, sx, sy, '#fde047', 3.2); }
-    else if (fx.type === 'buff') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 6 * a; ctx.beginPath(); ctx.arc(G.hx, G.hy, 18 + p * 68, 0, Math.PI * 2); ctx.stroke(); }
+    else if (fx.type === 'shockwave') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.65; ctx.lineWidth = 3 * a; ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p + 10, (fx.maxR * p + 10) * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); }
+    else if (fx.type === 'whirl') { const cx = fx.x || (G.hx + 34), cy = fx.y || (CH * 0.68); drawCrescent(cx, cy, 30 + p * 26, fx.color, p * Math.PI * 4, false, a * 0.85); drawCrescent(cx, cy, 24 + p * 20, '#ffffff', p * Math.PI * 4 + Math.PI, true, a * 0.65); }
+    else if (fx.type === 'jumpSlash') { drawCrescent(fx.x + 24, CH * 0.66, 36 + p * 28, fx.color, -0.45 + p * 1.0, false, a); ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.55; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.ellipse(fx.x + 30, CH * 0.76, 16 + p * 54, 5 + p * 15, 0, 0, Math.PI * 2); ctx.stroke(); }
+    else if (fx.type === 'dashPierce') { const endX = G.heroX + CW * 0.58 * Math.min(1, p * 2.2); ctx.globalAlpha = a * 0.85; glowLine(G.heroX, CH * 0.68, endX, CH * 0.68, fx.color, 4.5 * a); }
+    else if (fx.type === 'fireWave') { const wx = G.heroX + p * (CW * 0.78); drawCrescent(wx, CH * 0.68, 44, '#f97316', 0, false, a * 0.85); }
+    else if (fx.type === 'lavaPillars') [0.48, 0.62, 0.76].forEach(r => { const h = Math.sin(p * Math.PI) * CH * 0.48; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.45; ctx.fillRect(CW * r - 12, CH * 0.78 - h, 24, h); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.7; ctx.fillRect(CW * r - 4, CH * 0.78 - h, 8, h); });
+    else if (fx.type === 'meteor') { const mx = CW * 0.60 - (1 - p) * 80, my = p * CH * 0.72; ctx.fillStyle = '#f97316'; ctx.globalAlpha = a * 0.50; ctx.beginPath(); ctx.arc(mx, my, 24 + p * 18, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.globalAlpha = a * 0.8; ctx.beginPath(); ctx.arc(mx, my, 10 + p * 8, 0, Math.PI * 2); ctx.fill(); }
+    else if (fx.type === 'lightning') G.mobs.forEach(m => { const pts = [[m.x + 10, CH * 0.22], [m.x - 12, CH * 0.42], [m.x + 10, CH * 0.56], [m.x, m.y]]; ctx.strokeStyle = fx.color; ctx.lineWidth = 6 * a; ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2 * a; ctx.globalAlpha = a * 0.85; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1])); ctx.stroke(); });
+    else if (fx.type === 'swordRain') for (let i = 0; i < 6; i++) { const sx = CW * (0.40 + i * 0.08) + (1 - p) * 36, sy = CH * 0.30 + p * CH * 0.48 - (i % 3) * 14; ctx.globalAlpha = a * 0.85; glowLine(sx + 16, sy - 30, sx, sy, '#fde047', 2.4); }
+    else if (fx.type === 'buff') { ctx.strokeStyle = fx.color; ctx.globalAlpha = a * 0.65; ctx.lineWidth = 3.5 * a; ctx.beginPath(); ctx.ellipse(G.hx, CH * 0.75 + 20, 18 + p * 44, (18 + p * 44) * 0.32, 0, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
   });
-  G.particles.forEach(pt => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+  G.particles.forEach(pt => { ctx.save(); ctx.globalAlpha = Math.max(0, (pt.life / pt.maxLife) * 0.8); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
   G.floats.forEach(f => {
-    const prog = 1 - f.life / f.maxLife, pop = prog < 0.16 ? (0.65 + (prog / 0.16) * 0.48) : (prog < 0.32 ? 1.13 - ((prog - 0.16) / 0.16) * 0.13 : 1);
+    const prog = 1 - f.life / f.maxLife, pop = prog < 0.16 ? (0.75 + (prog / 0.16) * 0.35) : 1;
     ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (f.life / f.maxLife) * 1.6)); ctx.translate(f.x, f.y); ctx.scale(pop, pop);
-    ctx.font = `900 ${f.size}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = f.isCrit ? 3 : 2.1; ctx.strokeStyle = '#090d16'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
+    ctx.font = `900 ${f.size}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = f.isCrit ? 2.6 : 2.0; ctx.strokeStyle = '#090d16'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); ctx.restore();
   });
 }
 
@@ -2584,7 +2478,6 @@ function loop(ts) {
   if (!G.ready) { lastTs = ts; return; }
   const rawDt = Math.min(0.055, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
 
-  // 🩺 智慧幀率監測（自動辨識 iOS 低耗電 30Hz 鎖幀，不再誤判紅燈與狂跳掉幀數）
   DIAG.frameCnt++;
   const dropTh = DIAG.isPowerSave30 ? 0.058 : 0.044;
   if (rawDt > dropTh && !G.modalOpen) DIAG.dropFrames++;
@@ -2597,7 +2490,7 @@ function loop(ts) {
     if (G.isAdmin) {
       const fp = document.getElementById('fpsPill');
       if (fp) {
-        fp.textContent = DIAG.isPowerSave30 ? `🩺 ${DIAG.fps}Hz省電` : `🩺 ${DIAG.fps}FPS`;
+        fp.textContent = DIAG.isPowerSave30 ? `${DIAG.fps}Hz` : `${DIAG.fps}FPS`;
         fp.classList.toggle('warn', !DIAG.isPowerSave30 && DIAG.fps < 48 && DIAG.fps >= 30);
         fp.classList.toggle('bad', DIAG.fps < 22 || DIAG.errors.length > 0 || !DIAG.apiOk);
       }
@@ -2618,63 +2511,52 @@ function loop(ts) {
   if (G.buffTimer > 0) G.buffTimer = Math.max(0, G.buffTimer - dt);
   if (G.shakeT > 0) G.shakeT = Math.max(0, G.shakeT - dt);
   G.camZoom = damp(G.camZoom, 1, 9, dt);
-  if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
   for (let i = 0; i < 5; i++) if (G.skillCds[i] > 0) G.skillCds[i] = Math.max(0, G.skillCds[i] - simDt);
 
   compactArr(G.hitQueue, h => {
     h.delay -= simDt;
-    if (h.delay <= 0) { G.mobs.forEach(m => { if (!m.dead) damageMob(m, h.dmg, h.crit, true, '', h.launch || 0); }); return false; }
+    if (h.delay <= 0) { G.mobs.forEach(m => { if (!m.dead) damageMob(m, h.dmg, h.crit, true, ''); }); return false; }
     return true;
   });
 
   if (DIAG.effQuality !== 'eco' && !G.modalOpen) G.ambients.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; if (a.y < -8) { a.y = CH + 8; a.x = Math.random() * CW; } if (a.x < -8) a.x = CW + 8; });
 
-  // 主角 5 段動作位移與旋轉計算
-  const homeX = G.heroX, homeY = CH * 0.72; let targetX = homeX, targetY = homeY, targetTilt = Math.sin(nowSec * 3.5) * 0.03;
+  // 平穩自然的橫向移動與短跳攻擊
+  const homeX = G.heroX, homeY = CH * 0.72; let targetX = homeX, targetY = homeY, targetTilt = Math.sin(nowSec * 3.5) * 0.025;
   if (G.hT > 0) {
     G.hT = Math.max(0, G.hT - dt); const p = 1 - G.hT / Math.max(0.05, G.hDur);
-    if (G.hPhase === 'strike') { targetX = p < 0.55 ? G.hStrikeX : homeX; targetTilt = p < 0.18 ? -0.15 : (p < 0.58 ? 0.28 : -0.05); }
-    else if (G.hPhase === 'uppercut') { targetX = p < 0.6 ? G.hStrikeX : homeX; targetY = homeY - Math.sin(p * Math.PI) * 34; targetTilt = p < 0.45 ? -0.24 : 0.14; }
-    else if (G.hPhase === 'airSpin') { targetX = p < 0.72 ? G.hStrikeX : homeX; targetY = homeY - Math.sin(p * Math.PI) * 62; G.hSpin = p * Math.PI * 2; targetTilt = 0; }
-    else if (G.hPhase === 'blinkBack') { targetX = p < 0.62 ? G.hStrikeX : homeX; G.hFlip = p < 0.65; targetTilt = p < 0.6 ? -0.26 : 0.1; }
-    else if (G.hPhase === 'jump') { targetX = p < 0.78 ? G.hStrikeX + 14 : homeX; targetY = homeY - Math.sin(p * Math.PI) * 66; targetTilt = -0.18 + p * 0.52; if (G.hT === 0) { G.hSx = 1.22; G.hSy = 0.8; } }
-    else if (G.hPhase === 'dash') { targetX = p < 0.62 ? Math.min(CW * 0.70, G.hStrikeX + 64) : homeX; targetTilt = p < 0.6 ? 0.32 : -0.08; }
-    if (G.hT === 0) { G.hPhase = 'idle'; G.hSpin = 0; G.hFlip = false; }
+    if (G.hPhase === 'strike') { targetX = p < 0.55 ? G.hStrikeX : homeX; targetTilt = p < 0.2 ? -0.10 : (p < 0.58 ? 0.20 : -0.04); }
+    else if (G.hPhase === 'jump') { targetX = p < 0.75 ? G.hStrikeX + 10 : homeX; targetY = homeY - Math.sin(p * Math.PI) * 38; targetTilt = -0.10 + p * 0.30; }
+    else if (G.hPhase === 'dash') { targetX = p < 0.62 ? Math.min(CW * 0.62, G.hStrikeX + 36) : homeX; targetTilt = p < 0.6 ? 0.22 : -0.05; }
+    if (G.hT === 0) G.hPhase = 'idle';
   } else if (G.runTrans > 0) {
-    targetX = homeX + 20; targetTilt = 0.16;
-    G.hStride += dt * 19; G.subStride += dt * 19;
-    G.dustT += dt; if (G.dustT >= 0.075) { G.dustT = 0; addParticles(G.hx - 16, CH * 0.76 + 18, '#fbbf24', 3, 52); }
+    targetX = homeX + 18; targetTilt = 0.12;
+    G.hStride += dt * 18; G.subStride += dt * 18;
+    G.dustT += dt; if (G.dustT >= 0.09) { G.dustT = 0; addParticles(G.hx - 16, CH * 0.76 + 18, '#fbbf24', 2, 42); }
   }
 
-  const prevHx = G.hx, prevHy = G.hy; G.hx = damp(G.hx, targetX, 17, dt); G.hy = damp(G.hy, targetY, 17, dt);
+  const prevHx = G.hx, prevHy = G.hy; G.hx = damp(G.hx, targetX, 16, dt); G.hy = damp(G.hy, targetY, 16, dt);
   G.hMoveSpd = Math.hypot(G.hx - prevHx, G.hy - prevHy) / dt;
-  if (G.hMoveSpd > 65 && G.runTrans <= 0) G.hStride += dt * 16;
-  G.hTilt = damp(G.hTilt, targetTilt, 16, dt); G.hSx = damp(G.hSx, 1, 13, dt); G.hSy = damp(G.hSy, 1, 13, dt);
-  if (DIAG.effQuality !== 'eco' && !G.modalOpen && G.hMoveSpd > 145) { G.heroTrail.push({ x: G.hx, y: G.hy, tilt: G.hTilt + G.hSpin, flip: G.hFlip, life: 0.18 }); if (G.heroTrail.length > 4) G.heroTrail.shift(); }
+  if (G.hMoveSpd > 65 && G.runTrans <= 0) G.hStride += dt * 15;
+  G.hTilt = damp(G.hTilt, targetTilt, 15, dt); G.hSx = damp(G.hSx, 1, 13, dt); G.hSy = damp(G.hSy, 1, 13, dt);
+  if (DIAG.effQuality !== 'eco' && !G.modalOpen && G.hMoveSpd > 160) { G.heroTrail.push({ x: G.hx, y: G.hy, tilt: G.hTilt, life: 0.16 }); if (G.heroTrail.length > 3) G.heroTrail.shift(); }
   compactArr(G.heroTrail, tr => { tr.life -= dt; return tr.life > 0; });
 
-  // 援護女武神躍擊與敵後夾擊位移
   const subHomeX = Math.max(36, G.heroX - 54), subHomeY = CH * 0.58;
-  const prevSx = G.subX;
   if (G.subT > 0) {
     G.subT = Math.max(0, G.subT - dt); const sp = 1 - G.subT / Math.max(0.05, G.subDur);
-    G.subX = damp(G.subX, sp < 0.6 ? G.subStrikeX : subHomeX, 16, dt);
-    G.subY = damp(G.subY, subHomeY - Math.sin(sp * Math.PI) * 34, 16, dt);
-    G.subTilt = damp(G.subTilt, sp < 0.55 ? (G.subFlip ? -0.24 : 0.24) : 0, 16, dt);
-    G.subStride += dt * 16;
-    if (G.subT === 0) { G.subPhase = 'idle'; G.subFlip = false; }
+    G.subX = damp(G.subX, sp < 0.58 ? G.subStrikeX : subHomeX, 15, dt);
+    G.subY = damp(G.subY, subHomeY - Math.sin(sp * Math.PI) * 18, 15, dt);
+    G.subTilt = damp(G.subTilt, sp < 0.55 ? 0.18 : 0, 14, dt);
+    G.subStride += dt * 14;
   } else {
-    G.subX = damp(G.subX, G.runTrans > 0 ? subHomeX + 16 : subHomeX, 10, dt);
+    G.subX = damp(G.subX, G.runTrans > 0 ? subHomeX + 14 : subHomeX, 10, dt);
     G.subY = damp(G.subY, subHomeY, 12, dt);
-    G.subTilt = damp(G.subTilt, G.runTrans > 0 ? 0.14 : 0, 12, dt);
+    G.subTilt = damp(G.subTilt, G.runTrans > 0 ? 0.10 : 0, 12, dt);
   }
-  if (DIAG.effQuality !== 'eco' && !G.modalOpen && Math.abs(G.subX - prevSx) / dt > 120) {
-    G.subTrail.push({ x: G.subX, y: G.subY, flip: G.subFlip, life: 0.16 }); if (G.subTrail.length > 3) G.subTrail.shift();
-  }
-  compactArr(G.subTrail, tr => { tr.life -= dt; return tr.life > 0; });
 
   G.petX = damp(G.petX, Math.max(22, G.subX - 24), 6.5, dt); G.petY = damp(G.petY, Math.max(66, G.subY - 34), 6.5, dt);
-  if (DIAG.effQuality !== 'eco' && !G.modalOpen && Math.random() < 0.35) { G.petTrail.push({ x: G.petX, y: G.petY + Math.sin(nowSec * 5.2) * 5 }); if (G.petTrail.length > 5) G.petTrail.shift(); }
+  if (DIAG.effQuality !== 'eco' && !G.modalOpen && Math.random() < 0.35) { G.petTrail.push({ x: G.petX, y: G.petY + Math.sin(nowSec * 5.2) * 4 }); if (G.petTrail.length > 4) G.petTrail.shift(); }
 
   if (G.autoChest) { G.autoChestTimer += dt; if (G.autoChestTimer >= 0.45) { G.autoChestTimer = 0; executeOpenChest(true); } }
   if (G.autoBoss && G.data.bossFarmMode && !G.dungeon && G.reviveT <= 0) { G.autoBossCd += dt; if (G.autoBossCd >= 10) { G.autoBossCd = 0; triggerBossNow(); } }
@@ -2689,8 +2571,7 @@ function loop(ts) {
     if (G.bossTimeLeft <= 0) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('⏱️ 討伐超時！'); spawnWave(); }
   }
 
-  const speedMult = (1 + (G.frenzy / 100) * 3.0) * (G.turbo ? 1.6 : 1.0);
-  updateSpeedAndCombo(speedMult);
+  const speedMult = (1 + (G.frenzy / 100) * 2.5) * (G.turbo ? 1.6 : 1.0);
   if (G.reviveT <= 0) G.heroHp = isGod() ? st.maxHp : Math.min(st.maxHp, G.heroHp + st.pet.healSec * st.petLv * dt);
 
   if (G.reviveT > 0) { G.reviveT -= dt; if (G.reviveT <= 0) { G.heroHp = st.maxHp; spawnWave(); } }
@@ -2698,25 +2579,20 @@ function loop(ts) {
     let anyAlive = false; const maxMobX = CW - 54;
     G.mobs.forEach(m => {
       if (m.hitFlash > 0) m.hitFlash -= dt; m.squash = damp(m.squash, 0, 14, dt);
-      // 浮空擊飛重力落地物理
-      if (m.z < 0 || m.vz < 0) {
-        m.z += m.vz * dt; m.vz += 760 * dt;
-        if (m.z >= 0) { m.z = 0; m.vz = 0; m.squash = 0.28; }
-      }
-      if (m.dead) { m.x = Math.min(CW + 20, m.x + m.velX * dt); m.velX *= Math.pow(0.05, dt); m.tilt += 4.2 * dt; m.alpha = Math.max(0, m.alpha - dt * 3.0); return; }
+      if (m.dead) { m.x = Math.min(CW + 20, m.x + m.velX * dt); m.velX *= Math.pow(0.05, dt); m.tilt += 3.6 * dt; m.alpha = Math.max(0, m.alpha - dt * 3.2); return; }
       anyAlive = true;
       if (Math.abs(m.velX) > 1) { m.x = Math.min(maxMobX, m.x + m.velX * dt); m.velX *= Math.pow(0.0015, dt); }
       m.tilt = damp(m.tilt, 0, 12, dt);
-      if (m.x > m.targetX + 2) { m.x = damp(m.x, m.targetX, 6.2, dt); m.walkPh = (m.walkPh || 0) + dt * 14; }
+      if (m.x > m.targetX + 2) { m.x = damp(m.x, m.targetX, 6.2, dt); m.walkPh = (m.walkPh || 0) + dt * 13; }
       else {
         m.atkT -= simDt;
         if (m.atkT <= 0) {
-          m.atkT = m.isBoss ? 1.55 : 2.15; m.velX -= 80;
-          if (isGod()) { G.counterShieldT = 0.28; addFloat(G.hx, G.hy - 22, '🛡️無敵', '#fde047', 11.5, true); }
-          else if (Math.random() < st.counterRate) { G.counterShieldT = 0.35; playSfx('counter'); damageMob(m, st.atk * 1.45, st.critRate, true, 'COUNTER', 0); }
+          m.atkT = m.isBoss ? 1.55 : 2.15; m.velX -= 65;
+          if (isGod()) { G.counterShieldT = 0.24; addFloat(G.hx, G.hy - 12, '🛡️無敵', '#fde047', 11, true); }
+          else if (Math.random() < st.counterRate) { G.counterShieldT = 0.30; playSfx('counter'); damageMob(m, st.atk * 1.45, st.critRate, true, 'COUNTER'); }
           else {
             const dmg = Math.max(1, Math.round(m.atk * (0.85 + Math.random() * 0.3)));
-            G.heroHp = Math.max(0, G.heroHp - dmg); G.heroHitFlash = 0.12; addFloat(G.hx, G.hy - 20, `-${fmt(dmg)}`, '#fca5a5', 11, false);
+            G.heroHp = Math.max(0, G.heroHp - dmg); G.heroHitFlash = 0.11; addFloat(G.hx, G.hy - 12, `-${fmt(dmg)}`, '#fca5a5', 11, false);
             if (G.heroHp <= 0) { if (G.dungeon) { finishDungeon(false); return; } if (G.data.wave === 5) { G.data.bossFarmMode = true; G.data.wave = 1; showToast('💀 BOSS 太強！先強化再戰'); } G.reviveT = 2.0; syncCloud(false); }
           }
         }
@@ -2726,21 +2602,20 @@ function loop(ts) {
       G.scrollX += 24 * simDt;
       if (G.autoSkill) { for (let i = 0; i < 5; i++) if (G.skillCds[i] <= 0) { castSkill(i); break; } }
       G.heroAtb += (1 / 0.90) * st.aspd * speedMult * dt; if (G.heroAtb >= 1) { G.heroAtb = Math.min(0.35, G.heroAtb - 1); performBasicAttack(); }
-      if (st.subHero) { G.subAtkCd -= dt * speedMult; if (G.subAtkCd <= 0) { G.subAtkCd = 1.45; performSubAttack(false); } }
+      if (st.subHero) { G.subAtkCd -= dt * speedMult; if (G.subAtkCd <= 0) { G.subAtkCd = 1.45; performSubAttack(); } }
       G.petAtkT += simDt; if (G.petAtkT >= 1.5) { G.petAtkT = 0; const target = G.mobs.find(m => !m.dead); if (target) { G.projectiles.push({ x: G.petX + 8, y: G.petY, target, color: st.pet.color, dmg: Math.round(st.atk * (0.45 + st.petLv * 0.08)) }); playSfx('pet'); } }
     } else {
-      G.scrollX += 310 * simDt; G.runTrans += simDt;
-      if (G.runTrans >= (G.dungeon ? 0.28 : 0.52)) { G.runTrans = 0; if (G.dungeon) spawnDungeonWave(); else { G.data.wave = !G.data.bossFarmMode ? (G.data.wave >= 5 ? 1 : G.data.wave + 1) : (G.data.wave % 4) + 1; G.heroHp = Math.min(st.maxHp, G.heroHp + Math.round(st.maxHp * 0.25)); spawnWave(); } }
+      G.scrollX += 290 * simDt; G.runTrans += simDt;
+      if (G.runTrans >= (G.dungeon ? 0.26 : 0.48)) { G.runTrans = 0; if (G.dungeon) spawnDungeonWave(); else { G.data.wave = !G.data.bossFarmMode ? (G.data.wave >= 5 ? 1 : G.data.wave + 1) : (G.data.wave % 4) + 1; G.heroHp = Math.min(st.maxHp, G.heroHp + Math.round(st.maxHp * 0.25)); spawnWave(); } }
     }
   }
 
-  compactArr(G.projectiles, pr => { const dx = pr.target.x - pr.x, dy = (pr.target.y - 10) - pr.y, dist = Math.hypot(dx, dy); if (dist < 14 || pr.target.dead) { if (!pr.target.dead) damageMob(pr.target, pr.dmg, st.critRate * 0.5, false, '', 0); addParticles(pr.x, pr.y, pr.color, 4, 70); return false; } pr.x += (dx / dist) * 380 * dt; pr.y += (dy / dist) * 380 * dt; return true; });
+  compactArr(G.projectiles, pr => { const dx = pr.target.x - pr.x, dy = (pr.target.y - 10) - pr.y, dist = Math.hypot(dx, dy); if (dist < 14 || pr.target.dead) { if (!pr.target.dead) damageMob(pr.target, pr.dmg, st.critRate * 0.5, false, ''); addParticles(pr.x, pr.y, pr.color, 3, 60); return false; } pr.x += (dx / dist) * 380 * dt; pr.y += (dy / dist) * 380 * dt; return true; });
   compactArr(G.orbs, o => { o.t += dt * 2.5; o.x = damp(o.x, o.tx, 8, dt); o.y = damp(o.y, o.ty, 8, dt); return o.t < 0.7; });
   compactArr(G.fxList, f => { f.life -= dt; return f.life > 0; });
-  compactArr(G.particles, p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 195 * dt; p.life -= dt; return p.life > 0; });
-  compactArr(G.floats, f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.life -= dt; return f.life > 0; });
+  compactArr(G.particles, p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 170 * dt; p.life -= dt; return p.life > 0; });
+  compactArr(G.floats, f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 65 * dt; f.life -= dt; return f.life > 0; });
 
-  // 開啟任何彈窗時暫停背景 Canvas 繪製（掛機計算照跑），徹底釋放 iOS GPU 讓互動與介面絲滑不卡！
   if (!G.modalOpen) renderCanvasFrame(nowSec);
   updateSkillCdUI();
   if ((G.uiDirty || G.gearDirty) && ts - G.lastUiMs >= 120) { G.lastUiMs = ts; renderAllUI(G.gearDirty); G.uiDirty = false; }
@@ -2755,18 +2630,17 @@ function renderCanvasFrame(nowSec) {
   ctx.restore();
 }
 
+// 點擊戰場畫面只加速攻擊，徹底移除誤觸打開互動視窗！
 document.getElementById('stageWrap').addEventListener('pointerdown', e => {
   if (!G.ready) return;
   initAudio();
   if (e.target !== canvas) return;
   const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  if (Math.hypot(mx - G.hx, my - (G.hy - 14)) < 54) { openInteractModal(G.data.activeHero); return; }
-  if (G.subHero && Math.hypot(mx - G.subX, my - (G.subY - 8)) < 42) { openInteractModal(G.subHero); return; }
   G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34;
-  addParticles(mx, my, '#fde047', 5, 100);
+  addParticles(mx, my, '#fde047', 4, 85);
 });
 // ========== 第 3 段請直接接貼在下方 ==========
-// ================= 8. 高效快取 UI 渲染（全面防呆） =================
+// ================= 8. 高效快取 UI 渲染（極簡無重疊） =================
 let renderedStyle = '';
 function buildSkillBarDOM(style) {
   const bar = document.getElementById('skillBar'); if (!bar) return;
@@ -2797,39 +2671,14 @@ function updateSkillCdUI() {
 }
 function toggleAutoSkill() { G.autoSkill = !G.autoSkill; const b = document.getElementById('autoBtn'); if (b) { b.classList.toggle('on', G.autoSkill); b.innerHTML = G.autoSkill ? 'AUTO<br>開啟' : 'AUTO<br>關閉'; } }
 
-let lastSpeedTxt = '', lastComboVal = -1;
-function updateSpeedAndCombo(mult) {
-  const txt = mult >= 3.2 ? `⚡ 極速 ${mult.toFixed(1)}x` : mult >= 1.6 ? `🔥 加速 ${mult.toFixed(1)}x` : `AUTO ${mult.toFixed(1)}x`;
-  if (txt !== lastSpeedTxt) {
-    lastSpeedTxt = txt;
-    const p = document.getElementById('speedPill');
-    if (p) { p.textContent = txt; p.classList.toggle('max', mult >= 3.2); p.classList.toggle('hot', mult >= 1.6 && mult < 3.2); }
-  }
-  if (G.combo !== lastComboVal) {
-    lastComboVal = G.combo;
-    const cb = document.getElementById('comboBox'), cn = document.getElementById('comboNum');
-    if (cb) cb.classList.toggle('show', G.combo >= 2);
-    if (cn && G.combo >= 2) cn.textContent = G.combo;
-  }
-}
-
 function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 function setDot(id, on) { const el = document.getElementById(id); if (el) el.classList.toggle('show', !!on); }
 
 function renderAllUI(forceGear = true) {
   const d = G.data; if (!d) return;
-  const st = calcDerived(), inf = isInf(), god = isGod();
+  const st = calcDerived(), inf = isInf();
   if (renderedStyle !== st.active.style) buildSkillBarDOM(st.active.style);
   for (let i = 0; i < 5; i++) { const dom = G.skillDom[i]; if (dom && dom.lv) dom.lv.textContent = 'L' + ((d.skillLv && d.skillLv[i]) || 1); }
-
-  if (G.lastCp > 0 && st.cp > G.lastCp) {
-    const deltaEl = document.getElementById('cpDelta');
-    if (deltaEl) {
-      deltaEl.textContent = `▲ 戰力 +${fmt(st.cp - G.lastCp)}`; deltaEl.classList.add('show');
-      clearTimeout(renderAllUI._cpT); renderAllUI._cpT = setTimeout(() => deltaEl.classList.remove('show'), 1600);
-    }
-  }
-  G.lastCp = st.cp;
 
   setTxt('pSrvBtn', d.serverId || 'S1');
   setTxt('pName', d.name);
@@ -2840,9 +2689,6 @@ function renderAllUI(forceGear = true) {
   setTxt('pDia', inf ? '∞' : fmt(d.diamonds));
   setTxt('pStone', inf ? '∞' : fmt(d.awakeningStones || 0));
   ['pillGold', 'pillDia', 'pillStone'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('inf', inf); });
-  const bg = document.getElementById('badgeGod'), bi = document.getElementById('badgeInf');
-  if (bg) bg.style.display = god ? 'inline-block' : 'none';
-  if (bi) bi.style.display = inf ? 'inline-block' : 'none';
   const ef = document.getElementById('expFill'); if (ef) ef.style.width = Math.min(100, (d.exp / expNeeded(d.lv)) * 100) + '%';
 
   const heroKey = st.active.id + '_' + (st.subHero ? st.subHero.id : '');
@@ -2855,7 +2701,7 @@ function renderAllUI(forceGear = true) {
     if (hmIco) hmIco.innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
     if (subEl) { if (st.subHero && isValidImgUrl(HERO_IMG_MAP[st.subHero.id])) { subEl.innerHTML = `<img class="art-thumb" src="${HERO_IMG_MAP[st.subHero.id]}" alt="">`; subEl.style.display = 'block'; } else subEl.style.display = 'none'; }
     if (hmName) { hmName.textContent = st.active.name; hmName.style.color = RARITY[st.active.r].color; }
-    setTxt('hmStyle', st.subHero ? `💖${st.subHero.name}` : '💖點我互動');
+    setTxt('hmStyle', st.subHero ? `💖${st.subHero.name}` : '點擊切換陣容');
   }
   setTxt('hmStar', '★' + st.activeStar);
 
@@ -3030,7 +2876,7 @@ async function startPvpBattle(targetUid, isFriendly) {
   const res = await callApi('pvpBattle', { targetUid, friendly: !!isFriendly });
   if (!res || !res.ok) { G.pvpBusy = false; showToast(res ? res.error : '❌ 開戰失敗'); return; }
   if (res.state) { G.data = res.state; G.gearDirty = true; renderAllUI(false); }
-  if (!isFriendly) clearSocialCache(); // 排位結算後更新最新積分與榜單
+  if (!isFriendly) clearSocialCache();
 
   closeModals(); G.pvpBusy = true; G.modalOpen = true;
   const modal = document.getElementById('pvpBattleModal');
@@ -3192,15 +3038,15 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
   renderLeaderboardData(res, boardType);
 }
 
-// ================= 12. 🩺 管理員系統體檢中心（自動辨識 iOS 30Hz 低耗電鎖幀） =================
+// ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v56', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v57', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
 function diagOptimizeNow() {
-  G.particles.length = 0; G.floats.length = 0; G.fxList.length = 0; G.heroTrail.length = 0; G.subTrail.length = 0; G.petTrail.length = 0;
+  G.particles.length = 0; G.floats.length = 0; G.fxList.length = 0; G.heroTrail.length = 0; G.petTrail.length = 0;
   DIAG.dropFrames = 0; DIAG.errors.length = 0;
   if (!DIAG.isPowerSave30 && DIAG.fps < 48) { DIAG.quality = 'eco'; DIAG.effQuality = 'eco'; resizeCanvas(); }
   runFullDiagnostics(); showToast('🧹 已清理特效快取！');
@@ -3213,14 +3059,14 @@ function runFullDiagnostics() {
   const apiStatus = (!apiUrlOk || !DIAG.apiOk) ? 'err' : (DIAG.lastPingMs <= 4000 ? 'ok' : 'warn');
   const fpsStatus = DIAG.isPowerSave30 ? 'ok' : (DIAG.fps >= 48 ? 'ok' : DIAG.fps >= 30 ? 'warn' : 'err');
   const fpsDetail = DIAG.isPowerSave30
-    ? `${DIAG.fps} FPS（偵測到手機低耗電鎖定 30Hz，關閉省電即可滿幀 60FPS）`
+    ? `${DIAG.fps} FPS（手機低耗電鎖定 30Hz，關閉省電即可滿幀 60FPS）`
     : `${DIAG.fps} FPS（掉幀 ${DIAG.dropFrames}｜畫質：${DIAG.effQuality === 'eco' ? '極速' : '高清'}）`;
 
   const checks = [
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 已啟用 30s 瞬開快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '5段連招'}` },
+    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -3228,12 +3074,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">${DIAG.mp4Ready ? 'MP4' : '連招'}</div><div class="diag-lbl">動作</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.7</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V5.6 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V5.7 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
@@ -3746,8 +3592,8 @@ window.onload = async () => {
     G.turbo = localStorage.getItem('valk_turbo_' + UID) === '1';
   } catch (e) {}
   const ab = document.getElementById('autoBossPill'), tb = document.getElementById('turboPill');
-  if (ab) { ab.classList.toggle('on', G.autoBoss); ab.textContent = G.autoBoss ? '🔥 自動打王:開' : '自動打王:關'; }
-  if (tb) { tb.classList.toggle('spd-on', G.turbo); tb.textContent = G.turbo ? '⚡ 2倍極速' : '⚡ 1倍速'; }
+  if (ab) { ab.classList.toggle('on', G.autoBoss); ab.textContent = G.autoBoss ? '自動王:開' : '自動王:關'; }
+  if (tb) { tb.classList.toggle('spd-on', G.turbo); tb.textContent = G.turbo ? '⚡2倍' : '⚡1倍'; }
 
   const res = await callApi('getGameV4', { displayName: DISPLAY_NAME });
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 載入存檔失敗'); return; }
@@ -3770,7 +3616,7 @@ window.onload = async () => {
   if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
 
   resolveSubHero();
-  G.heroHp = calcDerived().maxHp; G.lastCp = calcDerived().cp;
+  G.heroHp = calcDerived().maxHp;
   G.hx = G.heroX; G.hy = CH * 0.72; G.subX = Math.max(36, G.heroX - 54); G.subY = CH * 0.58;
   G.petX = Math.max(22, G.subX - 24); G.petY = Math.max(66, G.subY - 34);
   G.lastSyncMs = Date.now(); G.ready = true;
