@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>⚔️ 緋紅女武神 RPG V5.3</title>
+  <title>⚔️ 緋紅女武神 RPG</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
@@ -48,6 +48,7 @@
     .curr-pill { background: rgba(9, 13, 24, 0.92); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 99px; padding: 2px 5px; font-size: 9.5px; font-weight: 800; display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .curr-pill.inf { border-color: #fde047; box-shadow: 0 0 6px rgba(253, 224, 71, 0.45); }
     .mini-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.28); background: #1e293b; color: #e2e8f0; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    /* 管理員專屬按鈕預設完全隱藏，非管理員載入後直接銷毀 DOM */
     .gm-btn { display: none; background: linear-gradient(135deg, #f43f5e, #b91c1c); border-color: #fde047; color: #fef08a; font-weight: 900; font-size: 9.5px; width: auto; padding: 0 5px; box-shadow: 0 0 8px rgba(244, 63, 94, 0.65); }
 
     /* 1.5 全服輪播跑馬燈 */
@@ -71,30 +72,32 @@
     .speed-pill.hot { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.9); }
     .speed-pill.max { border-color: #fde047; color: #fef08a; background: linear-gradient(90deg, #dc2626, #ea580c); }
 
-    .fps-pill { background: rgba(6, 78, 59, 0.88); border: 1px solid #34d399; color: #a7f3d0; border-radius: 99px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 3px; }
+    /* 🩺 系統體檢膠囊：預設完全隱藏，僅管理員顯示 */
+    .fps-pill { display: none; background: rgba(6, 78, 59, 0.88); border: 1px solid #34d399; color: #a7f3d0; border-radius: 99px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; align-items: center; gap: 3px; }
     .fps-pill.warn { background: rgba(146, 64, 14, 0.9); border-color: #fbbf24; color: #fef08a; }
     .fps-pill.bad { background: rgba(153, 27, 27, 0.92); border-color: #f87171; color: #fecaca; animation: pulse 1s infinite; }
 
-    .mode-badges { position: absolute; left: 54px; top: 54px; z-index: 7; pointer-events: none; display: flex; gap: 4px; flex-wrap: wrap; }
+    .mode-badges { position: absolute; left: 52px; top: 54px; z-index: 7; pointer-events: none; display: flex; gap: 4px; flex-wrap: wrap; }
     .mode-tag { display: none; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; border: 1px solid #fde047; color: #fef08a; box-shadow: 0 2px 8px rgba(0,0,0,0.65); }
     .mode-tag.god { background: linear-gradient(90deg, #b91c1c, #ea580c); }
     .mode-tag.inf { background: linear-gradient(90deg, #7e22ce, #2563eb); }
 
-    .cp-delta { position: absolute; left: 54px; top: 32px; z-index: 12; pointer-events: none; background: rgba(6, 78, 59, 0.92); border: 1px solid #4ade80; border-radius: 99px; padding: 2px 8px; font-size: 10px; font-weight: 900; color: #86efac; opacity: 0; transform: translateY(4px); transition: opacity 0.22s, transform 0.22s; white-space: nowrap; }
+    .cp-delta { position: absolute; left: 52px; top: 32px; z-index: 12; pointer-events: none; background: rgba(6, 78, 59, 0.92); border: 1px solid #4ade80; border-radius: 99px; padding: 2px 8px; font-size: 10px; font-weight: 900; color: #86efac; opacity: 0; transform: translateY(4px); transition: opacity 0.22s, transform 0.22s; white-space: nowrap; }
     .cp-delta.show { opacity: 1; transform: translateY(0); }
 
-    .ctrl-pills { position: absolute; top: 30px; right: 52px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .ctrl-pills { position: absolute; top: 30px; right: 50px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .ctrl-pill { background: rgba(15, 23, 42, 0.84); border: 1px solid #475569; color: #94a3b8; border-radius: 99px; padding: 2px 8px; font-size: 9.5px; font-weight: 900; cursor: pointer; }
     .ctrl-pill.on { background: rgba(185, 28, 28, 0.9); border-color: #fde047; color: #fef08a; }
     .ctrl-pill.spd-on { background: linear-gradient(90deg, #0284c7, #7c3aed); border-color: #7dd3fc; color: #fff; }
 
-    .side-dock { position: absolute; top: 32px; z-index: 7; display: flex; flex-direction: column; gap: 5px; }
+    .side-dock { position: absolute; top: 32px; z-index: 7; display: flex; flex-direction: column; gap: 4px; }
     .side-dock.left { left: 6px; }
     .side-dock.right { right: 6px; }
-    .side-btn { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.4); background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(4px); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; padding: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.5); }
+    .side-btn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.4); background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; padding: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.5); }
     .side-btn:active { transform: scale(0.92); }
-    .side-btn .si { font-size: 14px; line-height: 1; }
+    .side-btn .si { font-size: 13.5px; line-height: 1; }
     .side-btn .sl { font-size: 8px; font-weight: 900; margin-top: 1px; color: #fef08a; }
+    .side-btn.pk { border-color: #fb923c; background: linear-gradient(160deg, rgba(185,28,28,0.92), rgba(15,23,42,0.92)); box-shadow: 0 0 10px rgba(239,68,68,0.45); }
     .side-btn.vip { border-color: #f43f5e; background: linear-gradient(160deg, rgba(136,19,55,0.9), rgba(15,23,42,0.92)); }
     .side-btn.pink { border-color: #f472b6; background: linear-gradient(160deg, rgba(131,24,67,0.9), rgba(15,23,42,0.92)); }
 
@@ -111,7 +114,7 @@
     @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
     @keyframes pulseCenter { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.06)} }
 
-    .combo-box { position: absolute; right: 52px; top: 82px; pointer-events: none; text-align: right; opacity: 0; transition: opacity 0.2s; z-index: 5; }
+    .combo-box { position: absolute; right: 50px; top: 82px; pointer-events: none; text-align: right; opacity: 0; transition: opacity 0.2s; z-index: 5; }
     .combo-box.show { opacity: 1; }
     .combo-num { font-size: 24px; font-weight: 900; font-style: italic; color: #fde047; -webkit-text-stroke: 1.3px #9a3412; line-height: 1; text-shadow: 0 3px 10px rgba(0,0,0,0.9); }
     .combo-lbl { font-size: 9px; font-weight: 900; color: #fb923c; letter-spacing: 1.3px; }
@@ -198,18 +201,18 @@
     .modal.open { display: flex; }
     .modal.center { align-items: center; padding: 14px; }
     .sheet { width: 100%; max-width: 480px; max-height: 87vh; overflow-y: auto; background: linear-gradient(180deg, #172038, #0b101d); border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55); padding: 13px 13px 22px; animation: sheetUp 0.18s ease-out; }
-    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 84vh; }
+    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 85vh; }
     @keyframes sheetUp { from{transform:translateY(24px);opacity:0.4} to{transform:translateY(0);opacity:1} }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
     .sheet-title { font-size: 15px; font-weight: 900; color: #fef08a; }
     .close-btn { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 5px 11px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
 
-    .tab-bar { display: flex; gap: 5px; margin-bottom: 10px; }
-    .tab-btn { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 9px; padding: 7px 3px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 9px; }
+    .tab-btn { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 9px; padding: 7px 2px; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border-color: #60a5fa; }
 
     .up-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 11px; padding: 9px 10px; margin-bottom: 7px; }
-    .up-btn { background: linear-gradient(180deg, #fde047, #d97706); color: #1c1917; border: none; border-radius: 8px; padding: 7px 10px; font-weight: 900; font-size: 11px; box-shadow: 0 3px 0 #92400e; cursor: pointer; min-width: 74px; flex-shrink: 0; }
+    .up-btn { background: linear-gradient(180deg, #fde047, #d97706); color: #1c1917; border: none; border-radius: 8px; padding: 7px 10px; font-weight: 900; font-size: 11px; box-shadow: 0 3px 0 #92400e; cursor: pointer; min-width: 70px; flex-shrink: 0; }
     .up-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: default; }
     .up-btn.danger { background: linear-gradient(180deg, #f43f5e, #be123c); color: #fff; box-shadow: 0 3px 0 #881337; }
     .up-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
@@ -221,11 +224,48 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
+    /* 🏆 商業標準前三名頒獎台（Podium） */
+    .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin-bottom: 10px; padding-top: 8px; }
+    .pod-card {
+      background: linear-gradient(180deg, rgba(30,41,59,0.95), rgba(9,13,24,0.95));
+      border: 1.5px solid #475569; border-radius: 12px; padding: 7px 5px 8px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative;
+    }
+    .pod-card.r1 { border-color: #fde047; background: linear-gradient(180deg, #451a03, #0f172a); padding-top: 10px; box-shadow: 0 0 18px rgba(253,224,71,0.3); }
+    .pod-card.r2 { border-color: #cbd5e1; background: linear-gradient(180deg, #1e293b, #0f172a); }
+    .pod-card.r3 { border-color: #fb923c; background: linear-gradient(180deg, #431407, #0f172a); }
+    .pod-crown { font-size: 15px; line-height: 1; }
+    .pod-av { width: 44px; height: 44px; border-radius: 12px; overflow: hidden; border: 2px solid #fde047; background: #0f172a; }
+    .pod-card.r1 .pod-av { width: 52px; height: 52px; }
+    .pod-name { font-size: 11px; font-weight: 900; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod-val { font-size: 11px; font-weight: 900; color: #fde047; }
+    .pod-pk { margin-top: 2px; background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; }
+
+    /* ⚔️ PK 競技場實戰對決舞台 */
+    .pvp-stage {
+      position: relative; height: 196px; border-radius: 14px; overflow: hidden; margin-bottom: 9px;
+      background: radial-gradient(circle at 50% 35%, #450a0a 0%, #172038 55%, #070a12 100%);
+      border: 2px solid #f43f5e; display: grid; grid-template-columns: 1fr 38px 1fr; align-items: center; padding: 10px 8px;
+    }
+    .pvp-side { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; transition: transform 0.16s ease; }
+    .pvp-side.lunge-r { transform: translateX(34px) scale(1.08); }
+    .pvp-side.lunge-l { transform: translateX(-34px) scale(1.08); }
+    .pvp-side.hit { animation: pvpHit 0.25s ease; }
+    @keyframes pvpHit { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px);filter:brightness(1.8)} 75%{transform:translateX(8px)} }
+    .pvp-art { width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 5px 12px rgba(0,0,0,0.9)); }
+    .pvp-art.flip { transform: scaleX(-1); }
+    .pvp-hp-wrap { width: 100%; height: 9px; background: rgba(0,0,0,0.75); border: 1px solid #475569; border-radius: 99px; overflow: hidden; }
+    .pvp-hp-fill { height: 100%; width: 100%; transition: width 0.28s ease; }
+    .pvp-vs { text-align: center; font-size: 20px; font-weight: 900; font-style: italic; color: #fde047; text-shadow: 0 0 14px #f43f5e; }
+    .pvp-dmg { position: absolute; top: 8px; font-size: 18px; font-weight: 900; color: #fde047; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; transition: all 0.35s; }
+    .pvp-dmg.pop { opacity: 1; transform: translateY(-16px) scale(1.12); }
+    .pvp-log-box { height: 94px; overflow-y: auto; background: rgba(7,10,18,0.85); border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; font-size: 11px; line-height: 1.55; color: #cbd5e1; margin-bottom: 8px; }
+
     /* 💖 人物動畫語音互動室 */
-    .int-stage { position: relative; height: 270px; border-radius: 16px; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 60%, #3b0764 0%, #172038 55%, #070a12 100%); border: 2px solid #f472b6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 10px; margin-bottom: 10px; box-shadow: inset 0 0 40px rgba(244, 114, 182, 0.3); }
+    .int-stage { position: relative; height: 264px; border-radius: 16px; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 60%, #3b0764 0%, #172038 55%, #070a12 100%); border: 2px solid #f472b6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 10px; margin-bottom: 10px; box-shadow: inset 0 0 40px rgba(244, 114, 182, 0.3); }
     .int-aura { position: absolute; width: 210px; height: 210px; border-radius: 50%; bottom: 25px; background: radial-gradient(circle, rgba(244,114,182,0.5), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; }
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.65} 50%{transform:scale(1.12);opacity:1} }
-    .int-art { position: relative; z-index: 2; height: 205px; width: 205px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.8s ease-in-out infinite; transform-origin: bottom center; }
+    .int-art { position: relative; z-index: 2; height: 200px; width: 200px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.8s ease-in-out infinite; transform-origin: bottom center; }
     @keyframes intBreathe { 0%,100%{transform:scale(1,1) translateY(0)} 50%{transform:scale(1.025,0.98) translateY(-4px)} }
     .int-art.anim-jump { animation: intJump 0.55s cubic-bezier(0.2,0.9,0.3,1) !important; }
     .int-art.anim-spin { animation: intSpin 0.6s ease !important; }
@@ -236,7 +276,7 @@
     @keyframes intBlush { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-7deg) scale(1.05)} 65%{transform:rotate(7deg) scale(1.05)} }
     @keyframes intPower { 0%{filter:brightness(1)} 35%{transform:scale(1.15);filter:brightness(1.6) drop-shadow(0 0 24px #fde047)} 100%{transform:scale(1);filter:brightness(1)} }
 
-    .int-bubble { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4; background: rgba(15, 23, 42, 0.92); border: 1.5px solid #fde047; border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 800; color: #fef08a; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,0.65); min-height: 46px; }
+    .int-bubble { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4; background: rgba(15, 23, 42, 0.92); border: 1.5px solid #fde047; border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 800; color: #fef08a; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,0.65); min-height: 44px; }
     .int-spark { position: absolute; z-index: 5; font-size: 18px; pointer-events: none; animation: sparkFly 0.85s ease-out forwards; }
     @keyframes sparkFly { 0%{opacity:1;transform:translate(0,0) scale(0.7)} 100%{opacity:0;transform:translate(var(--dx), -68px) scale(1.3)} }
     .int-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
@@ -246,7 +286,7 @@
     .pet-art-box { width: 48px; height: 48px; border-radius: 11px; background: radial-gradient(circle, rgba(255,255,255,0.12), #090d18); border: 1.5px solid #475569; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
     .pet-art-box svg { width: 44px; height: 44px; }
 
-    /* 🩺 系統體檢中心 */
+    /* 🩺 系統體檢中心（僅管理員可見） */
     .diag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
     .diag-stat { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 9px; padding: 7px 4px; text-align: center; }
     .diag-val { font-size: 13.5px; font-weight: 900; color: #4ade80; font-variant-numeric: tabular-nums; }
@@ -311,10 +351,10 @@
     .g-front.r-SSR { border-color: var(--r-SSR); background: linear-gradient(180deg, #7c2d12, #0f172a); }
     .g-front.r-UR { border-color: var(--r-UR); background: linear-gradient(180deg, #881337, #1c050d); box-shadow: 0 0 22px rgba(244, 63, 94, 1); }
 
-    .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+    .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; }
     .rank-row.me { border-color: #fde047; background: rgba(120, 53, 15, 0.3); }
-    .rank-num { width: 26px; text-align: center; font-weight: 900; font-size: 14px; }
-    .rank-av { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; border: 1.5px solid #64748b; background: #0f172a; flex-shrink: 0; }
+    .rank-num { width: 24px; text-align: center; font-weight: 900; font-size: 13px; color: #94a3b8; }
+    .rank-av { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; border: 1.5px solid #64748b; background: #0f172a; flex-shrink: 0; }
     .f-input { width: 100%; background: #090d18; border: 1.5px solid #475569; border-radius: 9px; color: #f8fafc; padding: 7px 9px; font-size: 12px; font-weight: 700; outline: none; }
     .f-input:focus { border-color: #fde047; }
     .gm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px; }
@@ -331,13 +371,14 @@
     .slash-art { position: relative; z-index: 2; width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 0 24px #fef08a); }
     .slash-txt { position: relative; z-index: 2; font-size: 27px; font-weight: 900; color: #fef08a; text-shadow: 0 0 24px #ef4444, 0 4px 10px #000; letter-spacing: 3px; text-align: center; }
 
-    .cutin-wrap { position: fixed; left: 0; right: 0; top: 18%; height: 114px; z-index: 140; pointer-events: none; overflow: hidden; display: none; clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%); border-top: 2.5px solid #fef08a; border-bottom: 2.5px solid #fef08a; box-shadow: 0 0 36px var(--ci-col, #f43f5e); }
-    .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; animation: cutinAnim 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    /* 修正：必殺技特寫層級降至 35（遠低於彈窗 95），絕不再壓在互動室或彈窗上 */
+    .cutin-wrap { position: fixed; left: 0; right: 0; top: 18%; height: 108px; z-index: 35; pointer-events: none; overflow: hidden; display: none; clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, var(--ci-col, #f43f5e) 55%, rgba(15,23,42,0.95) 100%); border-top: 2.5px solid #fef08a; border-bottom: 2.5px solid #fef08a; box-shadow: 0 0 36px var(--ci-col, #f43f5e); }
+    .cutin-wrap.play { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; animation: cutinAnim 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes cutinAnim { 0% { opacity: 0; transform: translateX(-100%) skewX(-12deg); } 18% { opacity: 1; transform: translateX(0) skewX(0); } 78% { opacity: 1; transform: translateX(0) scale(1.03); } 100% { opacity: 0; transform: translateX(65%) scale(1.08); } }
-    .cutin-art { height: 130px; width: 130px; object-fit: contain; filter: drop-shadow(0 0 14px #fff); transform: scale(1.06); }
+    .cutin-art { height: 122px; width: 122px; object-fit: contain; filter: drop-shadow(0 0 14px #fff); }
     .cutin-txt { text-align: right; z-index: 2; }
-    .cutin-sub { font-size: 10.5px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 6px #000; }
-    .cutin-name { font-size: 24px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1.2px #0f172a; text-shadow: 0 0 18px #fef08a, 0 3px 8px #000; }
+    .cutin-sub { font-size: 10px; font-weight: 900; color: #fef08a; letter-spacing: 2px; text-shadow: 0 2px 6px #000; }
+    .cutin-name { font-size: 22px; font-weight: 900; font-style: italic; color: #fff; -webkit-text-stroke: 1.2px #0f172a; text-shadow: 0 0 18px #fef08a, 0 3px 8px #000; }
 
     .ban-screen { position: fixed; inset: 0; z-index: 200; background: rgba(7, 10, 18, 0.97); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .ban-screen.show { display: flex; }
@@ -352,7 +393,7 @@
   <!-- 1. 頂部狀態與資源列 -->
   <div class="top-bar">
     <div class="prof-box">
-      <div class="avatar-ring" id="topAvatar" onclick="openInteractModal()" title="點擊與女武神互動">⚔️</div>
+      <div class="avatar-ring" id="topAvatar" onclick="openInteractModal()" title="角色互動">⚔️</div>
       <div class="prof-meta">
         <div class="prof-top">
           <button class="srv-tag" id="pSrvBtn" onclick="openModal('serverModal')">S1</button>
@@ -373,10 +414,10 @@
     </div>
   </div>
 
-  <!-- 1.5 全服輪播跑馬燈 -->
+  <!-- 1.5 全服跑馬燈 -->
   <div class="ticker-bar">
     <span class="ticker-tag">全服</span>
-    <div class="ticker-wrap"><span class="ticker-txt" id="tickerText">🔥 連線雲端戰場中...</span></div>
+    <div class="ticker-wrap"><span class="ticker-txt" id="tickerText">🔥 連線戰場中...</span></div>
   </div>
 
   <!-- 2. 滿版 Canvas 戰場 -->
@@ -402,15 +443,18 @@
       <button class="ctrl-pill" id="turboPill" onclick="toggleTurbo()">⚡ 1倍速</button>
     </div>
 
+    <!-- 左側功能列：競技 PK / 副本 / 公會 / 儲值 -->
     <div class="side-dock left">
+      <button class="side-btn pk" onclick="openModal('pvpModal')"><span class="si">⚔️</span><span class="sl">競技</span><span class="red-dot" id="dotPvp"></span></button>
       <button class="side-btn" onclick="openModal('dungeonModal')"><span class="si">🏰</span><span class="sl">副本</span><span class="red-dot" id="dotDungeon"></span></button>
-      <button class="side-btn" onclick="openModal('dailyModal')"><span class="si">📅</span><span class="sl">簽到</span><span class="red-dot" id="dotDaily"></span></button>
       <button class="side-btn" onclick="openModal('guildModal')"><span class="si">🛡️</span><span class="sl">公會</span><span class="red-dot" id="dotGuild"></span></button>
       <button class="side-btn vip" onclick="openModal('shopModal')"><span class="si">💎</span><span class="sl">儲值</span></button>
     </div>
 
+    <!-- 右側功能列：排行 / 簽到 / 天賦 / 聊天 / 互動 -->
     <div class="side-dock right">
       <button class="side-btn" onclick="openModal('rankModal')"><span class="si">🏆</span><span class="sl">排行</span></button>
+      <button class="side-btn" onclick="openModal('dailyModal')"><span class="si">📅</span><span class="sl">簽到</span><span class="red-dot" id="dotDaily"></span></button>
       <button class="side-btn" onclick="openModal('talentModal')"><span class="si">💠</span><span class="sl">天賦</span><span class="red-dot" id="dotTalent"></span></button>
       <button class="side-btn" onclick="openModal('chatModal')"><span class="si">💬</span><span class="sl">聊天</span></button>
       <button class="side-btn pink" onclick="openInteractModal()"><span class="si">💖</span><span class="sl">互動</span></button>
@@ -447,7 +491,7 @@
         </div>
         <div>
           <div class="hm-name" id="hmName">見習女劍士</div>
-          <div class="hm-style" id="hmStyle">💖點我語音互動</div>
+          <div class="hm-style" id="hmStyle">💖點我互動</div>
         </div>
       </div>
       <div class="main-wp-slot" id="mainWpSlot" onclick="openGearInspect('weapon')"></div>
@@ -492,10 +536,7 @@
 <!-- 緊急橫幅 / Toast / 特寫 / 閃電 / 封鎖 -->
 <div class="urgent-banner" id="urgentBanner" onclick="this.classList.remove('show')">
   <span style="font-size:22px;">🚨</span>
-  <div style="flex:1;min-width:0;">
-    <div style="font-size:10px;font-weight:900;color:#fef08a;">全服緊急公告</div>
-    <div style="font-size:12.5px;font-weight:900;color:#fff;word-break:break-word;" id="urgentTxt"></div>
-  </div>
+  <div style="flex:1;min-width:0;"><div style="font-size:10px;font-weight:900;color:#fef08a;">全服緊急公告</div><div style="font-size:12.5px;font-weight:900;color:#fff;word-break:break-word;" id="urgentTxt"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="cutin-wrap" id="cutinWrap">
@@ -513,14 +554,65 @@
   <div style="font-size:13px;color:#cbd5e1;line-height:1.6;max-width:300px;" id="banMsg">如有疑問請聯繫管理員。</div>
 </div>
 
-<!-- 🩺 系統流暢度監測 ＆ 問題體檢中心 -->
+<!-- ⚔️ 新增：玩家 PK 競技場大廳 -->
+<div class="modal" id="pvpModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">⚔️ 女武神跨服競技場（PK）</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div id="pvpHeaderCard"></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabPvpMatch" onclick="switchPvpTab('match')">⚔️ 挑戰對手</button>
+      <button class="tab-btn" id="tabPvpLog" onclick="switchPvpTab('log')">📜 對戰戰報</button>
+    </div>
+    <div id="pvpMatchPane">
+      <div style="display:flex;gap:5px;margin-bottom:8px;">
+        <button class="chip-btn active" id="btnPvpAll" onclick="loadPvpArena('all')">🌐 跨服匹配</button>
+        <button class="chip-btn" id="btnPvpSrv" onclick="loadPvpArena('server')">🏠 本服匹配</button>
+        <button class="close-btn" onclick="loadPvpArena(G.pvpScope)">🔄 換一批</button>
+      </div>
+      <div id="pvpOppList"><div style="text-align:center;padding:20px;color:#94a3b8;">⏳ 正在配對實力相當的對手...</div></div>
+    </div>
+    <div id="pvpLogPane" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ⚔️ 新增：PK 實戰動畫對決視窗 -->
+<div class="modal center" id="pvpBattleModal">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title" id="pvpBattleTitle">⚔️ 競技場對決</span><button class="close-btn" id="pvpBattleClose" onclick="closeModals()">返回</button></div>
+    <div class="pvp-stage">
+      <div class="pvp-side" id="pvpSideMe">
+        <div class="pvp-dmg" id="pvpDmgMe"></div>
+        <img class="pvp-art" id="pvpArtMe" src="" alt="" />
+        <div style="font-size:11px;font-weight:900;color:#fde047;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="pvpNameMe">我方</div>
+        <div class="pvp-hp-wrap"><div class="pvp-hp-fill" id="pvpHpMe" style="background:linear-gradient(90deg,#16a34a,#4ade80);"></div></div>
+        <div style="font-size:9.5px;color:#cbd5e1;" id="pvpCpMe">⚡0</div>
+      </div>
+      <div class="pvp-vs">VS</div>
+      <div class="pvp-side" id="pvpSideOpp">
+        <div class="pvp-dmg" id="pvpDmgOpp"></div>
+        <img class="pvp-art flip" id="pvpArtOpp" src="" alt="" />
+        <div style="font-size:11px;font-weight:900;color:#fda4af;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="pvpNameOpp">對手</div>
+        <div class="pvp-hp-wrap"><div class="pvp-hp-fill" id="pvpHpOpp" style="background:linear-gradient(90deg,#dc2626,#fb923c);"></div></div>
+        <div style="font-size:9.5px;color:#cbd5e1;" id="pvpCpOpp">⚡0</div>
+      </div>
+    </div>
+    <div class="pvp-log-box" id="pvpLiveLog">⚔️ 雙方就位，戰鬥即將開始...</div>
+    <div id="pvpResultBanner" style="display:none;text-align:center;margin-bottom:8px;"></div>
+    <div id="pvpResultBtns" style="display:none;grid-template-columns:1fr 1fr;gap:6px;">
+      <button class="up-btn blue" onclick="openModal('pvpModal')">返回競技場</button>
+      <button class="up-btn" id="pvpRematchBtn">⚔️ 再次挑戰</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🩺 系統體檢中心（非管理員載入時直接從 DOM 徹底銷毀） -->
 <div class="modal center" id="diagModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title">🩺 系統流暢度與問題體檢</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="sheet-head"><span class="sheet-title">🩺 管理員系統監測與體檢</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
     <div id="diagScoreBox" class="vip-card" style="border-color:#34d399;background:linear-gradient(135deg,#064e3b,#0f172a);"></div>
     <div class="diag-grid" id="diagMetrics"></div>
     <div class="gm-card" style="border-color:#38bdf8;">
-      <div style="font-size:11.5px;font-weight:900;color:#7dd3fc;margin-bottom:6px;">🎮 畫質與效能模式（掉幀自動優化）</div>
+      <div style="font-size:11.5px;font-weight:900;color:#7dd3fc;margin-bottom:6px;">🎮 畫質與效能模式</div>
       <div class="chip-row" style="margin-bottom:0;">
         <button class="chip-btn" id="diagQualHigh" onclick="setQualityMode('high')">✨ 極致畫質</button>
         <button class="chip-btn" id="diagQualAuto" onclick="setQualityMode('auto')">⚖️ 智慧自動</button>
@@ -529,99 +621,97 @@
     </div>
     <div id="diagChecklist"></div>
     <div class="gm-card" style="border-color:#475569;">
-      <div style="font-size:11px;font-weight:900;color:#cbd5e1;margin-bottom:4px;">📋 即時錯誤攔截日誌</div>
-      <div id="diagErrLog" style="font-size:10px;color:#94a3b8;max-height:72px;overflow-y:auto;line-height:1.45;">✅ 目前運行穩定，無任何腳本錯誤。</div>
+      <div style="font-size:11px;font-weight:900;color:#cbd5e1;margin-bottom:4px;">📋 即時錯誤日誌</div>
+      <div id="diagErrLog" style="font-size:10px;color:#94a3b8;max-height:72px;overflow-y:auto;line-height:1.45;">✅ 零錯誤</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
-      <button class="up-btn blue" style="min-width:0;padding:8px 4px;" onclick="runFullDiagnostics()">🔍 重新體檢</button>
-      <button class="up-btn green" style="min-width:0;padding:8px 4px;" onclick="diagOptimizeNow()">🧹 清理加速</button>
-      <button class="up-btn" style="min-width:0;padding:8px 4px;" onclick="copyDiagReport()">📋 複製報告</button>
+      <button class="up-btn blue" style="min-width:0;padding:8px 4px;" onclick="runFullDiagnostics()">🔍 重測</button>
+      <button class="up-btn green" style="min-width:0;padding:8px 4px;" onclick="diagOptimizeNow()">🧹 加速</button>
+      <button class="up-btn" style="min-width:0;padding:8px 4px;" onclick="copyDiagReport()">📋 報告</button>
     </div>
   </div>
 </div>
 
-<!-- 💖 女武神人物動畫語音互動室 -->
+<!-- 💖 女武神人物互動室 -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title" id="intTitle">💖 女武神互動密室</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
     <div class="int-stage" id="intStage" onclick="interactAction('tap')">
-      <div class="int-bubble" id="intBubble">點擊角色立繪或下方按鈕，聽聽她的專屬女聲語音吧！</div>
+      <div class="int-bubble" id="intBubble">點擊角色立繪或下方按鈕，與女武神互動吧！</div>
       <div class="int-aura" id="intAura"></div>
       <img class="int-art" id="intArt" src="" alt="" />
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1;margin-bottom:7px;">
-      <span id="intVoiceTag">🎙️ 真人女聲引擎</span>
+      <span id="intVoiceTag">✨ 專屬性格</span>
       <span id="intAffection" style="color:#f472b6;font-weight:900;">💖 默契度 Lv.1</span>
     </div>
     <div class="chip-row">
       <button class="chip-btn" style="color:#fef08a;" onclick="interactAction('greet')">👋 打招呼</button>
       <button class="chip-btn" style="color:#fb923c;" onclick="interactAction('battle')">⚔️ 戰鬥鼓舞</button>
       <button class="chip-btn" style="color:#f472b6;" onclick="interactAction('gift')">💝 親密互動</button>
-      <button class="chip-btn" style="color:#38bdf8;" onclick="interactAction('ult')">⚡ 必殺台詞</button>
+      <button class="chip-btn" style="color:#38bdf8;" onclick="interactAction('ult')">⚡ 必殺宣言</button>
     </div>
-    <div style="font-size:10.5px;color:#94a3b8;margin-bottom:4px;">點擊下方頭像切換已擁有的女武神：</div>
+    <div style="font-size:10.5px;color:#94a3b8;margin-bottom:4px;">切換已擁有的女武神：</div>
     <div class="int-strip" id="intHeroList"></div>
   </div>
 </div>
 
-<!-- 🔊 V5.3 商業級音訊控制台（真實 MP3 優先 ＋ 柔和備援 ＋ 機器音屏蔽開關） -->
+<!-- 🔊 純淨玩家版音樂與音效設定（徹底移除所有開發者／上傳提示字眼） -->
 <div class="modal center" id="audioModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title">🔊 商業音質與女聲控制台</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
-    <div class="pay-note-box" id="audMp3Status" style="margin-bottom:8px;">🎧 正在偵測 audio/ 真實音檔...</div>
+    <div class="sheet-head"><span class="sheet-title">🔊 音樂與音效設定</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
     <div class="gm-card" style="border-color:#fde047;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12.5px;font-weight:900;color:#fef08a;">🎵 遊戲背景音樂（自動優先播放 MP3）</span>
+        <span style="font-size:12.5px;font-weight:900;color:#fef08a;">🎵 背景音樂</span>
         <button class="close-btn" id="audBgmToggle" onclick="toggleAudioChan('bgm')">開啟中</button>
       </div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audBgmPct">45%</b></div>
-      <input type="range" class="vol-slider" id="audBgmVol" min="0" max="100" value="45" oninput="setAudioVol('bgm', this.value)" />
+      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audBgmPct">30%</b></div>
+      <input type="range" class="vol-slider" id="audBgmVol" min="0" max="100" value="30" oninput="setAudioVol('bgm', this.value)" />
       <div style="margin-top:7px;">
-        <span class="gm-label">切換背景配樂曲目（對應 audio/bgm/*.mp3）：</span>
+        <span class="gm-label">背景配樂風格：</span>
         <select class="f-input" id="audTrackSel" onchange="changeBgmTrack(this.value)">
-          <option value="epic">🔥 緋紅戰場・史詩和弦 (epic.mp3)</option>
-          <option value="sanctuary">✨ 女武神聖殿・柔和豎琴 (sanctuary.mp3)</option>
-          <option value="boss">⚡ 血月決戰・激昂管弦 (boss.mp3)</option>
+          <option value="epic">🔥 緋紅戰場・史詩交響</option>
+          <option value="sanctuary">✨ 女武神聖殿・夢幻豎琴</option>
+          <option value="boss">⚡ 血月決戰・極速燃曲</option>
         </select>
       </div>
     </div>
     <div class="gm-card" style="border-color:#38bdf8;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12.5px;font-weight:900;color:#7dd3fc;">⚔️ 擬真風切與戰鬥音效（SFX）</span>
-        <div style="display:flex;gap:5px;">
-          <button class="close-btn" onclick="playSfx('slash');setTimeout(()=>playSfx('crit'),180)">試聽</button>
-          <button class="close-btn" id="audSfxToggle" onclick="toggleAudioChan('sfx')">開啟中</button>
-        </div>
+        <span style="font-size:12.5px;font-weight:900;color:#7dd3fc;">⚔️ 戰鬥與互動音效</span>
+        <button class="close-btn" id="audSfxToggle" onclick="toggleAudioChan('sfx')">開啟中</button>
       </div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audSfxPct">70%</b></div>
-      <input type="range" class="vol-slider" id="audSfxVol" min="0" max="100" value="70" oninput="setAudioVol('sfx', this.value)" />
+      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audSfxPct">50%</b></div>
+      <input type="range" class="vol-slider" id="audSfxVol" min="0" max="100" value="50" oninput="setAudioVol('sfx', this.value)" />
     </div>
     <div class="gm-card" style="border-color:#f472b6;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12.5px;font-weight:900;color:#f9a8d4;">🎙️ 角色女聲配音設定</span>
-        <div style="display:flex;gap:5px;">
-          <button class="close-btn" style="background:#db2777;" onclick="testSelectedFemaleVoice()">試聽</button>
-          <button class="close-btn" id="audVoiceToggle" onclick="toggleAudioChan('voice')">開啟中</button>
-        </div>
+        <span style="font-size:12.5px;font-weight:900;color:#f9a8d4;">🎙️ 角色語音</span>
+        <button class="close-btn" id="audVoiceToggle" onclick="toggleAudioChan('voice')">開啟中</button>
       </div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audVoicePct">90%</b></div>
-      <input type="range" class="vol-slider" id="audVoiceVol" min="0" max="100" value="90" oninput="setAudioVol('voice', this.value)" />
-      <div style="margin-top:7px;">
-        <span class="gm-label">配音來源模式（若覺得系統語音假，可改選僅播真實 MP3）：</span>
-        <select class="f-input" id="audVoiceModeSel" onchange="setVoiceMode(this.value)">
-          <option value="mp3_only">🎧 僅播真實 MP3 配音（徹底關閉系統機器音）</option>
-          <option value="mp3_tts">✨ 真實 MP3 優先（未上傳時使用自然系統女聲）</option>
-        </select>
-      </div>
-      <div style="margin-top:7px;">
-        <span class="gm-label">系統備援女聲聲優：</span>
-        <select class="f-input" id="audVoiceSel" onchange="selectPreferredVoice(this.value)"></select>
-      </div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">音量：<b id="audVoicePct">55%</b></div>
+      <input type="range" class="vol-slider" id="audVoiceVol" min="0" max="100" value="55" oninput="setAudioVol('voice', this.value)" />
       <label style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;color:#fbcfe8;font-weight:800;">
-        <span>⚡ 必殺技特寫時播放角色喊招</span>
+        <span>⚡ 施放必殺技時播放角色喊招</span>
         <input type="checkbox" id="audUltVoiceChk" style="width:17px;height:17px;accent-color:#ec4899;" onchange="toggleUltVoice(this.checked)" />
       </label>
     </div>
+  </div>
+</div>
+
+<!-- 🏆 商業標準四大排行榜（含前三名頒獎台 ＋ 榜上直接切磋 PK） -->
+<div class="modal" id="rankModal" onclick="if(event.target===this)closeModals()">
+  <div class="sheet">
+    <div class="sheet-head"><span class="sheet-title">🏆 全服榮耀排行榜</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabRankCp" onclick="loadLeaderboard('cp')">⚡ 跨服戰力</button>
+      <button class="tab-btn" id="tabRankSrv" onclick="loadLeaderboard('server')">🏠 本服戰力</button>
+      <button class="tab-btn" id="tabRankPvp" onclick="loadLeaderboard('pvp')">⚔️ PK競技</button>
+      <button class="tab-btn" id="tabRankStage" onclick="loadLeaderboard('stage')">🏰 推關榜</button>
+    </div>
+    <div id="rankHideBox"></div>
+    <div id="rankPodium"></div>
+    <div id="rankBody"><div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在讀取最新榮耀榜...</div></div>
   </div>
 </div>
 
@@ -675,8 +765,6 @@
     <div id="heroModalBody"></div>
   </div>
 </div>
-
-<!-- ✨ 召喚聖殿（一般翻牌 ／ 極速直翻） -->
 <div class="modal" id="gachaModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
     <div class="sheet-head"><span class="sheet-title">✨ 傳說女武神召喚聖殿</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
@@ -686,8 +774,8 @@
       <div style="font-size:10px;color:#fde047;margin-top:2px;" id="gachaUpLine"></div>
       <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-top:5px;">持有：💎 <span id="gachaDia">0</span>｜累計：<span id="gachaTotal">0</span> 抽 <span id="gachaDiscountTag" style="color:#fde047;"></span></div>
       <div class="chip-row" style="margin:7px 0 2px;">
-        <button class="chip-btn active" id="btnGachaNormal" onclick="setGachaMode('normal')">🎬 一般翻牌（戲劇特效）</button>
-        <button class="chip-btn" id="btnGachaDirect" onclick="setGachaMode('direct')">⚡ 極速直翻（一鍵全開）</button>
+        <button class="chip-btn active" id="btnGachaNormal" onclick="setGachaMode('normal')">🎬 一般翻牌</button>
+        <button class="chip-btn" id="btnGachaDirect" onclick="setGachaMode('direct')">⚡ 極速直翻</button>
       </div>
       <div class="gacha-btns">
         <button class="pull-btn pull-1" id="btnPull1" onclick="doGacha(1)">單次召喚<br><span style="font-size:10.5px;" id="pull1CostTxt">💎 60</span></button>
@@ -698,9 +786,8 @@
     <button id="btnAutoHero" style="display:none;margin-top:10px;width:100%;padding:9px;border:none;border-radius:10px;background:linear-gradient(90deg,#10b981,#059669);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;" onclick="equipBestHero()">✨ 一鍵變身最強女武神</button>
   </div>
 </div>
-
 <div class="modal" id="petModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet"><div class="sheet-head"><span class="sheet-title">🐾 隨行靈寵（專屬造型＋協戰）</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="petList"></div></div>
+  <div class="sheet"><div class="sheet-head"><span class="sheet-title">🐾 隨行靈寵</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="petList"></div></div>
 </div>
 <div class="modal" id="dungeonModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet"><div class="sheet-head"><span class="sheet-title">🏰 每日限時資源副本</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">每日自動補滿門票（VIP2 起每日 4 張）！</div><div id="dungeonList"></div></div>
@@ -708,20 +795,6 @@
 <div class="modal" id="dailyModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet"><div class="sheet-head"><span class="sheet-title">📅 每日冒險簽到補給</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="dailyBody"></div></div>
 </div>
-
-<!-- 🏆 排行榜（含 rankHideBox，徹底修復報錯） -->
-<div class="modal" id="rankModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title">🏆 女武神戰力排行榜</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
-    <div id="rankHideBox"></div>
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tabRankAll" onclick="loadLeaderboard('all')">🌐 跨服總榜</button>
-      <button class="tab-btn" id="tabRankSrv" onclick="loadLeaderboard('server')">🏠 本服排行</button>
-    </div>
-    <div id="rankBody"><div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在讀取排名...</div></div>
-  </div>
-</div>
-
 <div class="modal" id="talentModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet"><div class="sheet-head"><span class="sheet-title">💠 覺醒天賦</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="talentBody"></div></div>
 </div>
@@ -745,10 +818,10 @@
   <div class="sheet"><div class="sheet-head"><span class="sheet-title" id="giTitle">裝備詳情</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="giBody"></div></div>
 </div>
 
-<!-- 👑 專屬 GM V5.3 控制台 -->
+<!-- 👑 專屬 GM 控制台（非管理員帳號載入時徹底移除） -->
 <div class="modal" id="gmModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title" style="color:#fda4af;">👑 GM V5.3 全服控制台</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+    <div class="sheet-head"><span class="sheet-title" style="color:#fda4af;">👑 GM 全服控制台</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
     <div id="gmPinBox">
       <div class="gm-card" style="border-color:#f43f5e;">
         <span class="gm-label">🔒 請輸入管理密碼（GM_PIN）解鎖全服權限</span>
@@ -785,7 +858,7 @@
             <select class="f-input" id="gmPlayerSrvSel"></select>
             <button class="up-btn blue" style="min-width:74px;" onclick="gmMovePlayerServer()">🌐 調動區服</button>
           </div>
-          <button class="chip-btn" style="width:100%;color:#4ade80;border-color:#10b981;" onclick="gmExecModify({fillMaxRes:true})">💰 一鍵塞滿海量金幣／鑽石／寶箱／覺醒石</button>
+          <button class="chip-btn" style="width:100%;color:#4ade80;border-color:#10b981;" onclick="gmExecModify({fillMaxRes:true})">💰 一鍵塞滿海量資源</button>
         </div>
 
         <div class="gm-card">
@@ -904,7 +977,7 @@
 
         <div class="gm-card" style="border-color:#38bdf8;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:12px;font-weight:900;color:#7dd3fc;">🌐 區服管理（方便 GM 隨時開新服）</span>
+            <span style="font-size:12px;font-weight:900;color:#7dd3fc;">🌐 區服管理</span>
             <button class="close-btn" style="background:#0284c7;" onclick="gmAddServer()">＋ 加開新服</button>
           </div>
           <div id="gmServersEditor"></div>
@@ -945,9 +1018,9 @@
     </div>
   </div>
 </div>
-<!-- ========== 第 2 段請直接接貼在下方 ========== -->
+<!-- ========== 第 3 段請直接接貼在下方 ========== -->
   <script>
-// ================= 0. 連線設定與即時診斷狀態 =================
+// ================= 0. 連線設定與內部效能監測 =================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-WZBQVM7To8tNy5_fEeGk4tDIXMGY7_s0HRqjd-Bsch2_e/exec';
 const LIFF_ID = '2013436528-s6vnakLz';
 let UID = '', DISPLAY_NAME = '';
@@ -959,7 +1032,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v53'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v54'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -971,8 +1044,8 @@ window.addEventListener('unhandledrejection', e => recordError('Promise', (e.rea
 
 async function callApi(api, payload = {}) {
   if (!API_URL || !API_URL.startsWith('https://script.google.com/')) {
-    DIAG.apiOk = false; DIAG.lastApiErr = '尚未填入 /exec 網址';
-    return { ok: false, error: '⚠️ 尚未在 index.html 填入正確的 Apps Script /exec 網址！' };
+    DIAG.apiOk = false; DIAG.lastApiErr = '尚未設定後端網址';
+    return { ok: false, error: '⚠️ 系統連線設定尚未完成' };
   }
   const t0 = performance.now();
   const ctrl = new AbortController();
@@ -992,9 +1065,9 @@ async function callApi(api, payload = {}) {
       DIAG.apiOk = true;
       return json;
     } catch (e) {
-      DIAG.apiOk = false; DIAG.apiFailCount++; DIAG.lastApiErr = '後端回傳非 JSON（請確認已部署 V5.0）';
+      DIAG.apiOk = false; DIAG.apiFailCount++; DIAG.lastApiErr = '伺服器回應格式異常';
       recordError('API', DIAG.lastApiErr);
-      return { ok: false, error: '⚠️ 後端回傳異常，請確認 Code.gs 已部署 V5.0 新版本' };
+      return { ok: false, error: '⚠️ 伺服器暫時忙碌，請稍後重試' };
     }
   } catch (err) {
     DIAG.apiOk = false; DIAG.apiFailCount++;
@@ -1028,7 +1101,7 @@ async function resolveIdentity() {
   return { uid, name };
 }
 
-// ================= 1. 高清立繪素材庫 ＋ 4 隻靈寵專屬外觀 =================
+// ================= 1. 高清立繪素材庫 ＋ 4 隻靈寵專屬造型 =================
 const ART_ASSETS = {
   bgLava:       'https://i.ibb.co/ymVwyzFS/4103-EE8-B-BD04-461-D-8-F2-B-55955-CB00667.jpg',
   heroDragon:   'https://i.ibb.co/bMJ2SvFD/70-F73-DBD-48-DC-4-BF4-9910-22348-FC47723.png',
@@ -1077,11 +1150,11 @@ function getMobImgUrl(m) {
   return (m.mobKind === 1) ? ART_ASSETS.mobGolem : ART_ASSETS.mobSkeleton;
 }
 
-// ================= 2. 靜態資料庫與收斂自然音域女聲設定 =================
+// ================= 2. 靜態資料庫與 10 位女武神台詞 =================
 const VIP_TIERS = [
   { lv:0, need:0,    atk:0,   gold:0,  cdr:0,    critDmg:0,   desc:'無額外加成（儲值 NT$99 立即晉升 VIP1）' },
   { lv:1, need:99,   atk:15,  gold:15, cdr:0,    critDmg:0,   desc:'全隊攻擊 +15%｜金幣收益 +15%' },
-  { lv:2, need:290,  atk:30,  gold:25, cdr:0,    critDmg:0,   desc:'每日副本門票增至 4 張｜全隊攻 +30%' },
+  { lv:2, need:290,  atk:30,  gold:25, cdr:0,    critDmg:0,   desc:'每日副本 4 張＋競技 8 張｜全隊攻 +30%' },
   { lv:3, need:890,  atk:55,  gold:35, cdr:0,    critDmg:0,   desc:'英雄召喚享 9 折優惠｜全隊攻 +55%' },
   { lv:4, need:1990, atk:90,  gold:45, cdr:0.10, critDmg:0,   desc:'全技能冷卻 -10%｜全隊攻 +90%' },
   { lv:5, need:3990, atk:140, gold:60, cdr:0.12, critDmg:0.2, desc:'離線與金幣收益大增｜全隊攻 +140%' },
@@ -1166,18 +1239,17 @@ const HEROES = [
   { id:'H10', name:'緋紅龍女帝', r:'UR',  style:'sword',   ico:'🐉', ownAtk:100, eqAtk:400, wp:'#fbbf24', aura:'#f59e0b' }
 ];
 
-// 🎙️ 優先對應 audio/voice/{H1~H10}_{greet|battle|gift|ult}.mp3；未放 MP3 時以極自然音域 0.98~1.08 減少機器感
 const HERO_VOICES = {
-  H1:  { tag:'甜美少女女聲', pitch:1.07, rate:1.02, note:659, greet:'指揮官早安！今天的劍術特訓，我也滿滿幹勁喔！', battle:'我不會拖後腿的，請看我的連擊劍舞！', gift:'咦？摸我的頭會害羞啦…不過好開心喔！', ult:'旋風斬！請見證我的成長吧！' },
-  H2:  { tag:'活潑元氣女聲', pitch:1.05, rate:1.04, note:587, greet:'嘿嘿！別發呆啦指揮官，快帶我一起大鬧戰場！', battle:'熱血沸騰起來了！把魔物通通燒成灰燼！', gift:'謝啦夥伴！你果然最懂我的心意！', ult:'烈焰火浪！燃盡一切吧！' },
-  H3:  { tag:'清冷冰霜女聲', pitch:1.00, rate:0.96, note:523, greet:'指揮官，保持冷靜，戰場上容不得一絲大意。', battle:'在絕對零度面前，敵人只會化作冰雕。', gift:'…你的掌心意外地溫暖，只准這一次喔。', ult:'蒼藍劍氣，凍結萬物！' },
-  H4:  { tag:'靈動萌系女聲', pitch:1.08, rate:1.04, note:740, greet:'咻！我在你身後喔，指揮官有沒有嚇一跳呀？', battle:'跟得上我的殘影嗎？一瞬間就解決！', gift:'任務之外的小確幸，人家都偷偷記在心裡了。', ult:'瞬步影斬！一閃定勝負！' },
-  H5:  { tag:'魅惑輕御姐聲', pitch:1.01, rate:0.97, note:622, greet:'呵呵，指揮官找我有事嗎？想感受電流的心動嗎？', battle:'獵物鎖定，接下來是紫電的狩獵時間。', gift:'靠這麼近，小心被我的電流電到喔～', ult:'紫電狂舞，貫穿黑夜！' },
-  H6:  { tag:'溫柔聖潔女聲', pitch:1.02, rate:0.96, note:554, greet:'願聖光照耀你，我的劍永遠為指揮官而揮。', battle:'以騎士之名起誓，絕不讓任何敵人靠近你！', gift:'能與你並肩前行，是我此生最珍貴的榮耀。', ult:'聖光降臨，審判一切邪惡！' },
-  H7:  { tag:'傲嬌炎姬女聲', pitch:1.04, rate:1.02, note:493, greet:'嗯哼？終於想起輪到本小姐出場了嗎？', battle:'讓熔岩吞噬這片大地吧！全部化為焦土！', gift:'哼，看在你這麼討好我的份上，勉為其難收下吧！', ult:'滅世隕石！欣賞這場煉獄煙火吧！' },
-  H8:  { tag:'英氣颯爽女聲', pitch:0.99, rate:1.00, note:587, greet:'雷鳴已響，指揮官，請下達進軍的號令吧！', battle:'千軍萬馬又如何？我一人便能撕裂防線！', gift:'戰神的心，只為值得追隨的你敞開。', ult:'九天雷劫！萬雷聽我號令！' },
-  H9:  { tag:'慵懶御姐女聲', pitch:0.98, rate:0.94, note:440, greet:'血月升起了呢…指揮官，今晚只屬於我們兩人喔。', battle:'如此鮮美的戰意，就由緋紅血皇全數收下吧。', gift:'你的氣息真迷人…別想從我身邊逃走喔。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！' },
-  H10: { tag:'華麗女帝女聲', pitch:0.99, rate:0.96, note:523, greet:'吾乃緋紅龍女帝。唯有指揮官，配與吾並肩俯瞰世界。', battle:'螻蟻們，在真龍的怒火前顫抖吧！', gift:'很好，這份忠誠與心意，吾準許你留在王座身旁。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！' }
+  H1:  { tag:'甜美少女', note:659, greet:'指揮官早安！今天的劍術特訓，我也滿滿幹勁喔！', battle:'我不會拖後腿的，請看我的連擊劍舞！', gift:'咦？摸我的頭會害羞啦…不過好開心喔！', ult:'旋風斬！請見證我的成長吧！' },
+  H2:  { tag:'活潑元氣', note:587, greet:'嘿嘿！別發呆啦指揮官，快帶我一起大鬧戰場！', battle:'熱血沸騰起來了！把魔物通通燒成灰燼！', gift:'謝啦夥伴！你果然最懂我的心意！', ult:'烈焰火浪！燃盡一切吧！' },
+  H3:  { tag:'清冷冰霜', note:523, greet:'指揮官，保持冷靜，戰場上容不得一絲大意。', battle:'在絕對零度面前，敵人只會化作冰雕。', gift:'…你的掌心意外地溫暖，只准這一次喔。', ult:'蒼藍劍氣，凍結萬物！' },
+  H4:  { tag:'靈動影忍', note:740, greet:'咻！我在你身後喔，指揮官有沒有嚇一跳呀？', battle:'跟得上我的殘影嗎？一瞬間就解決！', gift:'任務之外的小確幸，人家都偷偷記在心裡了。', ult:'瞬步影斬！一閃定勝負！' },
+  H5:  { tag:'魅惑紫電', note:622, greet:'呵呵，指揮官找我有事嗎？想感受電流的心動嗎？', battle:'獵物鎖定，接下來是紫電的狩獵時間。', gift:'靠這麼近，小心被我的電流電到喔～', ult:'紫電狂舞，貫穿黑夜！' },
+  H6:  { tag:'溫柔聖潔', note:554, greet:'願聖光照耀你，我的劍永遠為指揮官而揮。', battle:'以騎士之名起誓，絕不讓任何敵人靠近你！', gift:'能與你並肩前行，是我此生最珍貴的榮耀。', ult:'聖光降臨，審判一切邪惡！' },
+  H7:  { tag:'傲嬌炎姬', note:493, greet:'嗯哼？終於想起輪到本小姐出場了嗎？', battle:'讓熔岩吞噬這片大地吧！全部化為焦土！', gift:'哼，看在你這麼討好我的份上，勉為其難收下吧！', ult:'滅世隕石！欣賞這場煉獄煙火吧！' },
+  H8:  { tag:'英氣戰神', note:587, greet:'雷鳴已響，指揮官，請下達進軍的號令吧！', battle:'千軍萬馬又如何？我一人便能撕裂防線！', gift:'戰神的心，只為值得追隨的你敞開。', ult:'九天雷劫！萬雷聽我號令！' },
+  H9:  { tag:'慵懶血皇', note:440, greet:'血月升起了呢…指揮官，今晚只屬於我們兩人喔。', battle:'如此鮮美的戰意，就由緋紅血皇全數收下吧。', gift:'你的氣息真迷人…別想從我身邊逃走喔。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！' },
+  H10: { tag:'華麗龍帝', note:523, greet:'吾乃緋紅龍女帝。唯有指揮官，配與吾並肩俯瞰世界。', battle:'螻蟻們，在真龍的怒火前顫抖吧！', gift:'很好，這份忠誠與心意，吾準許你留在王座身旁。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！' }
 };
 
 const PETS = [
@@ -1217,10 +1289,10 @@ const DAILY_REWARDS = [
   { day:7, dia:1500, chests:100, stones:15 }
 ];
 
-// ================= 3. 音訊與遊戲運行狀態 =================
-const AUDIO = { bgmOn: true, sfxOn: true, voiceOn: true, ultVoice: true, bgmVol: 0.45, sfxVol: 0.70, voiceVol: 0.90, track: 'epic', voiceUri: '', voiceMode: 'mp3_tts' };
-try { const sa = JSON.parse(localStorage.getItem('valk_audio_v53') || 'null'); if (sa) Object.assign(AUDIO, sa); } catch (e) {}
-function saveAudioPrefs() { try { localStorage.setItem('valk_audio_v53', JSON.stringify(AUDIO)); } catch (e) {} }
+// ================= 3. 舒適低音量預設（徹底根治開局爆音與機械語音洗腦） =================
+const AUDIO = { bgmOn: true, sfxOn: true, voiceOn: true, ultVoice: false, bgmVol: 0.30, sfxVol: 0.50, voiceVol: 0.55, track: 'epic' };
+try { const sa = JSON.parse(localStorage.getItem('valk_audio_v54') || 'null'); if (sa) Object.assign(AUDIO, sa); } catch (e) {}
+function saveAudioPrefs() { try { localStorage.setItem('valk_audio_v54', JSON.stringify(AUDIO)); } catch (e) {} }
 
 const G = {
   ready: false, isAdmin: false, data: null, guild: null,
@@ -1228,7 +1300,9 @@ const G = {
   autoSkill: true, autoChest: false, autoChestTimer: 0, chestBatch: 1,
   autoBoss: false, autoBossCd: 0, turbo: false, subHero: '',
   gachaMode: 'normal',
-  upTab: 'attr', heroTab: 'list', upBatch: 1, rankScope: 'all', chatChannel: 'world', chatTimer: null, chatBusy: false,
+  upTab: 'attr', heroTab: 'list', upBatch: 1,
+  rankBoard: 'cp', chatChannel: 'world', chatTimer: null, chatSeq: 0,
+  pvpScope: 'all', pvpTab: 'match', pvpData: null, pvpBusy: false,
   interactHeroId: 'H1',
   pendingDrop: null, pendingBroadcast: '', seenUrgentId: '',
   syncing: false, dirty: false, lastSyncMs: 0, lastSfxMs: 0, lastUltVoiceMs: 0, gachaBusy: false,
@@ -1249,10 +1323,9 @@ const G = {
 };
 try { const gm = localStorage.getItem('valk_gmode_v52'); if (gm === 'direct' || gm === 'normal') G.gachaMode = gm; } catch (e) {}
 
-let audioCtx = null, bgmGain = null, bgmInterval = null, bgmStep = 0, bgmDucked = false, cachedFemaleVoices = [];
+let audioCtx = null, bgmGain = null, bgmInterval = null, bgmStep = 0, bgmDucked = false;
 let noiseBuf = null, bgmAudioEl = null, voiceAudioEl = null;
-const MP3_EXISTS = {}; // 快取 GitHub audio/ 檔案是否存在（true/false）
-const SFX_POOL = {};
+const MP3_EXISTS = {};
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 let CW = 360, CH = 240;
 
@@ -1318,40 +1391,20 @@ function applyConfig(cfg) {
   };
 }
 
-// ================= 4. V5.3 商業級雙軌音訊引擎（GitHub 真實 MP3 優先 ＋ 柔和擬真備援） =================
+// ================= 4. V5.4 商業純淨音訊引擎（徹底禁用廉價機械 TTS，只播真實 MP3 或柔和樂器音） =================
 async function probeMp3(path) {
   if (MP3_EXISTS[path] !== undefined) return MP3_EXISTS[path];
-  try {
-    const r = await fetch(path, { method: 'HEAD' });
-    MP3_EXISTS[path] = r.ok;
-  } catch (e) {
-    MP3_EXISTS[path] = false;
-  }
+  try { const r = await fetch(path, { method: 'HEAD' }); MP3_EXISTS[path] = r.ok; } catch (e) { MP3_EXISTS[path] = false; }
   return MP3_EXISTS[path];
 }
-
 async function detectAudioAssets() {
   const [bEpic, sSlash, vH1, vH10] = await Promise.all([
-    probeMp3('audio/bgm/epic.mp3'),
-    probeMp3('audio/sfx/slash.mp3'),
-    probeMp3('audio/voice/H1_greet.mp3'),
-    probeMp3('audio/voice/H10_greet.mp3')
+    probeMp3('audio/bgm/epic.mp3'), probeMp3('audio/sfx/slash.mp3'),
+    probeMp3('audio/voice/H1_greet.mp3'), probeMp3('audio/voice/H10_greet.mp3')
   ]);
-  DIAG.mp3BgmReady = bEpic;
-  DIAG.mp3SfxReady = sSlash;
-  DIAG.mp3VoiceReady = vH1 || vH10;
-  updateMp3StatusBox();
-}
-function updateMp3StatusBox() {
-  const el = document.getElementById('audMp3Status'); if (!el) return;
-  if (DIAG.mp3BgmReady || DIAG.mp3VoiceReady) {
-    el.innerHTML = `✅ 已偵測到 GitHub 真實 MP3 音檔（配樂：${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音：${DIAG.mp3VoiceReady ? '真人女聲 MP3' : '系統女聲'}）`;
-  } else {
-    el.innerHTML = `🎧 目前為柔和擬真合成音（尚未上傳 <code>audio/</code> 真實 MP3）。上傳 MP3 至倉庫 <code>audio/bgm/</code> 與 <code>audio/voice/</code> 後會自動升級為商業手遊音質！`;
-  }
+  DIAG.mp3BgmReady = bEpic; DIAG.mp3SfxReady = sSlash; DIAG.mp3VoiceReady = vH1 || vH10;
 }
 
-// 柔和豎琴／環境和弦（完全取代原本刺耳的鋸齒波電子音）
 const BGM_CHORDS = {
   epic:      { ms: 340, notes: [293.7, 349.2, 440.0, 523.3, 440.0, 349.2, 329.6, 392.0], bass: [146.8, 0, 116.5, 0, 130.8, 0, 110.0, 0] },
   sanctuary: { ms: 420, notes: [392.0, 493.9, 587.3, 659.3, 523.3, 440.0, 392.0, 329.6], bass: [196.0, 0, 164.8, 0, 174.6, 0, 146.8, 0] },
@@ -1361,8 +1414,8 @@ const BGM_CHORDS = {
 function updateBgmGainNow() {
   const base = AUDIO.bgmOn ? AUDIO.bgmVol : 0;
   const eff = bgmDucked ? base * 0.38 : base;
-  if (bgmAudioEl) bgmAudioEl.volume = Math.max(0, Math.min(1, eff * 0.75));
-  if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(eff * 0.16, audioCtx.currentTime, 0.08);
+  if (bgmAudioEl) bgmAudioEl.volume = Math.max(0, Math.min(1, eff * 0.65));
+  if (bgmGain && audioCtx) bgmGain.gain.setTargetAtTime(eff * 0.14, audioCtx.currentTime, 0.08);
 }
 function setBgmDuck(duck) { bgmDucked = !!duck; updateBgmGainNow(); }
 
@@ -1372,9 +1425,8 @@ function initAudio() {
     if (AC) {
       audioCtx = new AC();
       bgmGain = audioCtx.createGain();
-      bgmGain.gain.value = AUDIO.bgmOn ? AUDIO.bgmVol * 0.16 : 0;
+      bgmGain.gain.value = AUDIO.bgmOn ? AUDIO.bgmVol * 0.14 : 0;
       bgmGain.connect(audioCtx.destination);
-      // 預先建立濾波風切白噪音緩衝（供擬真揮劍音效使用）
       noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.35, audioCtx.sampleRate);
       const ch = noiseBuf.getChannelData(0);
       for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
@@ -1388,16 +1440,11 @@ function initAudio() {
 async function startBgm() {
   if (!AUDIO.bgmOn || AUDIO.bgmVol <= 0) return;
   stopBgm();
-  const track = AUDIO.track || 'epic';
-  const mp3Path = `audio/bgm/${track}.mp3`;
-  const hasMp3 = await probeMp3(mp3Path);
-  if (hasMp3) {
+  const track = AUDIO.track || 'epic', mp3Path = `audio/bgm/${track}.mp3`;
+  if (await probeMp3(mp3Path)) {
     DIAG.mp3BgmReady = true;
-    bgmAudioEl = new Audio(mp3Path);
-    bgmAudioEl.loop = true;
-    updateBgmGainNow();
-    bgmAudioEl.play().catch(() => {});
-    return;
+    bgmAudioEl = new Audio(mp3Path); bgmAudioEl.loop = true; updateBgmGainNow();
+    bgmAudioEl.play().catch(() => {}); return;
   }
   if (!audioCtx || !bgmGain) return;
   const tr = BGM_CHORDS[track] || BGM_CHORDS.epic;
@@ -1409,9 +1456,8 @@ async function startBgm() {
     if (f > 0) {
       const o = audioCtx.createOscillator(), flt = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(f, t);
-      flt.type = 'lowpass'; flt.frequency.setValueAtTime(880, t);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.24, t + 0.04);
+      flt.type = 'lowpass'; flt.frequency.setValueAtTime(840, t);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0008, t + (tr.ms / 1000) * 1.45);
       o.connect(flt); flt.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + (tr.ms / 1000) * 1.5);
     }
@@ -1419,7 +1465,7 @@ async function startBgm() {
     if (fb > 0) {
       const ob = audioCtx.createOscillator(), gb = audioCtx.createGain();
       ob.type = 'sine'; ob.frequency.setValueAtTime(fb, t);
-      gb.gain.setValueAtTime(0.001, t); gb.gain.linearRampToValueAtTime(0.26, t + 0.05);
+      gb.gain.setValueAtTime(0.001, t); gb.gain.linearRampToValueAtTime(0.24, t + 0.05);
       gb.gain.exponentialRampToValueAtTime(0.0008, t + (tr.ms / 1000) * 2.1);
       ob.connect(gb); gb.connect(bgmGain); ob.start(t); ob.stop(t + (tr.ms / 1000) * 2.2);
     }
@@ -1430,48 +1476,22 @@ function stopBgm() {
   if (bgmAudioEl) { try { bgmAudioEl.pause(); bgmAudioEl.currentTime = 0; } catch (e) {} bgmAudioEl = null; }
 }
 
-function refreshFemaleVoices() {
-  if (!('speechSynthesis' in window)) return [];
-  const all = window.speechSynthesis.getVoices() || [];
-  const maleBlock = /yunjian|yunxi|yunyang|yunze|kangkang|zhiwei|male|男|danny|daniel|sinji|sin-ji/i;
-  const zhAll = all.filter(v => /zh|cmn|chinese/i.test(v.lang) || /美佳|曉臻|曉雨|曉曉|婷婷|慧慧|瑤瑤|meijia|ting|hsiao|xiao|huihui|yaoyao/i.test(v.name));
-  const female = zhAll.filter(v => !maleBlock.test(v.name));
-  const scoreVoice = (v) => {
-    const n = (v.name + ' ' + v.lang).toLowerCase(); let sc = 0;
-    if (/natural|neural|online|enhanced|premium|siri/i.test(n)) sc += 50;
-    if (/hsiaochen|hsiaoyu|xiaoxiao|xiaoyi|meijia|美佳|曉臻|曉雨|曉曉|婷婷/i.test(n)) sc += 40;
-    if (/zh-tw|zh_tw/i.test(n)) sc += 25; else if (/zh-cn|zh_cn/i.test(n)) sc += 15;
-    return sc;
-  };
-  const pool = female.length ? female : zhAll;
-  pool.sort((a, b) => scoreVoice(b) - scoreVoice(a));
-  cachedFemaleVoices = pool;
-  return pool;
-}
-if ('speechSynthesis' in window) {
-  refreshFemaleVoices();
-  window.speechSynthesis.onvoiceschanged = () => { refreshFemaleVoices(); if (document.getElementById('audioModal').classList.contains('open')) renderAudioModal(); };
-}
-
 function stopHeroVoice() {
   if (voiceAudioEl) { try { voiceAudioEl.pause(); voiceAudioEl.currentTime = 0; } catch (e) {} voiceAudioEl = null; }
   if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-  clearTimeout(stopHeroVoice._t);
   setBgmDuck(false);
 }
 
+// 🎙️ 僅播放真實真人/AI 配音 MP3（audio/voice/H1_greet.mp3）；未上傳時改播柔和專屬角色音色鈴聲，徹底消除假機器人語音！
 async function speakHeroLine(hid, text, kind = 'greet') {
-  const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
   if (!AUDIO.voiceOn || AUDIO.voiceVol <= 0) return;
   stopHeroVoice();
-
-  // 1. 優先播放 GitHub 真實 MP3 配音（audio/voice/H10_greet.mp3）
+  const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
   const mp3Path = `audio/voice/${hid}_${kind}.mp3`;
-  const hasMp3 = await probeMp3(mp3Path);
-  if (hasMp3) {
+  if (await probeMp3(mp3Path)) {
     DIAG.mp3VoiceReady = true;
     const el = new Audio(mp3Path);
-    el.volume = Math.max(0, Math.min(1, AUDIO.voiceVol));
+    el.volume = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.85));
     voiceAudioEl = el;
     setBgmDuck(true);
     el.onended = () => { if (voiceAudioEl === el) voiceAudioEl = null; setBgmDuck(false); };
@@ -1479,24 +1499,7 @@ async function speakHeroLine(hid, text, kind = 'greet') {
     el.play().catch(() => setBgmDuck(false));
     return;
   }
-
-  // 2. 若使用者選擇「僅播真實 MP3」，改播柔和風鈴提示音，絕不念機械 TTS
   playSfx('voiceChime', vp.note / 523);
-  if (AUDIO.voiceMode === 'mp3_only' || !('speechSynthesis' in window)) return;
-
-  try {
-    const list = cachedFemaleVoices.length ? cachedFemaleVoices : refreshFemaleVoices();
-    const ut = new SpeechSynthesisUtterance(text);
-    ut.lang = 'zh-TW'; ut.pitch = vp.pitch; ut.rate = vp.rate; ut.volume = AUDIO.voiceVol;
-    let chosen = AUDIO.voiceUri ? list.find(v => v.voiceURI === AUDIO.voiceUri) : null;
-    if (!chosen && list.length > 0) chosen = list[0];
-    if (chosen) ut.voice = chosen;
-    setBgmDuck(true);
-    ut.onend = () => setBgmDuck(false);
-    ut.onerror = () => setBgmDuck(false);
-    stopHeroVoice._t = setTimeout(() => setBgmDuck(false), 7500);
-    window.speechSynthesis.speak(ut);
-  } catch (e) { setBgmDuck(false); }
 }
 
 function updateAudioIcon() {
@@ -1505,28 +1508,18 @@ function updateAudioIcon() {
   el.textContent = anyOn ? '🔊' : '🔇';
 }
 function renderAudioModal() {
-  updateMp3StatusBox();
-  document.getElementById('audBgmToggle').textContent = AUDIO.bgmOn ? '✅ 開啟中' : '🔇 已靜音';
-  document.getElementById('audBgmToggle').style.background = AUDIO.bgmOn ? '#059669' : '#475569';
+  const setB = (id, on, bg) => { const b = document.getElementById(id); if (!b) return; b.textContent = on ? '✅ 開啟中' : '🔇 已靜音'; b.style.background = on ? bg : '#475569'; };
+  setB('audBgmToggle', AUDIO.bgmOn, '#059669');
+  setB('audSfxToggle', AUDIO.sfxOn, '#0284c7');
+  setB('audVoiceToggle', AUDIO.voiceOn, '#db2777');
   document.getElementById('audBgmVol').value = Math.round(AUDIO.bgmVol * 100);
   document.getElementById('audBgmPct').textContent = Math.round(AUDIO.bgmVol * 100) + '%';
   document.getElementById('audTrackSel').value = AUDIO.track;
-
-  document.getElementById('audSfxToggle').textContent = AUDIO.sfxOn ? '✅ 開啟中' : '🔇 已靜音';
-  document.getElementById('audSfxToggle').style.background = AUDIO.sfxOn ? '#0284c7' : '#475569';
   document.getElementById('audSfxVol').value = Math.round(AUDIO.sfxVol * 100);
   document.getElementById('audSfxPct').textContent = Math.round(AUDIO.sfxVol * 100) + '%';
-
-  document.getElementById('audVoiceToggle').textContent = AUDIO.voiceOn ? '✅ 開啟中' : '🔇 已靜音';
-  document.getElementById('audVoiceToggle').style.background = AUDIO.voiceOn ? '#db2777' : '#475569';
   document.getElementById('audVoiceVol').value = Math.round(AUDIO.voiceVol * 100);
   document.getElementById('audVoicePct').textContent = Math.round(AUDIO.voiceVol * 100) + '%';
-  document.getElementById('audVoiceModeSel').value = AUDIO.voiceMode || 'mp3_tts';
-  document.getElementById('audUltVoiceChk').checked = AUDIO.ultVoice !== false;
-
-  const list = refreshFemaleVoices(), sel = document.getElementById('audVoiceSel');
-  sel.innerHTML = `<option value="">✨ 智慧自動（優先自然女聲）</option>` + list.map(v => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
-  sel.value = AUDIO.voiceUri || '';
+  document.getElementById('audUltVoiceChk').checked = !!AUDIO.ultVoice;
   updateAudioIcon();
 }
 function toggleAudioChan(ch) {
@@ -1544,71 +1537,52 @@ function setAudioVol(ch, val) {
   saveAudioPrefs(); updateAudioIcon();
 }
 function changeBgmTrack(track) { initAudio(); AUDIO.track = track; saveAudioPrefs(); if (AUDIO.bgmOn) startBgm(); showToast('🎵 已切換背景配樂！'); }
-function setVoiceMode(mode) { AUDIO.voiceMode = mode; saveAudioPrefs(); showToast(mode === 'mp3_only' ? '🎧 已關閉系統機器語音，僅播真實 MP3' : '✨ 已啟用 MP3 優先＋自然女聲備援'); }
-function selectPreferredVoice(uri) { AUDIO.voiceUri = uri; saveAudioPrefs(); testSelectedFemaleVoice(); }
 function toggleUltVoice(on) { AUDIO.ultVoice = !!on; saveAudioPrefs(); }
-function testSelectedFemaleVoice() { initAudio(); const hid = G.data ? G.data.activeHero : 'H1'; speakHeroLine(hid, (HERO_VOICES[hid] || HERO_VOICES.H1).greet, 'greet'); }
 
-// ⚔️ 擬真風切與金屬擊打音效（優先播放 audio/sfx/*.mp3，未上傳則用濾波白噪音風切＋柔和和弦）
 function playSfx(type, pitch = 1) {
   if (!AUDIO.sfxOn || AUDIO.sfxVol <= 0) return;
   const nowMs = Date.now();
-  if ((type === 'slash' || type === 'chest' || type === 'pet') && nowMs - G.lastSfxMs < 85) return;
+  if ((type === 'slash' || type === 'chest' || type === 'pet') && nowMs - G.lastSfxMs < 90) return;
   G.lastSfxMs = nowMs;
-
-  // 若已上傳對應 MP3 音效直接播放
   const mp3SfxPath = `audio/sfx/${type}.mp3`;
   if (MP3_EXISTS[mp3SfxPath] === true) {
-    try {
-      const a = new Audio(mp3SfxPath); a.volume = Math.max(0, Math.min(1, AUDIO.sfxVol)); a.play().catch(() => {}); return;
-    } catch (e) {}
+    try { const a = new Audio(mp3SfxPath); a.volume = Math.max(0, Math.min(1, AUDIO.sfxVol * 0.75)); a.play().catch(() => {}); return; } catch (e) {}
   }
-
   const ac = initAudio(); if (!ac) return;
-  const t = ac.currentTime, vm = AUDIO.sfxVol;
-
-  const whoosh = (freqStart, freqEnd, dur, vol) => {
+  const t = ac.currentTime, vm = AUDIO.sfxVol * 0.68;
+  const whoosh = (f1, f2, dur, vol) => {
     if (!noiseBuf) return;
     const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = noiseBuf;
-    flt.type = 'bandpass'; flt.Q.value = 2.4;
-    flt.frequency.setValueAtTime(freqStart, t);
-    flt.frequency.exponentialRampToValueAtTime(Math.max(120, freqEnd), t + dur);
-    g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime(vol * vm, t + dur * 0.18);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    src.connect(flt); flt.connect(g); g.connect(ac.destination);
-    src.start(t); src.stop(t + dur + 0.02);
+    src.buffer = noiseBuf; flt.type = 'bandpass'; flt.Q.value = 2.4;
+    flt.frequency.setValueAtTime(f1, t); flt.frequency.exponentialRampToValueAtTime(Math.max(120, f2), t + dur);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * vm, t + dur * 0.18); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.02);
   };
   const chime = (f1, f2, dur, wave, vol, d = 0) => {
     const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
     o.type = wave; o.frequency.setValueAtTime(f1 * pitch, t + d);
     if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2 * pitch), t + d + dur);
-    flt.type = 'lowpass'; flt.frequency.setValueAtTime(2200, t + d);
-    g.gain.setValueAtTime(0.001, t + d);
-    g.gain.linearRampToValueAtTime(Math.max(0.001, vol * vm), t + d + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + d + dur);
-    o.connect(flt); flt.connect(g); g.connect(ac.destination);
-    o.start(t + d); o.stop(t + d + dur + 0.01);
+    flt.type = 'lowpass'; flt.frequency.setValueAtTime(2000, t + d);
+    g.gain.setValueAtTime(0.001, t + d); g.gain.linearRampToValueAtTime(Math.max(0.001, vol * vm), t + d + 0.014); g.gain.exponentialRampToValueAtTime(0.0008, t + d + dur);
+    o.connect(flt); flt.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + dur + 0.01);
   };
-
-  if (type === 'slash') { whoosh(2400, 480, 0.095, 0.24); }
-  else if (type === 'crit') { whoosh(3200, 320, 0.14, 0.32); chime(135, 48, 0.14, 'sine', 0.26); chime(1180, 760, 0.10, 'triangle', 0.08, 0.01); }
-  else if (type === 'skill') { whoosh(3600, 260, 0.22, 0.34); chime(180, 62, 0.22, 'sine', 0.28); chime(523, 784, 0.18, 'triangle', 0.11, 0.03); }
-  else if (type === 'pet') { chime(784, 1046, 0.08, 'sine', 0.06); }
-  else if (type === 'counter') { chime(880, 1320, 0.12, 'triangle', 0.14); whoosh(2600, 800, 0.1, 0.18); }
-  else if (type === 'buff') { chime(392, 587, 0.16, 'sine', 0.13, 0); chime(587, 880, 0.22, 'sine', 0.12, 0.08); }
-  else if (type === 'chest') { chime(587, 880, 0.09, 'sine', 0.09); }
-  else if (type === 'equip') { chime(523, 659, 0.10, 'sine', 0.11, 0); chime(659, 1046, 0.16, 'sine', 0.11, 0.06); }
-  else if (type === 'flip') { whoosh(1800, 900, 0.06, 0.14); chime(698, 932, 0.06, 'sine', 0.07); }
-  else if (type === 'tease') { chime(293, 440, 0.32, 'sine', 0.12); }
-  else if (type === 'warn') { chime(220, 185, 0.2, 'triangle', 0.16, 0); chime(220, 185, 0.22, 'triangle', 0.16, 0.24); }
-  else if (type === 'voiceChime') { chime(523, 659, 0.11, 'sine', 0.07, 0); chime(659, 784, 0.15, 'sine', 0.07, 0.07); }
-  else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.30, 'sine', 0.13, i * 0.06));
-  else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.16, 'sine', 0.12, i * 0.06));
+  if (type === 'slash') { whoosh(2200, 480, 0.09, 0.22); }
+  else if (type === 'crit') { whoosh(3000, 320, 0.13, 0.28); chime(130, 50, 0.13, 'sine', 0.22); chime(1120, 740, 0.09, 'triangle', 0.07, 0.01); }
+  else if (type === 'skill') { whoosh(3400, 260, 0.20, 0.30); chime(170, 62, 0.20, 'sine', 0.24); chime(523, 784, 0.16, 'triangle', 0.09, 0.03); }
+  else if (type === 'pet') { chime(784, 1046, 0.07, 'sine', 0.05); }
+  else if (type === 'counter') { chime(880, 1320, 0.11, 'triangle', 0.12); whoosh(2400, 800, 0.09, 0.16); }
+  else if (type === 'buff') { chime(392, 587, 0.15, 'sine', 0.11, 0); chime(587, 880, 0.20, 'sine', 0.10, 0.08); }
+  else if (type === 'chest') { chime(587, 880, 0.08, 'sine', 0.08); }
+  else if (type === 'equip') { chime(523, 659, 0.09, 'sine', 0.10, 0); chime(659, 1046, 0.15, 'sine', 0.10, 0.06); }
+  else if (type === 'flip') { whoosh(1700, 900, 0.06, 0.12); chime(698, 932, 0.06, 'sine', 0.06); }
+  else if (type === 'tease') { chime(293, 440, 0.28, 'sine', 0.10); }
+  else if (type === 'warn') { chime(220, 185, 0.18, 'triangle', 0.13, 0); chime(220, 185, 0.20, 'triangle', 0.13, 0.22); }
+  else if (type === 'voiceChime') { chime(523, 659, 0.12, 'sine', 0.08, 0); chime(659, 784, 0.16, 'sine', 0.08, 0.08); }
+  else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.28, 'sine', 0.11, i * 0.06));
+  else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 人物動畫語音互動室 =================
+// ================= 5. 💖 人物互動室 =================
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
 function addHeroAffection(hid) { const n = getHeroAffection(hid) + 1; try { localStorage.setItem('valk_aff_' + UID + '_' + hid, String(n)); } catch (e) {} return n; }
 
@@ -1628,7 +1602,7 @@ function renderInteractRoom(speakNow) {
   document.getElementById('intArt').src = HERO_IMG_MAP[hid] || '';
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${(h.aura || '#f472b6')}77, transparent 70%)`;
   document.getElementById('intStage').style.borderColor = RARITY[h.r].color;
-  document.getElementById('intVoiceTag').textContent = `🎙️ ${vp.tag}${DIAG.mp3VoiceReady ? ' (真人MP3)' : ''}`;
+  document.getElementById('intVoiceTag').textContent = `✨ 性格：${vp.tag}`;
   document.getElementById('intAffection').textContent = `💖 默契度 Lv.${Math.floor(aff / 5) + 1}（互動 ${aff} 次）`;
   const owned = Object.keys(G.data.heroes || {}).filter(k => G.data.heroes[k] > 0).reverse();
   document.getElementById('intHeroList').innerHTML = owned.map(id => `<div class="int-mini ${id === hid ? 'active' : ''}" onclick="selectInteractHero('${id}')"><img class="art-thumb" src="${HERO_IMG_MAP[id]}" alt=""></div>`).join('');
@@ -1840,20 +1814,20 @@ function claimQuest() {
 }
 function triggerBossWarn(txt) { const el = document.getElementById('bossWarn'); document.getElementById('bossWarnTxt').textContent = txt; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); playSfx('warn'); }
 function triggerSkillCutin(hero, skill) {
-  if (document.querySelector('.modal.open')) return;
+  if (document.querySelector('.modal.open')) return; // 任何彈窗開啟時絕不跳出特寫橫幅
   const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt'), imgUrl = HERO_IMG_MAP[hero.id];
   wrap.style.setProperty('--ci-col', skill.color || '#f43f5e');
   document.getElementById('cutinSub').textContent = `${hero.name}｜ULTIMATE`;
   document.getElementById('cutinName').textContent = `${skill.ico} ${skill.name}`;
   if (isValidImgUrl(imgUrl)) { art.src = imgUrl; art.style.display = 'block'; } else art.style.display = 'none';
   wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
-  if (AUDIO.ultVoice && Date.now() - G.lastUltVoiceMs > 10000) {
+  if (AUDIO.ultVoice && DIAG.mp3VoiceReady && Date.now() - G.lastUltVoiceMs > 12000) {
     G.lastUltVoiceMs = Date.now();
     const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult');
   }
 }
 
-// ================= 7. Canvas 繪製（4 隻靈寵專屬動態造型 ＋ 零卡頓主迴圈） =================
+// ================= 7. Canvas 繪製與零卡頓主迴圈 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -2143,14 +2117,16 @@ function loop(ts) {
   if (ts - DIAG.lastFpsTs >= 1000) {
     DIAG.fps = Math.min(60, Math.round(DIAG.frameCnt * 1000 / (ts - DIAG.lastFpsTs)));
     DIAG.frameCnt = 0; DIAG.lastFpsTs = ts;
-    const fp = document.getElementById('fpsPill');
-    if (fp) {
-      fp.textContent = `🩺 ${DIAG.fps}FPS`;
-      fp.classList.toggle('warn', DIAG.fps < 48 && DIAG.fps >= 30);
-      fp.classList.toggle('bad', DIAG.fps < 30 || DIAG.errors.length > 0 || !DIAG.apiOk);
+    if (G.isAdmin) {
+      const fp = document.getElementById('fpsPill');
+      if (fp) {
+        fp.textContent = `🩺 ${DIAG.fps}FPS`;
+        fp.classList.toggle('warn', DIAG.fps < 48 && DIAG.fps >= 30);
+        fp.classList.toggle('bad', DIAG.fps < 30 || DIAG.errors.length > 0 || !DIAG.apiOk);
+      }
     }
     if (DIAG.quality === 'auto') {
-      if (DIAG.fps < 38) { DIAG.lowFpsStreak++; if (DIAG.lowFpsStreak >= 3 && DIAG.effQuality !== 'eco') { DIAG.effQuality = 'eco'; resizeCanvas(); showToast('🩺 偵測到掉幀，已自動切換極速流暢模式！'); } }
+      if (DIAG.fps < 38) { DIAG.lowFpsStreak++; if (DIAG.lowFpsStreak >= 3 && DIAG.effQuality !== 'eco') { DIAG.effQuality = 'eco'; resizeCanvas(); } }
       else { DIAG.lowFpsStreak = 0; if (DIAG.fps >= 54 && DIAG.effQuality !== 'high') { DIAG.effQuality = 'high'; resizeCanvas(); } }
     }
   }
@@ -2280,7 +2256,7 @@ document.getElementById('stageWrap').addEventListener('pointerdown', e => {
   G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34;
   addParticles(mx, my, '#fde047', 5, 100);
 });
-// ========== 第 3 段請直接接貼在下方 ==========
+// ========== 第 4 段請直接接貼在下方 ==========
     // ================= 8. 高效快取 UI 渲染（全面防呆） =================
 let renderedStyle = '';
 function buildSkillBarDOM(style) {
@@ -2370,7 +2346,7 @@ function renderAllUI(forceGear = true) {
     if (hmIco) hmIco.innerHTML = isValidImgUrl(hImg) ? `<img class="art-thumb" src="${hImg}" alt="">` : st.active.ico;
     if (subEl) { if (st.subHero && isValidImgUrl(HERO_IMG_MAP[st.subHero.id])) { subEl.innerHTML = `<img class="art-thumb" src="${HERO_IMG_MAP[st.subHero.id]}" alt="">`; subEl.style.display = 'block'; } else subEl.style.display = 'none'; }
     if (hmName) { hmName.textContent = st.active.name; hmName.style.color = RARITY[st.active.r].color; }
-    setTxt('hmStyle', st.subHero ? `💖${st.subHero.name}` : '💖點我語音互動');
+    setTxt('hmStyle', st.subHero ? `💖${st.subHero.name}` : '💖點我互動');
   }
   setTxt('hmStar', '★' + st.activeStar);
 
@@ -2384,6 +2360,7 @@ function renderAllUI(forceGear = true) {
   setTxt('orbCount', inf ? '∞' : fmt(d.chests));
 
   const tk = d.tickets || {}, tl = d.talents || {};
+  setDot('dotPvp', inf || (d.pvpTickets || 0) > 0);
   setDot('dotDungeon', inf || (tk.gold || 0) + (tk.dia || 0) + (tk.chest || 0) > 0);
   setDot('dotDaily', !d.dailySigned);
   setDot('dotGuild', !!(G.guild && d.guildDonateDate !== d.dailyDate));
@@ -2396,12 +2373,14 @@ function renderAllUI(forceGear = true) {
   renderQuestBar();
 }
 
-// ================= 9. 彈窗開關（關閉互動頁自動停音並恢復 BGM） =================
+// ================= 9. 彈窗開關（開啟彈窗立刻收起必殺技特寫；關閉互動立即停音） =================
 function openModal(id) {
-  if (id === 'gmModal' && !G.isAdmin) return;
+  if ((id === 'gmModal' || id === 'diagModal') && !G.isAdmin) return;
   initAudio(); closeModals();
+  const cw = document.getElementById('cutinWrap'); if (cw) cw.classList.remove('play');
   const el = document.getElementById(id); if (!el) return;
   el.classList.add('open');
+  if (id === 'pvpModal') loadPvpArena(G.pvpScope);
   if (id === 'diagModal') runFullDiagnostics();
   if (id === 'audioModal') renderAudioModal();
   if (id === 'serverModal') renderServerModal();
@@ -2416,7 +2395,7 @@ function openModal(id) {
   if (id === 'dailyModal') renderDailyModal();
   if (id === 'talentModal') renderTalentModal();
   if (id === 'shopModal') renderShopModal();
-  if (id === 'rankModal') { renderRankHideBox(); loadLeaderboard(G.rankScope); }
+  if (id === 'rankModal') { renderRankHideBox(); loadLeaderboard(G.rankBoard); }
   if (id === 'gmModal') initGmModal();
 }
 function closeModals() {
@@ -2425,12 +2404,277 @@ function closeModals() {
   document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
   if (wasInteract) stopHeroVoice();
   if (G.chatTimer) { clearInterval(G.chatTimer); G.chatTimer = null; }
+  G.pvpBusy = false;
 }
 
-// ================= 10. 🩺 系統流暢度與問題體檢中心（已依 Apps Script 特性校準） =================
+// ================= 10. ⚔️ 玩家 PK 競技場與實戰動畫對決 =================
+function switchPvpTab(tab) {
+  G.pvpTab = tab;
+  const tm = document.getElementById('tabPvpMatch'), tl = document.getElementById('tabPvpLog');
+  const pm = document.getElementById('pvpMatchPane'), pl = document.getElementById('pvpLogPane');
+  if (tm) tm.classList.toggle('active', tab === 'match');
+  if (tl) tl.classList.toggle('active', tab === 'log');
+  if (pm) pm.style.display = tab === 'match' ? 'block' : 'none';
+  if (pl) pl.style.display = tab === 'log' ? 'block' : 'none';
+  if (tab === 'log') renderPvpLog();
+}
+
+async function loadPvpArena(scope = 'all') {
+  G.pvpScope = scope;
+  const ba = document.getElementById('btnPvpAll'), bs = document.getElementById('btnPvpSrv'), listBox = document.getElementById('pvpOppList');
+  if (ba) ba.classList.toggle('active', scope === 'all');
+  if (bs) { bs.classList.toggle('active', scope === 'server'); bs.textContent = `🏠 本服 (${G.data ? (G.data.serverId || 'S1') : 'S1'})`; }
+  if (listBox) listBox.innerHTML = '<div style="text-align:center;padding:22px;color:#94a3b8;">⏳ 正在配對競技場對手...</div>';
+
+  // 先把最新戰力同步一次再載入，確保競技場顯示即時戰力
+  if (G.dirty) await syncCloud(false);
+  const res = await callApi('pvpList', { scope });
+  if (!res || !res.ok) { if (listBox) listBox.innerHTML = `<div style="text-align:center;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
+
+  G.pvpData = res;
+  if (G.data && res.me) {
+    G.data.pvpRating = res.me.pvpRating; G.data.pvpTickets = res.me.pvpTickets;
+    G.data.pvpWins = res.me.pvpWins; G.data.pvpLosses = res.me.pvpLosses;
+    renderAllUI(false);
+  }
+  renderPvpHeader();
+  renderPvpOpponents();
+  if (G.pvpTab === 'log') renderPvpLog();
+}
+
+function renderPvpHeader() {
+  const hc = document.getElementById('pvpHeaderCard'); if (!hc || !G.pvpData || !G.pvpData.me) return;
+  const me = G.pvpData.me, t = me.tier || { ico: '🥉', name: '青銅見習', color: '#fb923c' };
+  const total = me.pvpWins + me.pvpLosses, rate = total > 0 ? Math.round((me.pvpWins / total) * 100) : 0;
+  hc.innerHTML = `
+    <div class="vip-card" style="border-color:${t.color};background:linear-gradient(135deg,#450a0a,#172038);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><span style="font-size:15px;font-weight:900;color:${t.color};">${t.ico} ${t.name}</span> <b style="color:#fde047;font-size:13px;">${me.pvpRating} 分</b></div>
+        <div style="font-size:11px;color:#cbd5e1;">🎫 今日門票：<b style="color:#4ade80;">${isInf() ? '∞' : me.pvpTickets + '/' + me.maxTickets}</b></div>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">戰績：<b style="color:#4ade80;">${me.pvpWins}勝</b> / <b style="color:#fca5a5;">${me.pvpLosses}敗</b>（勝率 ${rate}%）｜⚡我方戰力 ${fmt(me.cp)}</div>
+      <div style="font-size:10px;color:#fef08a;margin-top:3px;">🏆 排位勝場獎勵：💎+120起｜🔮+15箱｜💠+3石（切磋不扣門票與積分）</div>
+    </div>`;
+}
+
+function renderPvpOpponents() {
+  const box = document.getElementById('pvpOppList'); if (!box || !G.pvpData) return;
+  const list = G.pvpData.opponents || [], noTk = !isInf() && G.pvpData.me && G.pvpData.me.pvpTickets <= 0;
+  if (!list.length) { box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;">暫無可挑戰對手</div>'; return; }
+  box.innerHTML = list.map(o => {
+    const av = isValidImgUrl(HERO_IMG_MAP[o.activeHero]) ? `<img class="art-thumb" src="${HERO_IMG_MAP[o.activeHero]}" alt="">` : '⚔️';
+    const t = o.tier || { ico: '🥉', name: '青銅', color: '#fb923c' };
+    return `<div class="up-row" style="border-color:${o.isNpc ? '#475569' : '#f43f5e55'}">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+        <div class="rank-av" style="width:38px;height:38px;border-color:${t.color}">${av}</div>
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <span class="c-srv">${o.serverId || 'S1'}</span> ${o.vipLv > 0 ? `<span class="c-vip">V${o.vipLv}</span> ` : ''}${o.name}${o.isNpc ? ' <span style="color:#94a3b8;font-size:9.5px;">[守衛]</span>' : ''}
+          </div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:2px;">
+            <span style="color:${t.color}">${t.ico}${o.pvpRating}分</span>｜⚡<b style="color:#fb923c">${fmt(o.cp)}</b>${o.guildName ? `｜🛡️${o.guildName}` : ''}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:66px;">
+        <button class="up-btn danger" style="min-width:0;padding:5px 6px;font-size:10.5px;" ${noTk ? 'disabled' : ''} onclick="startPvpBattle('${o.uid}', false)">⚔️ 排位</button>
+        <button class="up-btn blue" style="min-width:0;padding:4px 6px;font-size:9.5px;" onclick="startPvpBattle('${o.uid}', true)">🤝 切磋</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPvpLog() {
+  const box = document.getElementById('pvpLogPane'); if (!box || !G.pvpData || !G.pvpData.me) return;
+  const logs = G.pvpData.me.pvpLog || [];
+  box.innerHTML = logs.length ? logs.map(l => `
+    <div class="up-row" style="padding:7px 9px;border-color:${l.win ? '#10b981' : '#f43f5e'}">
+      <div style="font-size:11.5px;">
+        <b style="color:${l.win ? '#4ade80' : '#fca5a5'}">${l.win ? '🏆 勝利' : '💀 惜敗'}</b> vs <span class="c-srv">${l.oppSrv || 'S1'}</span> <b>${l.oppName}</b>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${l.time || ''}</div>
+      </div>
+      <div style="font-size:12px;font-weight:900;color:${l.delta >= 0 ? '#fde047' : '#f87171'};">${l.delta >= 0 ? '+' : ''}${l.delta} 分</div>
+    </div>`).join('') : '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:12px;">尚無競技場排位紀錄，快去挑戰對手吧！</div>';
+}
+
+async function startPvpBattle(targetUid, isFriendly) {
+  if (G.pvpBusy) return;
+  initAudio(); G.pvpBusy = true;
+  showToast(isFriendly ? '⚔️ 正在進入友誼切磋戰場...' : '⚔️ 正在配對排位競技場...');
+  if (G.dirty) await syncCloud(false);
+
+  const res = await callApi('pvpBattle', { targetUid, friendly: !!isFriendly });
+  if (!res || !res.ok) { G.pvpBusy = false; showToast(res ? res.error : '❌ 開戰失敗'); return; }
+
+  // 先更新玩家最新狀態（含積分、門票與獎勵）
+  if (res.state) { G.data = res.state; G.gearDirty = true; renderAllUI(false); }
+
+  closeModals();
+  G.pvpBusy = true;
+  const modal = document.getElementById('pvpBattleModal');
+  if (!modal) { G.pvpBusy = false; return; }
+  modal.classList.add('open');
+
+  const me = res.myStats, opp = res.oppStats;
+  setTxt('pvpBattleTitle', isFriendly ? '🤝 友誼切磋對決' : '⚔️ 競技場排位對決');
+  document.getElementById('pvpArtMe').src = HERO_IMG_MAP[me.activeHero] || HERO_IMG_MAP.H1;
+  document.getElementById('pvpArtOpp').src = HERO_IMG_MAP[opp.activeHero] || HERO_IMG_MAP.H1;
+  setTxt('pvpNameMe', `[${me.serverId}] ${me.name}`);
+  setTxt('pvpNameOpp', `[${opp.serverId}] ${opp.name}`);
+  setTxt('pvpCpMe', '⚡' + fmt(me.cp));
+  setTxt('pvpCpOpp', '⚡' + fmt(opp.cp));
+  document.getElementById('pvpHpMe').style.width = '100%';
+  document.getElementById('pvpHpOpp').style.width = '100%';
+  document.getElementById('pvpResultBanner').style.display = 'none';
+  document.getElementById('pvpResultBtns').style.display = 'none';
+  const closeBtn = document.getElementById('pvpBattleClose'); if (closeBtn) closeBtn.disabled = true;
+
+  const logBox = document.getElementById('pvpLiveLog');
+  logBox.innerHTML = `<div>⚔️ <b>${me.name}</b> VS <b>${opp.name}</b> — 戰鬥開始！</div>`;
+
+  const sideMe = document.getElementById('pvpSideMe'), sideOpp = document.getElementById('pvpSideOpp');
+  const dmgMe = document.getElementById('pvpDmgMe'), dmgOpp = document.getElementById('pvpDmgOpp');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  await wait(350);
+  for (const r of (res.rounds || [])) {
+    if (!modal.classList.contains('open')) { G.pvpBusy = false; return; }
+    const isMeAtk = r.actor === 'me';
+    const atkEl = isMeAtk ? sideMe : sideOpp, defEl = isMeAtk ? sideOpp : sideMe;
+    const popEl = isMeAtk ? dmgOpp : dmgMe;
+
+    atkEl.classList.add(isMeAtk ? 'lunge-r' : 'lunge-l');
+    playSfx(r.isCrit ? 'crit' : 'slash');
+    await wait(140);
+    defEl.classList.add('hit');
+    popEl.textContent = r.dmg === 0 ? '🛡️無敵' : (r.isCrit ? `⚡-${fmt(r.dmg)}` : `-${fmt(r.dmg)}`);
+    popEl.style.color = r.isCrit ? '#fde047' : '#ffffff';
+    popEl.classList.add('pop');
+
+    document.getElementById('pvpHpMe').style.width = Math.max(0, Math.round((r.myHp / me.maxHp) * 100)) + '%';
+    document.getElementById('pvpHpOpp').style.width = Math.max(0, Math.round((r.oppHp / opp.maxHp) * 100)) + '%';
+
+    const who = isMeAtk ? `<b style="color:#fde047">${me.name}</b>` : `<b style="color:#fda4af">${opp.name}</b>`;
+    logBox.innerHTML += `<div>[R${r.round}] ${who} 施放「${r.skill}」造成 <b style="color:${r.isCrit ? '#fde047' : '#e2e8f0'}">${fmt(r.dmg)}</b>${r.isCrit ? ' 暴擊!' : ''}</div>`;
+    logBox.scrollTop = logBox.scrollHeight;
+
+    await wait(300);
+    atkEl.classList.remove('lunge-r', 'lunge-l');
+    defEl.classList.remove('hit');
+    popEl.classList.remove('pop');
+    await wait(110);
+  }
+
+  // 結算展示
+  playSfx(res.win ? 'legend' : 'warn');
+  const rb = document.getElementById('pvpResultBanner');
+  const rewTxt = !isFriendly && res.rewards ? `<div style="font-size:11.5px;color:#7dd3fc;margin-top:4px;">獎勵：💎+${res.rewards.dia}｜🔮+${res.rewards.chests}箱｜💠+${res.rewards.stones}石</div>` : '';
+  const scoreTxt = !isFriendly ? `<div style="font-size:12px;color:#fde047;margin-top:2px;">競技積分：<b>${res.newRating}</b>（${res.ratingDelta >= 0 ? '+' : ''}${res.ratingDelta}）｜${res.tier.ico} ${res.tier.name}</div>` : `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">友誼切磋結束（不消耗門票與積分）</div>`;
+  rb.innerHTML = `<div class="gm-card" style="margin:0;border-color:${res.win ? '#4ade80' : '#f43f5e'};"><div style="font-size:19px;font-weight:900;color:${res.win ? '#4ade80' : '#fca5a5'};">${res.win ? '🏆 競技勝利！' : '💀 惜敗對手'}</div>${scoreTxt}${rewTxt}</div>`;
+  rb.style.display = 'block';
+
+  const rematchBtn = document.getElementById('pvpRematchBtn');
+  if (rematchBtn) rematchBtn.onclick = () => startPvpBattle(opp.uid, isFriendly);
+  document.getElementById('pvpResultBtns').style.display = 'grid';
+  if (closeBtn) closeBtn.disabled = false;
+  G.pvpBusy = false;
+}
+
+// ================= 11. 🏆 商業標準四大排行榜（前三名頒獎台 ＋ 榜上直接切磋 PK） =================
+function renderRankHideBox() {
+  const box = document.getElementById('rankHideBox'); if (!box) return;
+  if (canHideRank()) {
+    box.innerHTML = `<div class="toggle-row" style="border-color:#fde047;">
+      <span>🙈 隱藏我的個人排名 <b style="color:#fde047;font-size:10px;">(${G.isAdmin ? '管理員' : 'VIP6尊榮'})</b></span>
+      <input type="checkbox" id="hideRankChk" ${G.data && G.data.hideRank ? 'checked' : ''} style="width:18px;height:18px;accent-color:#f43f5e;" onchange="toggleMyHideRank(this.checked)" />
+    </div>`;
+  } else {
+    box.innerHTML = `<div class="toggle-row" style="opacity:0.78;color:#94a3b8;font-size:11px;">
+      <span>🔒 隱藏個人排名（限尊榮 VIP 6 解鎖）</span>
+      <span style="color:#fde047;font-size:10px;">VIP${getVipLevel(G.data ? G.data.vipExp : 0)}/6</span>
+    </div>`;
+  }
+}
+async function toggleMyHideRank(hide) {
+  if (!canHideRank()) { showToast('🔒 僅限 VIP 6 解鎖隱藏排名！'); renderRankHideBox(); return; }
+  G.data.hideRank = !!hide;
+  const res = await callApi('toggleHideRank', { hide: !!hide });
+  showToast(res ? (res.msg || res.error) : '❌ 設定失敗');
+  if (!res || !res.ok) { G.data.hideRank = !hide; renderRankHideBox(); }
+  loadLeaderboard(G.rankBoard);
+}
+
+function getBoardMetric(it, boardType) {
+  if (boardType === 'pvp') return `${(it.pvpTier && it.pvpTier.ico) || '⚔️'} ${it.pvpRating}分`;
+  if (boardType === 'stage') return `🏰 第 ${it.stage} 關`;
+  return `⚡${fmt(it.cp)}`;
+}
+
+async function loadLeaderboard(boardType = 'cp') {
+  G.rankBoard = boardType;
+  const tabMap = { cp: 'tabRankCp', server: 'tabRankSrv', pvp: 'tabRankPvp', stage: 'tabRankStage' };
+  Object.keys(tabMap).forEach(k => { const el = document.getElementById(tabMap[k]); if (el) el.classList.toggle('active', k === boardType); });
+  const srvTab = document.getElementById('tabRankSrv'); if (srvTab && G.data) srvTab.textContent = `🏠 本服(${G.data.serverId || 'S1'})`;
+
+  const podBox = document.getElementById('rankPodium'), listBox = document.getElementById('rankBody');
+  if (podBox) podBox.innerHTML = '';
+  if (!listBox) return;
+  listBox.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在同步全服最新榮耀榜...</div>';
+
+  const res = await callApi('leaderboardV4', { boardType, serverId: G.data ? (G.data.serverId || 'S1') : 'S1' });
+  if (!res || !res.ok) { listBox.innerHTML = `<div style="text-align:center;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
+
+  const myTxt = res.myHidden ? '<span style="color:#f43f5e">已隱藏排名</span>' : `第 <b>${res.myRank || '-'}</b> 名`;
+  const list = res.list || [];
+
+  // 前三名金銀銅頒獎台（標準 2 - 1 - 3 站位）
+  if (podBox && list.length > 0) {
+    const order = [list[1], list[0], list[2]];
+    const crowns = ['🥈', '👑', '🥉'], cls = ['r2', 'r1', 'r3'];
+    podBox.innerHTML = `<div style="font-size:11px;color:#fde047;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;"><span>公開上榜：${res.totalPlayers} 人</span><span>你的排名：${myTxt}</span></div><div class="podium">` + order.map((it, idx) => {
+      if (!it) return `<div class="pod-card ${cls[idx]}" style="opacity:0.35;"><span class="pod-crown">${crowns[idx]}</span><div style="font-size:10px;color:#64748b;padding:18px 0;">虛位以待</div></div>`;
+      const av = isValidImgUrl(HERO_IMG_MAP[it.activeHero]) ? `<img class="art-thumb" src="${HERO_IMG_MAP[it.activeHero]}" alt="">` : '⚔️';
+      return `<div class="pod-card ${cls[idx]}">
+        <span class="pod-crown">${crowns[idx]}</span>
+        <div class="pod-av">${av}</div>
+        <div class="pod-name"><span class="c-srv">${it.serverId || 'S1'}</span> ${it.name}</div>
+        <div style="font-size:9px;color:#94a3b8;">${it.vipLv > 0 ? `V${it.vipLv} ` : ''}Lv.${fmt(it.lv)}${it.guildName ? `｜${it.guildName}` : ''}</div>
+        <div class="pod-val">${getBoardMetric(it, boardType)}</div>
+        ${!it.isMe ? `<button class="pod-pk" onclick="startPvpBattle('${it.uid}', true)">⚔️切磋</button>` : '<span style="font-size:9px;color:#4ade80;font-weight:900;">★ 本人</span>'}
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  const rest = list.slice(3);
+  if (list.length === 0) {
+    listBox.innerHTML = '<div style="text-align:center;padding:18px;color:#94a3b8;">暫無公開榜單紀錄</div>';
+  } else if (rest.length === 0) {
+    listBox.innerHTML = '<div style="text-align:center;padding:8px;color:#64748b;font-size:11px;">以上為目前全數上榜強者</div>';
+  } else {
+    listBox.innerHTML = rest.map(it => {
+      const av = isValidImgUrl(HERO_IMG_MAP[it.activeHero]) ? `<img class="art-thumb" src="${HERO_IMG_MAP[it.activeHero]}" alt="">` : '⚔️';
+      return `<div class="rank-row ${it.isMe ? 'me' : ''}">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+          <span class="rank-num">${it.rank}</span>
+          <div class="rank-av">${av}</div>
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="c-srv">${it.serverId || 'S1'}</span> ${it.vipLv > 0 ? `<span class="c-vip">V${it.vipLv}</span> ` : ''}${it.name} ${it.isMe ? '<span style="color:#fde047">(你)</span>' : ''}</div>
+            <div style="font-size:10px;color:#94a3b8;">Lv.${fmt(it.lv)}｜關卡 ${it.stage}${it.guildName ? `｜🛡️${it.guildName}` : ''}</div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:11.5px;font-weight:900;color:#fb923c;">${getBoardMetric(it, boardType)}</div>
+          ${!it.isMe ? `<button class="pod-pk" style="margin-top:2px;" onclick="startPvpBattle('${it.uid}', true)">⚔️切磋</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ================= 12. 🩺 系統體檢中心（僅管理員可見） =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v53', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v54', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -2438,44 +2682,37 @@ function diagOptimizeNow() {
   G.particles.length = 0; G.floats.length = 0; G.fxList.length = 0; G.heroTrail.length = 0; G.petTrail.length = 0;
   DIAG.dropFrames = 0; DIAG.errors.length = 0;
   if (DIAG.fps < 48) { DIAG.quality = 'eco'; DIAG.effQuality = 'eco'; resizeCanvas(); }
-  runFullDiagnostics(); showToast('🧹 已清理特效快取並重新校準畫面！');
+  runFullDiagnostics(); showToast('🧹 已清理特效快取！');
 }
 function runFullDiagnostics() {
+  if (!G.isAdmin) return;
   ['High', 'Auto', 'Eco'].forEach(k => { const b = document.getElementById('diagQual' + k); if (b) b.classList.toggle('active', DIAG.quality === k.toLowerCase()); });
   const apiUrlOk = API_URL && API_URL.startsWith('https://script.google.com/') && API_URL.endsWith('/exec');
-  const voices = refreshFemaleVoices(), imgTotal = Object.keys(ART_ASSETS).length;
+  const imgTotal = Object.keys(ART_ASSETS).length;
   const apiStatus = (!apiUrlOk || !DIAG.apiOk) ? 'err' : (DIAG.lastPingMs <= 3800 ? 'ok' : 'warn');
-  const audioStatus = (DIAG.mp3VoiceReady || DIAG.mp3BgmReady) ? 'ok' : (voices.length > 0 ? 'ok' : 'warn');
-  const audioDetail = (DIAG.mp3VoiceReady || DIAG.mp3BgmReady)
-    ? `已啟用商業 MP3（配樂:${DIAG.mp3BgmReady ? 'MP3' : '豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人女聲MP3' : '備援'}）`
-    : `柔和擬真音效運作中（系統可用女聲 ${voices.length} 組；可上傳 audio/ MP3 升級真人音質）`;
-
   const checks = [
-    { name: '畫面流暢度 (FPS)', status: DIAG.fps >= 50 ? 'ok' : DIAG.fps >= 35 ? 'warn' : 'err', detail: `${DIAG.fps} FPS（掉幀 ${DIAG.dropFrames}｜目前畫質：${DIAG.effQuality === 'eco' ? '極速' : '高清'}）` },
-    { name: '雲端後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '尚未填入正確 /exec 網址' : (DIAG.apiOk ? `連線正常｜延遲 ${DIAG.lastPingMs} ms（GAS 標準為 1.5~3.5 秒）` : `異常：${DIAG.lastApiErr || '請確認部署 V5.0'}`) },
-    { name: 'LINE LIFF 登入與存檔', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別身分（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 LINE UID' },
-    { name: '高清立繪載入完整度', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `已就緒 ${DIAG.imgLoaded}/${imgTotal} 張（失敗 ${DIAG.imgFailed} 張）` },
-    { name: '音質與女聲配音引擎', status: audioStatus, detail: audioDetail },
-    { name: '腳本穩定度 (零報錯)', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆執行期錯誤' : `攔截到 ${DIAG.errors.length} 筆異常（詳見下方日誌）` }
+    { name: '畫面流暢度 (FPS)', status: DIAG.fps >= 50 ? 'ok' : DIAG.fps >= 35 ? 'warn' : 'err', detail: `${DIAG.fps} FPS（掉幀 ${DIAG.dropFrames}｜畫質：${DIAG.effQuality === 'eco' ? '極速' : '高清'}）` },
+    { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms` : `異常：${DIAG.lastApiErr}`) },
+    { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
+    { name: '高清立繪快取', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `已就緒 ${DIAG.imgLoaded}/${imgTotal} 張（失敗 ${DIAG.imgFailed} 張）` },
+    { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴(無機械音)'}` },
+    { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
-
-  let score = 100;
-  checks.forEach(c => { if (c.status === 'err') score -= 22; else if (c.status === 'warn') score -= 6; });
-  score = Math.max(10, score);
+  let score = 100; checks.forEach(c => { if (c.status === 'err') score -= 22; else if (c.status === 'warn') score -= 6; }); score = Math.max(10, score);
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
-  if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">系統健康綜合評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${score >= 90 ? '✅ 運行極度流暢，各項系統健康無誤' : score >= 70 ? '⚠️ 運作大致正常，可依下方提示微調' : '🚨 偵測到關鍵問題，請查看紅燈項目'}</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${DIAG.fps>=50?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">即時 FPS</div></div><div class="diag-stat"><div class="diag-val" style="color:${DIAG.lastPingMs<=3800?'#38bdf8':'#fbbf24'}">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">API 延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪快取</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">${DIAG.mp3VoiceReady ? 'MP3' : voices.length}</div><div class="diag-lbl">${DIAG.mp3VoiceReady ? '真人配音' : '女聲引擎'}</div></div>`;
+  if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全移除</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${DIAG.fps>=50?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">FPS</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">${DIAG.mp3VoiceReady ? 'MP3' : '柔音'}</div><div class="diag-lbl">音訊</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
-  if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 目前運行穩定，無任何腳本錯誤。';
+  if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【緋紅女武神 V5.3 體檢報告】\nFPS: ${DIAG.fps} (掉幀:${DIAG.dropFrames}, 畫質:${DIAG.effQuality})\nAPI延遲: ${DIAG.lastPingMs}ms (成功:${DIAG.apiOk})\n圖片: ${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} (失敗:${DIAG.imgFailed})\nMP3音檔: BGM=${DIAG.mp3BgmReady}, Voice=${DIAG.mp3VoiceReady}\n錯誤紀錄: ${DIAG.errors.join(' | ') || '無'}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製系統體檢報告！')).catch(() => prompt('體檢報告：', txt));
-  else prompt('體檢報告：', txt);
+  const txt = `【V5.4 體檢】FPS:${DIAG.fps} | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP3:${DIAG.mp3BgmReady}/${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
+  else prompt('報告：', txt);
 }
 
-// ================= 11. 選區 / 公會 / 聊天 / 排行榜（補齊所有 null 防呆） =================
+// ================= 13. 選區 / 公會 / 聊天室（修復切換錯位與請求序號鎖） =================
 function renderServerModal() {
   const box = document.getElementById('serverListBody'); if (!box || !G.data) return;
   const cur = G.data.serverId || 'S1';
@@ -2497,7 +2734,6 @@ async function loadGuildModal() {
   const res = await callApi('guildAction', { op: 'list' });
   if (!res || !res.ok) { box.innerHTML = `<div style="color:#f87171;text-align:center;">${res ? res.error : '載入失敗'}</div>`; return; }
   G.guild = res.myGuild || null; renderAllUI(false);
-
   if (G.guild) {
     const g = G.guild, isLeader = g.leaderUid === UID, donated = G.data.guildDonateDate === G.data.dailyDate && !isInf();
     box.innerHTML = `
@@ -2528,75 +2764,40 @@ async function guildKick(targetUid) { if (!confirm('確定移出此成員？')) 
 
 function switchChatTab(ch) {
   G.chatChannel = ch;
-  const tw = document.getElementById('tabChatWorld'), ts = document.getElementById('tabChatServer'), tg = document.getElementById('tabChatGuild');
+  G.chatSeq++; // 遞增請求序號，徹底丟棄舊頻道的延遲回傳
+  const tw = document.getElementById('tabChatWorld'), ts = document.getElementById('tabChatServer'), tg = document.getElementById('tabChatGuild'), box = document.getElementById('chatBox');
   if (tw) tw.classList.toggle('active', ch === 'world');
   if (ts) ts.classList.toggle('active', ch === 'server');
   if (tg) tg.classList.toggle('active', ch === 'guild');
+  if (box) box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:28px;font-size:12px;">⏳ 載入頻道訊息中...</div>';
   loadChat();
 }
-function renderChatMessages(list) {
-  const box = document.getElementById('chatBox'); if (!box) return;
-  if (!list || list.length === 0) { box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px 10px;font-size:12px;">${G.chatChannel === 'guild' && !G.guild ? '⚠️ 請先加入公會即可開啟公會頻道！' : '還沒有人發言，快打聲招呼吧！'}</div>`; return; }
+function renderChatMessages(list, ch) {
+  const box = document.getElementById('chatBox'); if (!box || ch !== G.chatChannel) return;
+  if (!list || list.length === 0) {
+    box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px 10px;font-size:12px;">${ch === 'guild' && !G.guild ? '⚠️ 請先加入公會即可開啟公會頻道！' : '目前尚無發言，快來打聲招呼吧！'}</div>`;
+    return;
+  }
   box.innerHTML = list.map(m => `<div class="chat-msg ${m.uid === UID ? 'me' : ''}"><div class="chat-meta"><span class="c-srv">${m.serverId || 'S1'}</span>${m.isAdmin ? '<span class="c-gm">GM</span>' : ''}${m.vipLv > 0 ? `<span class="c-vip">V${m.vipLv}</span>` : ''}${m.guildName ? `<span class="c-gld">${m.guildName}</span>` : ''}<b style="color:${m.uid === UID ? '#fde047' : '#f8fafc'}">${m.name}</b><span style="margin-left:auto;color:#64748b;font-size:9.5px;">${m.timeStr}</span></div><div style="color:#e2e8f0;word-break:break-word;">${m.text.replace(/</g, '&lt;')}</div></div>`).join('');
   box.scrollTop = box.scrollHeight;
 }
 async function loadChat() {
-  if (G.chatBusy) return;
-  if (G.chatChannel === 'guild' && !G.guild) { renderChatMessages([]); return; }
-  G.chatBusy = true;
-  const res = await callApi('chatFetch', { channel: G.chatChannel, serverId: G.data.serverId || 'S1', guildId: G.guild ? G.guild.id : '' });
-  G.chatBusy = false;
-  if (res && res.ok) renderChatMessages(res.messages);
+  const ch = G.chatChannel, seq = G.chatSeq;
+  if (ch === 'guild' && !G.guild) { renderChatMessages([], ch); return; }
+  const res = await callApi('chatFetch', { channel: ch, serverId: G.data ? (G.data.serverId || 'S1') : 'S1', guildId: G.guild ? G.guild.id : '' });
+  if (seq !== G.chatSeq || ch !== G.chatChannel) return; // 防止頻道切換錯位
+  if (res && res.ok) renderChatMessages(res.messages, ch);
 }
 async function sendChatMsg() {
   const inp = document.getElementById('chatInput'); if (!inp) return;
-  const text = inp.value.trim(); if (!text) return;
+  const text = inp.value.trim(), ch = G.chatChannel, seq = G.chatSeq; if (!text) return;
   inp.value = '';
-  const res = await callApi('chatSend', { channel: G.chatChannel, text });
+  const res = await callApi('chatSend', { channel: ch, text });
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 發送失敗'); return; }
-  renderChatMessages(res.messages);
+  if (seq === G.chatSeq && ch === G.chatChannel) renderChatMessages(res.messages, ch);
 }
 
-// 🏆 僅限 GM 或 VIP 6 可隱藏排名（含防呆，徹底根治 box.innerHTML 報錯）
-function renderRankHideBox() {
-  const box = document.getElementById('rankHideBox'); if (!box) return;
-  if (canHideRank()) {
-    box.innerHTML = `<div class="toggle-row" style="border-color:#fde047;">
-      <span>🙈 隱藏我的個人排名 <b style="color:#fde047;font-size:10px;">(${G.isAdmin ? 'GM特權' : 'VIP6尊榮'})</b></span>
-      <input type="checkbox" id="hideRankChk" ${G.data && G.data.hideRank ? 'checked' : ''} style="width:18px;height:18px;accent-color:#f43f5e;" onchange="toggleMyHideRank(this.checked)" />
-    </div>`;
-  } else {
-    box.innerHTML = `<div class="toggle-row" style="opacity:0.75;color:#94a3b8;font-size:11px;">
-      <span>🔒 隱藏個人排名（限尊榮 VIP 6 解鎖）</span>
-      <span style="color:#fde047;font-size:10px;">VIP${getVipLevel(G.data ? G.data.vipExp : 0)}/6</span>
-    </div>`;
-  }
-}
-async function toggleMyHideRank(hide) {
-  if (!canHideRank()) { showToast('🔒 僅限 VIP 6 或管理員可使用隱藏排名！'); renderRankHideBox(); return; }
-  G.data.hideRank = !!hide;
-  const res = await callApi('toggleHideRank', { hide: !!hide });
-  showToast(res ? (res.msg || res.error) : '❌ 設定失敗');
-  if (!res || !res.ok) { G.data.hideRank = !hide; renderRankHideBox(); }
-  loadLeaderboard(G.rankScope);
-}
-async function loadLeaderboard(scope = 'all') {
-  G.rankScope = scope;
-  const ta = document.getElementById('tabRankAll'), ts = document.getElementById('tabRankSrv'), box = document.getElementById('rankBody');
-  if (ta) ta.classList.toggle('active', scope === 'all');
-  if (ts) { ts.classList.toggle('active', scope === 'server'); ts.textContent = `🏠 本服 (${G.data ? (G.data.serverId || 'S1') : 'S1'})`; }
-  if (!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 同步最新戰力榜...</div>';
-  const res = await callApi('leaderboardV4', { scope, serverId: G.data.serverId || 'S1' });
-  if (!res || !res.ok) { box.innerHTML = `<div style="text-align:center;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
-  const medals = ['🥇', '🥈', '🥉'], myTxt = res.myHidden ? '<span style="color:#f43f5e">已隱藏排名</span>' : `第 <b>${res.myRank || '-'}</b> 名`;
-  box.innerHTML = `<div style="font-size:11.5px;color:#fde047;font-weight:800;margin-bottom:8px;">公開上榜 ${res.totalPlayers} 人｜你的排名：${myTxt}</div>` + (res.list.length ? res.list.map(it => {
-    const av = isValidImgUrl(HERO_IMG_MAP[it.activeHero]) ? `<img class="art-thumb" src="${HERO_IMG_MAP[it.activeHero]}" alt="">` : '⚔️';
-    return `<div class="rank-row ${it.isMe ? 'me' : ''}"><div style="display:flex;align-items:center;gap:7px;"><span class="rank-num">${medals[it.rank - 1] || it.rank}</span><div class="rank-av">${av}</div><div><div style="font-size:12px;font-weight:900;"><span class="c-srv">${it.serverId || 'S1'}</span> ${it.vipLv > 0 ? `<span class="c-vip">V${it.vipLv}</span> ` : ''}${it.name} ${it.isMe ? '<span style="color:#fde047">(你)</span>' : ''}</div><div style="font-size:10px;color:#94a3b8;">Lv.${fmt(it.lv)}｜關卡 ${it.stage}${it.guildName ? `｜🛡️${it.guildName}` : ''}</div></div></div><div style="font-size:12px;font-weight:900;color:#fb923c;">⚡${fmt(it.cp)}</div></div>`;
-  }).join('') : '<div style="text-align:center;padding:18px;color:#94a3b8;">暫無公開榜單紀錄</div>');
-}
-
-// ================= 12. 儲值 / 裝備 / 強化 / 女武神 / 寵物 =================
+// ================= 14. 儲值 / 裝備 / 強化 / 女武神 / 寵物 / 簽到 / 天賦 =================
 function renderShopModal() {
   const d = G.data, exp = Number(d.vipExp) || 0, lv = getVipLevel(exp), cur = VIP_TIERS[lv], next = VIP_TIERS[lv + 1];
   const pct = next ? Math.min(100, Math.round(((exp - cur.need) / (next.need - cur.need)) * 100)) : 100;
@@ -2693,7 +2894,7 @@ function renderHeroModal() {
   const subId = resolveSubHero();
   body.innerHTML = `<div class="hero-grid">` + HEROES.slice().reverse().map(h => {
     const star = Math.min(cap, d.heroes[h.id] || 0), owned = star > 0, active = d.activeHero === h.id, isSub = subId === h.id, col = RARITY[h.r].color;
-    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="h-badge" style="background:${col}">${h.r}</span><span style="font-size:10px;color:#fde047;font-weight:800;">${owned ? `★${star}/${cap}` : '未解鎖'}</span></div><div class="h-art-box" onclick="${owned ? `openInteractModal('${h.id}')` : ''}"><img src="${HERO_IMG_MAP[h.id]}" alt=""></div><div style="font-size:12px;font-weight:900;">${h.name}</div><div style="font-size:9.5px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>${owned ? `<div class="h-btn-row"><button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅主戰' : '⚡主戰'}</button><button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖援護' : '援護'}</button></div><button class="h-btn talk" onclick="openInteractModal('${h.id}')">🎙️ 女聲動畫互動</button>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}</div>`;
+    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="h-badge" style="background:${col}">${h.r}</span><span style="font-size:10px;color:#fde047;font-weight:800;">${owned ? `★${star}/${cap}` : '未解鎖'}</span></div><div class="h-art-box" onclick="${owned ? `openInteractModal('${h.id}')` : ''}"><img src="${HERO_IMG_MAP[h.id]}" alt=""></div><div style="font-size:12px;font-weight:900;">${h.name}</div><div style="font-size:9.5px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>${owned ? `<div class="h-btn-row"><button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅主戰' : '⚡主戰'}</button><button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖援護' : '援護'}</button></div><button class="h-btn talk" onclick="openInteractModal('${h.id}')">💖 角色動畫互動</button>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}</div>`;
   }).join('') + `</div>`;
 }
 function claimCodex(cnt) { const d = G.data, m = CODEX_MILESTONES.find(x => x.count === cnt); if (!m || Object.keys(d.heroes || {}).length < cnt || (d.codexClaimed && d.codexClaimed[cnt])) return; if (!d.codexClaimed) d.codexClaimed = {}; d.codexClaimed[cnt] = true; d.diamonds += m.dia; d.awakeningStones += m.stones; G.dirty = true; playSfx('lvup'); renderAllUI(false); renderHeroModal(); }
@@ -2732,12 +2933,12 @@ function renderTalentModal() {
 }
 function upgradeTalent(key) { const d = G.data, t = TALENTS.find(x => x.key === key); if (!d.talents) d.talents = {}; const lv = d.talents[key] || 0, cost = 1 + Math.floor(lv / 2); if (!t || lv >= t.max || (!isInf() && (d.awakeningStones || 0) < cost)) return; if (!isInf()) d.awakeningStones -= cost; d.talents[key] = lv + 1; G.dirty = true; playSfx('lvup'); renderAllUI(false); renderTalentModal(); }
 
-// ================= 13. 召喚系統（一般翻牌 ／ 極速直翻） =================
+// ================= 15. 召喚系統（一般翻牌 ／ 極速直翻） =================
 function setGachaMode(mode) {
   G.gachaMode = mode === 'direct' ? 'direct' : 'normal';
   try { localStorage.setItem('valk_gmode_v52', G.gachaMode); } catch (e) {}
   renderGachaHeader();
-  showToast(G.gachaMode === 'direct' ? '⚡ 已切換「極速直翻」一鍵全開！' : '🎬 已切換「一般翻牌」戲劇特效！');
+  showToast(G.gachaMode === 'direct' ? '⚡ 已切換「極速直翻」一鍵全開！' : '🎬 已切換「一般翻牌」！');
 }
 function getHeroWeightedPool(guaranteeSR, customRates, customMults) {
   const gr = customRates || G.config.gachaRates || DEFAULT_CONFIG.gachaRates;
@@ -2776,7 +2977,7 @@ async function triggerSlashReveal(hero) {
   if (art) { art.src = HERO_IMG_MAP[hero.id] || ''; art.style.display = 'block'; }
   document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
   ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play'); playSfx('legend');
-  const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult');
+  if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult');
   await new Promise(r => setTimeout(r, 680));
 }
 async function doGacha(count) {
@@ -2818,7 +3019,7 @@ async function doGacha(count) {
     });
     const bestRank = bestHero ? RARITY[bestHero.r].rank : 1;
     playSfx(bestRank >= 4 ? 'legend' : bestRank === 3 ? 'lvup' : 'flip');
-    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult'); }
+    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult'); }
   } else {
     for (let i = 0; i < results.length; i++) {
       const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
@@ -2831,7 +3032,7 @@ async function doGacha(count) {
   G.gachaBusy = false; renderGachaHeader(); syncCloud(false);
 }
 
-// ================= 14. 👑 V5.3 GM 控制台 =================
+// ================= 16. 👑 GM 全服控制台 =================
 function initGmModal() {
   if (!G.isAdmin) return;
   const heroOpts = HEROES.map(h => `<option value="${h.id}">[${h.r}] ${h.id} ${h.name}</option>`).join('');
@@ -2844,7 +3045,7 @@ async function gmLogin() {
   const res = await callApi('gmListAll', { pin });
   if (!res || !res.ok) { showToast(res ? res.error : '❌ 驗證失敗'); return; }
   G.gmPin = pin; document.getElementById('gmPinBox').style.display = 'none'; document.getElementById('gmMainBox').style.display = 'block';
-  gmHydrateLists(res); showToast('👑 GM V5.3 權限已解鎖！');
+  gmHydrateLists(res); showToast('👑 GM 權限已解鎖！');
 }
 async function gmRefreshData() { if (!G.gmPin) return; const res = await callApi('gmListAll', { pin: G.gmPin }); if (res && res.ok) { gmHydrateLists(res); showToast('🔄 已同步全服資料'); } }
 function gmHydrateLists(res) {
@@ -2873,8 +3074,8 @@ function gmRenderSelectedPlayer() {
   if (!p) { document.getElementById('gmPlayerInfo').textContent = '尚無資料'; return; }
   document.getElementById('gmPlayerInfo').innerHTML = `
     <div><span class="c-srv">${p.serverId || 'S1'}</span> <b style="color:#fde047">${p.name}</b> ${p.banned ? '<span style="color:#f43f5e">[封鎖]</span>' : ''}｜👑VIP${p.vipLv}(NT$${p.vipExp})</div>
-    <div>⚡${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜尾碼 ${p.uid.slice(-6)}</div>
-    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${fmt(p.stones)}石</div>`;
+    <div>⚡${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜⚔️PK ${p.pvpRating || 1000}分</div>
+    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${fmt(p.stones)}石｜尾碼 ${p.uid.slice(-6)}</div>`;
   document.getElementById('gmPlayerSrvSel').value = p.serverId || 'S1';
   const setBtn = (id, on, tOn, tOff, cOn) => { const b = document.getElementById(id); if (!b) return; b.textContent = on ? tOn : tOff; b.className = on ? 'up-btn ' + cOn : 'up-btn'; };
   setBtn('gmInfBtn', p.infRes, '♾️ 無限:開', '♾️ 無限:關', 'green');
@@ -2919,9 +3120,7 @@ function gmCopyCode(code) { const c = G.gmCodes.find(x => x.code === code); if (
 function gmRenderCodeList() { document.getElementById('gmCodeList').innerHTML = G.gmCodes.map(c => `<div class="up-row"><div style="font-size:11px;min-width:0;"><b style="color:#fde047">${c.code}</b>（${c.title}）${c.priceNt > 0 ? `<span style="color:#4ade80">NT$${c.priceNt}</span>` : ''}｜剩<b>${c.remain}</b>次</div><div style="display:flex;gap:4px;"><button class="up-btn blue" style="min-width:44px;padding:5px;" onclick="gmCopyCode('${c.code}')">📋</button><button class="up-btn danger" style="min-width:40px;padding:5px;" onclick="gmDeleteCode('${c.code}')">刪</button></div></div>`).join(''); }
 async function gmDeleteCode(code) { const res = await callApi('gmDeleteCode', { pin: G.gmPin, code }); showToast(res ? (res.msg || res.error) : '❌ 失敗'); gmRefreshData(); }
 
-function gmReadDraftRates() {
-  return { UR: Math.max(0, Number(document.getElementById('gmRateUR').value) || 0), SSR: Math.max(0, Number(document.getElementById('gmRateSSR').value) || 0), SR: Math.max(0, Number(document.getElementById('gmRateSR').value) || 0), R: Math.max(0, Number(document.getElementById('gmRateR').value) || 0), N: Math.max(0, Number(document.getElementById('gmRateN').value) || 0) };
-}
+function gmReadDraftRates() { return { UR: Math.max(0, Number(document.getElementById('gmRateUR').value) || 0), SSR: Math.max(0, Number(document.getElementById('gmRateSSR').value) || 0), SR: Math.max(0, Number(document.getElementById('gmRateSR').value) || 0), R: Math.max(0, Number(document.getElementById('gmRateR').value) || 0), N: Math.max(0, Number(document.getElementById('gmRateN').value) || 0) }; }
 function gmReadDraftMults() { const hm = {}; HEROES.forEach(h => { const el = document.getElementById('gmHm_' + h.id); hm[h.id] = el ? Math.max(0, Number(el.value) || 0) : 1; }); return hm; }
 function gmNormalizeRates() {
   const r = gmReadDraftRates(), sum = r.UR + r.SSR + r.SR + r.R + r.N; if (sum <= 0) { gmPresetRates('std'); return; }
@@ -2938,9 +3137,9 @@ function gmUpdateRateEval() {
   const urP = +eff.UR.toFixed(1), ssrP = +eff.SSR.toFixed(1), highP = +(urP + ssrP).toFixed(1);
   let verdict = '✅ 商業抽卡比例健康（兼顧出貨爽感與留存）', vCol = '#6ee7b7';
   if (highP >= 40) { verdict = '⚠️ 高階(UR+SSR)超過 40%：適合限時狂歡，長期易數值通膨'; vCol = '#fde047'; }
-  else if (urP < 1 && ssrP < 4) { verdict = '⚠️ 高階出貨率偏低：一般玩家體感易勸退，建議 UR 2%～4%'; vCol = '#fca5a5'; }
-  else if (urP >= 10) { verdict = '🔥 福利大放送檔位：UR 機率極高，適合慶典或測試'; vCol = '#f9a8d4'; }
-  const sumWarn = Math.abs(rawSum - 100) > 0.2 ? `<div style="color:#fde047;">ℹ️ 基礎輸入總和 ${rawSum}%（系統已自動換算為 100% 實際占比）</div>` : '';
+  else if (urP < 1 && ssrP < 4) { verdict = '⚠️ 高階出貨率偏低：建議 UR 至少 2%～4%'; vCol = '#fca5a5'; }
+  else if (urP >= 10) { verdict = '🔥 福利慶典檔位：UR 機率極高'; vCol = '#f9a8d4'; }
+  const sumWarn = Math.abs(rawSum - 100) > 0.2 ? `<div style="color:#fde047;">ℹ️ 基礎總和 ${rawSum}%（已自動換算為 100% 實際占比）</div>` : '';
   box.innerHTML = `<div style="font-weight:900;color:${vCol};">${verdict}</div>${sumWarn}<div style="margin-top:3px;color:#e2e8f0;">實際生效：<b>UR ${urP}%</b>｜<b>SSR ${ssrP}%</b>｜SR ${eff.SR.toFixed(1)}%｜R ${eff.R.toFixed(1)}%｜N ${eff.N.toFixed(1)}%</div>`;
 }
 function gmRenderConfigEditor() {
@@ -2975,7 +3174,7 @@ function gmRenderBroadList() { document.getElementById('gmBroadList').innerHTML 
 async function gmDeleteBroadcast(index) { const res = await callApi('gmDeleteBroadcast', { pin: G.gmPin, index }); if (res && res.ok) { G.gmBroadcasts = res.broadcasts || []; updateTicker(G.gmBroadcasts); gmRenderBroadList(); showToast(res.msg); } }
 async function gmClearWorldChat() { if (!confirm('確定清空世界聊天室所有訊息？')) return; const res = await callApi('gmClearChat', { pin: G.gmPin }); showToast(res ? (res.msg || res.error) : '❌ 失敗'); }
 
-// ================= 15. 雲端同步與啟動 =================
+// ================= 17. 雲端同步與啟動（嚴格銷毀非管理員的 GM 與體檢元件） =================
 function backupLocalState() {
   if (!UID || !G.data) return;
   try { localStorage.setItem('valk_bk_' + UID, JSON.stringify({ ts: Date.now(), lv: G.data.lv, kills: G.data.kills, stage: G.data.stage, gold: G.data.gold, diamonds: G.data.diamonds })); } catch (e) {}
@@ -2997,9 +3196,9 @@ async function syncCloud(showMsg) {
   if (res.forceReload && res.state) {
     G.data = res.state; if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
     G.heroHp = calcDerived().maxHp; G.gearDirty = true; G.lastHeroKeyUi = ''; renderAllUI(true);
-    showToast('🔄 已同步管理員最新設定！'); return;
+    showToast('🔄 已同步最新資料！'); return;
   }
-  if (showMsg) showToast('☁️ 進度已安全同步至雲端！');
+  if (showMsg) showToast('☁️ 進度已同步至雲端！');
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -3014,7 +3213,7 @@ window.onload = async () => {
   Object.values(ART_ASSETS).forEach(url => loadImg(url));
 
   const ident = await resolveIdentity(); UID = ident.uid; DISPLAY_NAME = ident.name;
-  if (!UID) { showToast('⚠️ 請從 LINE 點擊遊戲連結或選單開啟！'); return; }
+  if (!UID) { showToast('⚠️ 請從 LINE 點擊遊戲連結進入！'); return; }
 
   try {
     G.autoBoss = localStorage.getItem('valk_autoboss_' + UID) === '1';
@@ -3031,10 +3230,15 @@ window.onload = async () => {
   if (res.broadcasts) updateTicker(res.broadcasts);
   if (res.urgentBanner) checkUrgentBanner(res.urgentBanner);
 
-  // 非管理員直接從 DOM 徹底移除 GM 元件
+  // ⚠️ 嚴格隔離：只有管理員看得到 GM 按鈕與系統體檢膠囊；一般玩家直接從 DOM 徹底銷毀！
   G.isAdmin = !!res.isAdmin;
-  if (G.isAdmin) { const gmBtn = document.getElementById('gmBtn'); if (gmBtn) gmBtn.style.display = 'flex'; }
-  else { const gmBtn = document.getElementById('gmBtn'); if (gmBtn) gmBtn.remove(); const gmModal = document.getElementById('gmModal'); if (gmModal) gmModal.remove(); }
+  if (G.isAdmin) {
+    const gmBtn = document.getElementById('gmBtn'), fp = document.getElementById('fpsPill');
+    if (gmBtn) gmBtn.style.display = 'flex';
+    if (fp) fp.style.display = 'flex';
+  } else {
+    ['gmBtn', 'gmModal', 'fpsPill', 'diagModal'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+  }
 
   G.data = res.state;
   if (G.data.banned) { showBanScreen('帳號已遭管理員停權', G.data.banReason); return; }
@@ -3060,7 +3264,7 @@ window.onload = async () => {
       </div>`;
     openModal('offlineModal');
   } else {
-    showToast(`👑 [${G.data.serverId || 'S1'}] V5.3 商業音質版就緒！`);
+    showToast(`⚔️ [${G.data.serverId || 'S1'}] 歡迎回到緋紅戰場！`);
   }
   requestAnimationFrame(loop);
 };
