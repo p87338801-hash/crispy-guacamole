@@ -182,8 +182,8 @@
     .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; align-items: flex-end; justify-content: center; z-index: 95; }
     .modal.open { display: flex; }
     .modal.center { align-items: center; padding: 14px; }
-    .sheet { width: 100%; max-width: 480px; max-height: 87vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, #172038, #0b101d); border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55); padding: 13px 13px 22px; animation: sheetUp 0.16s ease-out; }
-    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 86vh; }
+    .sheet { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: linear-gradient(180deg, #172038, #0b101d); border-radius: 20px 20px 0 0; border-top: 2px solid rgba(245, 197, 66, 0.55); padding: 13px 13px 22px; animation: sheetUp 0.16s ease-out; }
+    .modal.center .sheet { border-radius: 18px; border: 2px solid rgba(245, 197, 66, 0.65); max-height: 88vh; }
     @keyframes sheetUp { from{transform:translateY(20px);opacity:0.5} to{transform:translateY(0);opacity:1} }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 6px; }
     .sheet-title { font-size: 15px; font-weight: 900; color: #fef08a; }
@@ -206,28 +206,27 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 人物動態互動舞台 */
+    /* 💖 V5.8 極簡 9:16 互動舞台（無遮擋＋字幕自動淡出） */
     .int-stage {
-      position: relative; height: 306px; border-radius: 16px; overflow: hidden; touch-action: none;
-      background: radial-gradient(circle at 50% 58%, #3b0764 0%, #172038 55%, #070a12 100%);
-      border: 2px solid #f472b6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      margin-bottom: 8px; box-shadow: inset 0 0 42px rgba(244, 114, 182, 0.3);
+      position: relative; height: 52vh; min-height: 330px; max-height: 420px; border-radius: 16px;
+      overflow: hidden; touch-action: none; margin-bottom: 8px;
+      background: radial-gradient(circle at 50% 55%, #3b0764 0%, #172038 55%, #070a12 100%);
+      border: 2px solid #f472b6; display: flex; align-items: flex-end; justify-content: center;
       transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .int-stage.pose-heart { box-shadow: inset 0 0 65px rgba(244, 114, 182, 0.65); }
-    .int-stage.pose-dance { box-shadow: inset 0 0 65px rgba(250, 204, 21, 0.45); }
-    .int-aura { position: absolute; width: 240px; height: 240px; border-radius: 50%; bottom: 18px; background: radial-gradient(circle, rgba(244,114,182,0.5), transparent 70%); animation: intAuraPulse 2.4s ease-in-out infinite; pointer-events: none; z-index: 1; }
-    @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.65} 50%{transform:scale(1.14);opacity:1} }
+    .int-stage.pose-heart { box-shadow: inset 0 0 55px rgba(244, 114, 182, 0.55); }
+    .int-stage.pose-dance { box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.38); }
+    .int-aura { position: absolute; width: 250px; height: 250px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
+    @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.6} 50%{transform:scale(1.12);opacity:0.95} }
 
-    .int-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; z-index: 2; display: none; pointer-events: none; }
-    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.35s cubic-bezier(0.2, 0.85, 0.25, 1); pointer-events: none; }
-    .int-stage.pose-heart .int-cam { transform: scale(1.16) translateY(14px); }
-    .int-stage.pose-shy .int-cam   { transform: scale(1.10) translateY(8px); }
-    .int-stage.pose-dance .int-cam { transform: scale(1.04); }
+    .int-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; z-index: 2; display: none; pointer-events: none; }
+    .int-cam { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.25, 1); pointer-events: none; }
+    .int-stage.pose-heart .int-cam { transform: scale(1.12) translateY(10px); }
+    .int-stage.pose-shy .int-cam   { transform: scale(1.08) translateY(6px); }
 
-    .int-rig { position: relative; width: 240px; height: 240px; margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
-    .int-art { height: 236px; width: 236px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
-    .int-blush { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 64px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.68), transparent 72%); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    .int-rig { position: relative; width: 270px; height: 270px; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: center; transform-origin: bottom center; transition: transform 0.14s ease-out; pointer-events: none; }
+    .int-art { height: 266px; width: 266px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)); animation: intBreathe 2.6s ease-in-out infinite; transform-origin: bottom center; }
+    .int-blush { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); width: 66px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.65), transparent 72%); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .int-stage.pose-shy .int-blush, .int-stage.pose-heart .int-blush { opacity: 1; }
 
     @keyframes intBreathe { 0%,100%{transform:scale(1,1) translateY(0)} 50%{transform:scale(1.03,0.975) translateY(-4px)} }
@@ -240,27 +239,32 @@
 
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 
-    .int-hot-wrap { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-    .int-hot { position: absolute; border-radius: 50%; cursor: pointer; pointer-events: auto; display: flex; align-items: center; justify-content: center; }
-    .int-hot-hint { font-size: 9px; font-weight: 900; color: #fef08a; background: rgba(15,23,42,0.78); border: 1px solid rgba(253,224,71,0.55); padding: 2px 7px; border-radius: 99px; pointer-events: none; transition: opacity 0.45s ease; }
-    .int-hot-wrap.faded .int-hot-hint { opacity: 0; }
-    .int-hot-head { top: 56px; left: 50%; transform: translateX(-50%); width: 92px; height: 68px; }
-    .int-hot-hand { top: 130px; right: 20%; width: 82px; height: 82px; }
-    .int-hot-body { bottom: 32px; left: 50%; transform: translateX(-50%); width: 124px; height: 96px; }
+    /* 底部半透明字幕條（顯示 3.2 秒後自動淡出） */
+    .int-bubble {
+      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 5; pointer-events: none;
+      background: rgba(9, 13, 24, 0.78); border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 10px;
+      padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fef08a; line-height: 1.4;
+      text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.28s, transform 0.28s;
+    }
+    .int-bubble.show { opacity: 1; transform: translateY(0); }
 
-    .int-bubble { position: absolute; top: 8px; left: 10px; right: 44px; z-index: 5; pointer-events: none; background: rgba(15, 23, 42, 0.90); border: 1.5px solid #fde047; border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fef08a; line-height: 1.4; min-height: 38px; }
-    .int-hint-btn { position: absolute; top: 8px; right: 9px; z-index: 6; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #64748b; background: rgba(15,23,42,0.86); color: #e2e8f0; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .int-state-badge { position: absolute; bottom: 8px; left: 10px; z-index: 5; pointer-events: none; background: rgba(15,23,42,0.88); border: 1px solid #f472b6; color: #fbcfe8; font-size: 9.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px; }
-    .int-prop-btn { position: absolute; bottom: 7px; right: 10px; z-index: 6; background: linear-gradient(90deg, #ec4899, #8b5cf6); border: 1.5px solid #fde047; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 99px; cursor: pointer; }
+    /* 僅在開啟螢光棒時顯示的小換色按鈕 */
+    .int-color-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 6; display: none;
+      background: rgba(15, 23, 42, 0.82); border: 1.5px solid #f472b6; color: #fff;
+      font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 99px; cursor: pointer;
+    }
+    .int-color-btn.show { display: inline-flex; align-items: center; gap: 4px; }
 
     .int-pose-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
     .int-pose-btn { background: #1e293b; border: 1.5px solid #475569; border-radius: 10px; padding: 6px 2px; color: #e2e8f0; font-size: 10px; font-weight: 900; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
     .int-pose-btn .pi { font-size: 15px; line-height: 1; }
     .int-pose-btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; color: #fff; }
+    .int-pose-btn.prop-on { background: linear-gradient(180deg, #ec4899, #9d174d); border-color: #fde047; color: #fff; }
     .int-pose-btn:active { transform: scale(0.94); }
 
-    .int-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 4px; }
-    .int-mini { width: 42px; height: 42px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.65; }
+    .int-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .int-mini { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.6; }
     .int-mini.active { border-color: #fde047; opacity: 1; }
 
     /* 🏆 前三名頒獎台 */
@@ -626,15 +630,16 @@
   </div>
 </div>
 
-<!-- 💖 女武神互動密室 -->
+<!-- 💖 V5.8 極簡女武神互動室 -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet">
-    <div class="sheet-head"><span class="sheet-title" id="intTitle">💖 女武神互動密室</span><button class="close-btn" onclick="closeModals()">關閉</button></div>
+  <div class="sheet" style="padding-bottom:14px;">
+    <div class="sheet-head" style="margin-bottom:7px;">
+      <span class="sheet-title" id="intTitle">💖 女武神互動</span>
+      <button class="close-btn" onclick="closeModals()">關閉</button>
+    </div>
     <div class="int-stage" id="intStage">
-      <div class="int-bubble" id="intBubble">點擊角色部位互動，或左右滑動揮舞螢光棒！</div>
-      <button class="int-hint-btn" id="intHintBtn" onclick="peekInteractHints()" title="顯示可觸碰區域">👁️</button>
       <div class="int-aura" id="intAura"></div>
-      <video class="int-video" id="intVideo" playsinline muted loop></video>
+      <video class="int-video" id="intVideo" autoplay playsinline muted loop></video>
       <div class="int-cam">
         <div class="int-rig" id="intRig">
           <img class="int-art" id="intArt" src="" alt="" />
@@ -642,28 +647,16 @@
         </div>
       </div>
       <canvas id="intFxCanvas"></canvas>
-
-      <div class="int-hot-wrap" id="intHotWrap">
-        <div class="int-hot int-hot-head" onclick="onInteractHotspot('head')"><span class="int-hot-hint">💕 摸頭</span></div>
-        <div class="int-hot int-hot-hand" onclick="onInteractHotspot('hand')"><span class="int-hot-hint">✨ 螢光棒</span></div>
-        <div class="int-hot int-hot-body" onclick="onInteractHotspot('body')"><span class="int-hot-hint">💃 舞動</span></div>
-      </div>
-
-      <span class="int-state-badge" id="intStateBadge">姿態：待機</span>
-      <button class="int-prop-btn" id="intPropBtn" onclick="toggleInteractProp()">✨ 召喚螢光棒</button>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1;margin-bottom:7px;">
-      <span id="intVoiceTag">✨ 專屬性格</span>
-      <span id="intAffection" style="color:#f472b6;font-weight:900;">💖 默契度 Lv.1</span>
+      <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
+      <div class="int-bubble" id="intBubble"></div>
     </div>
     <div class="int-pose-bar">
       <button class="int-pose-btn active" id="btnIntIdle" onclick="setInteractPose('idle')"><span class="pi">🌸</span><span>待機</span></button>
       <button class="int-pose-btn" id="btnIntDance" onclick="setInteractPose('dance')"><span class="pi">💃</span><span>熱舞</span></button>
       <button class="int-pose-btn" id="btnIntHeart" onclick="setInteractPose('heart')"><span class="pi">🫶</span><span>比心</span></button>
       <button class="int-pose-btn" id="btnIntShy" onclick="setInteractPose('shy')"><span class="pi">😳</span><span>害羞</span></button>
-      <button class="int-pose-btn" style="color:#7dd3fc;" onclick="cycleLightstickColor()"><span class="pi">🎨</span><span>棒色</span></button>
+      <button class="int-pose-btn" id="btnIntProp" onclick="toggleInteractProp()"><span class="pi">✨</span><span>應援</span></button>
     </div>
-    <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">切換已擁有的女武神：</div>
     <div class="int-strip" id="intHeroList"></div>
   </div>
 </div>
@@ -1051,7 +1044,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v57'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v58'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1355,7 +1348,6 @@ const G = {
   pendingDrop: null, pendingBroadcast: '', seenUrgentId: '',
   syncing: false, dirty: false, lastSyncMs: 0, lastSfxMs: 0, lastUltVoiceMs: 0, gachaBusy: false,
   bossTimeLeft: 0, dungeon: null,
-  // 正常平穩的 2D 橫向戰鬥動作狀態（無倒立旋轉、無亂瞬移）
   heroHp: 200, heroAtb: 0, heroX: 100, hx: 100, hy: 155, hStrikeX: 150,
   hPhase: 'idle', hT: 0, hDur: 0.25, hTilt: 0, hSx: 1, hSy: 1,
   hStride: 0, hMoveSpd: 0, comboStep: 0,
@@ -1446,13 +1438,13 @@ function applyConfig(cfg) {
 
 // ================= 4. 純淨音訊引擎（MP3 優先 ＋ 柔和備援） =================
 async function detectAudioAssets() {
-  const [bEpic, sSlash, vH1, vH10, vidH10] = await Promise.all([
+  const [bEpic, sSlash, vH1, vH10, vidIdle, vidDance, vidShy] = await Promise.all([
     probeMedia('audio/bgm/epic.mp3'), probeMedia('audio/sfx/slash.mp3'),
     probeMedia('audio/voice/H1_greet.mp3'), probeMedia('audio/voice/H10_greet.mp3'),
-    probeMedia('video/H10_idle.mp4')
+    probeMedia('video/H10_idle.mp4'), probeMedia('video/H10_dance.mp4'), probeMedia('video/H10_shy.mp4')
   ]);
   DIAG.mp3BgmReady = bEpic; DIAG.mp3SfxReady = sSlash;
-  DIAG.mp3VoiceReady = vH1 || vH10; DIAG.mp4Ready = vidH10;
+  DIAG.mp3VoiceReady = vH1 || vH10; DIAG.mp4Ready = vidIdle || vidDance || vidShy;
 }
 
 const BGM_CHORDS = {
@@ -1625,36 +1617,43 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 
-// ================= 5. 💖 女武神互動密室 =================
+// ================= 5. 💖 V5.8 極簡無遮擋互動引擎 =================
 const STICK_COLORS = [
-  { name: '緋紅櫻粉', hex: '#f472b6', glow: '#ec4899', line: '粉紅燈海好浪漫喔！指揮官繼續揮舞吧！' },
-  { name: '星穹霓藍', hex: '#38bdf8', glow: '#0284c7', line: '這片冰藍星海好耀眼，全場焦點都是我們！' },
-  { name: '聖光璀金', hex: '#fde047', glow: '#eab308', line: '金色應援光芒！感覺戰意與力量都湧上來了！' },
-  { name: '紫電魅影', hex: '#c084fc', glow: '#9333ea', line: '神秘的紫色螢光…今晚就沉醉在我的舞台吧！' },
-  { name: '翠綠翡翠', hex: '#4ade80', glow: '#16a34a', line: '清爽的翡翠光芒，看著指揮官應援心情真好！' }
+  { name: '櫻粉', hex: '#f472b6', glow: '#ec4899', line: '粉紅燈海好浪漫喔！繼續揮舞吧！' },
+  { name: '霓藍', hex: '#38bdf8', glow: '#0284c7', line: '冰藍星海好耀眼，全場焦點都是我們！' },
+  { name: '璀金', hex: '#fde047', glow: '#eab308', line: '金色應援光芒！感覺充滿力量了！' },
+  { name: '紫電', hex: '#c084fc', glow: '#9333ea', line: '神秘的紫色螢光…沉醉在我的舞台吧！' },
+  { name: '翡翠', hex: '#4ade80', glow: '#16a34a', line: '清爽的翡翠光芒，看你應援心情真好！' }
 ];
-const POSE_LABELS = { idle: '待機', dance: '應援熱舞', heart: '愛心比心', shy: '害羞反應' };
 
 const INT = {
   open: false, rafId: 0, pose: 'idle', propOn: false, colorIdx: 0,
-  px: 0.5, py: 0.55, dragging: false, swingVel: 0, lastPx: 0.5,
-  cheerEnergy: 0, trails: [], sparks: [], bound: false, hintTimer: null
+  px: 0.5, py: 0.55, dragging: false, moved: false, downX: 0, downY: 0,
+  swingVel: 0, lastPx: 0.5, cheerEnergy: 0, trails: [], sparks: [], bound: false, bubTimer: null
 };
 
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
 function addHeroAffection(hid, inc = 1) { const n = getHeroAffection(hid) + inc; try { localStorage.setItem('valk_aff_' + UID + '_' + hid, String(n)); } catch (e) {} return n; }
 
-function peekInteractHints() {
-  const wrap = document.getElementById('intHotWrap'); if (!wrap) return;
-  wrap.classList.remove('faded');
-  clearTimeout(INT.hintTimer);
-  INT.hintTimer = setTimeout(() => { wrap.classList.add('faded'); }, 2200);
+function showIntSubtitle(line) {
+  const b = document.getElementById('intBubble'); if (!b) return;
+  b.textContent = `「${line}」`;
+  b.classList.add('show');
+  clearTimeout(INT.bubTimer);
+  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3200);
+}
+
+function updateIntTitle() {
+  const hid = G.interactHeroId, h = getHeroInfo(hid);
+  const star = G.data.heroes[hid] || 1, affLv = Math.floor(getHeroAffection(hid) / 5) + 1;
+  const el = document.getElementById('intTitle');
+  if (el) el.innerHTML = `<span style="color:${RARITY[h.r].color}">${h.name}</span> <span style="font-size:11px;color:#fde047;">★${star}</span> <span style="font-size:11px;color:#f472b6;">💖Lv.${affLv}</span>`;
 }
 
 function spawnIntSparks(x, y, symbols, count = 8) {
   for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2, sp = 38 + Math.random() * 90;
-    INT.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 48, sym: symbols[i % symbols.length], size: 14 + Math.random() * 8, life: 0.85, maxLife: 0.85 });
+    const a = Math.random() * Math.PI * 2, sp = 36 + Math.random() * 88;
+    INT.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 44, sym: symbols[i % symbols.length], size: 14 + Math.random() * 8, life: 0.82, maxLife: 0.82 });
   }
 }
 
@@ -1662,39 +1661,53 @@ function bindInteractStageEvents() {
   if (INT.bound) return;
   const stage = document.getElementById('intStage'); if (!stage) return;
   INT.bound = true;
-  const updatePos = (e) => {
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    INT.dragging = true; INT.moved = false;
+    INT.downX = e.clientX; INT.downY = e.clientY;
+    const rect = stage.getBoundingClientRect();
+    INT.lastPx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    INT.px = INT.lastPx; INT.py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (!INT.dragging) return;
+    if (Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY) > 10) INT.moved = true;
     const rect = stage.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     const dx = nx - INT.lastPx;
     INT.swingVel = Math.max(-1.8, Math.min(1.8, dx * 24));
     INT.lastPx = nx; INT.px = nx; INT.py = ny;
+
     if (INT.propOn && Math.abs(dx) > 0.014) {
       INT.cheerEnergy = Math.min(100, INT.cheerEnergy + Math.abs(dx) * 95);
       if (INT.cheerEnergy >= 60 && INT.pose === 'idle') setInteractPose('dance', false);
     }
     const rig = document.getElementById('intRig');
-    if (rig) {
-      const rx = (nx - 0.5) * 16, ry = (ny - 0.5) * 9, rot = (nx - 0.5) * 7;
-      rig.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
-    }
-  };
-  stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
-    INT.dragging = true;
-    const rect = stage.getBoundingClientRect();
-    INT.lastPx = (e.clientX - rect.left) / rect.width;
-    updatePos(e);
-    if (INT.propOn) {
-      const yRatio = (e.clientY - rect.top) / rect.height;
-      if (yRatio > 0.68 && !e.target.closest('.int-hot')) cycleLightstickColor();
+    if (rig && rig.style.opacity !== '0') {
+      rig.style.transform = `translate(${((nx - 0.5) * 14).toFixed(1)}px, ${((ny - 0.5) * 8).toFixed(1)}px) rotate(${((nx - 0.5) * 6).toFixed(1)}deg)`;
     }
   });
-  stage.addEventListener('pointermove', e => { if (INT.dragging) updatePos(e); });
-  const endDrag = () => {
+
+  const endDrag = (e) => {
+    if (!INT.dragging) return;
     INT.dragging = false;
     const rig = document.getElementById('intRig');
     if (rig) rig.style.transform = 'translate(0px, 0px) rotate(0deg)';
+    if (!INT.moved && e && e.type === 'pointerup') {
+      const rect = stage.getBoundingClientRect();
+      const tx = e.clientX - rect.left, ty = e.clientY - rect.top, yRatio = ty / rect.height;
+      if (yRatio < 0.36) {
+        setInteractPose('shy', false);
+        spawnIntSparks(tx, ty, ['💕', '😳', '✨'], 8);
+      } else {
+        const next = INT.pose === 'idle' ? 'dance' : INT.pose === 'dance' ? 'heart' : 'idle';
+        setInteractPose(next, false);
+        spawnIntSparks(tx, ty, next === 'heart' ? ['💖', '🫶'] : ['✨', '🎵'], 8);
+      }
+    }
   };
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
@@ -1718,54 +1731,33 @@ function drawInteractFxLoop(ts) {
   INT.swingVel *= 0.90;
   INT.cheerEnergy = Math.max(0, INT.cheerEnergy - 0.16);
 
-  if (INT.pose === 'dance' || INT.propOn) {
-    const col = STICK_COLORS[INT.colorIdx];
-    ictx.save(); ictx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 2; i++) {
-      const bx = i === 0 ? w * 0.16 : w * 0.84, sway = Math.sin(sec * 3.4 + i * 2) * 58;
-      const g = ictx.createLinearGradient(bx, 0, w * 0.5 + sway, h);
-      g.addColorStop(0, col.hex + '40'); g.addColorStop(1, 'transparent');
-      ictx.fillStyle = g;
-      ictx.beginPath(); ictx.moveTo(bx - 16, 0); ictx.lineTo(bx + 16, 0); ictx.lineTo(w * 0.5 + sway + 74, h); ictx.lineTo(w * 0.5 + sway - 74, h); ictx.closePath(); ictx.fill();
-    }
-    ictx.restore();
-  }
-  if (INT.pose === 'heart') {
-    ictx.save(); ictx.globalCompositeOperation = 'lighter';
-    const r = 72 + Math.sin(sec * 5) * 10;
-    ictx.strokeStyle = 'rgba(244,114,182,0.55)'; ictx.lineWidth = 3;
-    ictx.beginPath(); ictx.arc(w * 0.5, h * 0.48, r, 0, Math.PI * 2); ictx.stroke();
-    if (Math.random() < 0.16 && INT.sparks.length < 24) spawnIntSparks(w * (0.3 + Math.random() * 0.4), h * 0.55, ['💖','💕'], 1);
-    ictx.restore();
-  }
-
   if (INT.propOn) {
     const col = STICK_COLORS[INT.colorIdx];
     const autoWave = Math.sin(sec * (INT.pose === 'dance' ? 9.8 : 5.4)) * 0.38;
     const ctrlOffset = INT.dragging ? (INT.px - 0.5) * 1.15 : 0;
     const liftY = INT.dragging ? (INT.py - 0.65) * 44 : Math.sin(sec * 6) * 6;
     const sticks = [
-      { bx: w * 0.21, by: h + 18 + liftY, ang: -0.28 + autoWave + ctrlOffset + INT.swingVel * 0.25 },
-      { bx: w * 0.79, by: h + 18 + liftY, ang: 0.28 - autoWave + ctrlOffset + INT.swingVel * 0.25 }
+      { bx: w * 0.20, by: h + 18 + liftY, ang: -0.28 + autoWave + ctrlOffset + INT.swingVel * 0.25 },
+      { bx: w * 0.80, by: h + 18 + liftY, ang: 0.28 - autoWave + ctrlOffset + INT.swingVel * 0.25 }
     ];
     sticks.forEach(s => {
-      const len = 104, tx = s.bx + Math.sin(s.ang) * len, ty = s.by - Math.cos(s.ang) * len;
-      INT.trails.push({ x: tx, y: ty, col: col.hex, life: 0.22 });
-      if (INT.trails.length > 24) INT.trails.shift();
+      const len = 108, tx = s.bx + Math.sin(s.ang) * len, ty = s.by - Math.cos(s.ang) * len;
+      INT.trails.push({ x: tx, y: ty, col: col.hex, life: 0.20 });
+      if (INT.trails.length > 22) INT.trails.shift();
       ictx.save(); ictx.translate(s.bx, s.by); ictx.rotate(s.ang);
       ictx.fillStyle = '#1e293b'; ictx.strokeStyle = '#64748b'; ictx.lineWidth = 1.5;
       rRect(ictx, -7, -30, 14, 34, 4); ictx.fill(); ictx.stroke();
       ictx.globalCompositeOperation = 'lighter';
-      ictx.shadowColor = col.glow; ictx.shadowBlur = 18;
-      ictx.fillStyle = col.hex; rRect(ictx, -8, -len, 16, len - 28, 8); ictx.fill();
-      ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.85; rRect(ictx, -3.5, -len + 4, 7, len - 36, 4); ictx.fill();
+      ictx.shadowColor = col.glow; ictx.shadowBlur = 16;
+      ictx.fillStyle = col.hex; rRect(ictx, -7.5, -len, 15, len - 28, 7.5); ictx.fill();
+      ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.85; rRect(ictx, -3, -len + 4, 6, len - 36, 3); ictx.fill();
       ictx.restore();
     });
     ictx.save(); ictx.globalCompositeOperation = 'lighter';
     compactArr(INT.trails, tr => {
       tr.life -= 0.016; if (tr.life <= 0) return false;
-      ictx.globalAlpha = (tr.life / 0.22) * 0.44; ictx.fillStyle = tr.col;
-      ictx.beginPath(); ictx.arc(tr.x, tr.y, 9.5 * (tr.life / 0.22), 0, Math.PI * 2); ictx.fill();
+      ictx.globalAlpha = (tr.life / 0.20) * 0.42; ictx.fillStyle = tr.col;
+      ictx.beginPath(); ictx.arc(tr.x, tr.y, 9 * (tr.life / 0.20), 0, Math.PI * 2); ictx.fill();
       return true;
     });
     ictx.restore();
@@ -1773,7 +1765,7 @@ function drawInteractFxLoop(ts) {
 
   compactArr(INT.sparks, sp => {
     sp.life -= 0.016; if (sp.life <= 0) return false;
-    sp.x += sp.vx * 0.016; sp.y += sp.vy * 0.016; sp.vy += 40 * 0.016;
+    sp.x += sp.vx * 0.016; sp.y += sp.vy * 0.016; sp.vy += 42 * 0.016;
     ictx.save(); ictx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
     ictx.font = `${Math.round(sp.size)}px sans-serif`; ictx.textAlign = 'center';
     ictx.fillText(sp.sym, sp.x, sp.y); ictx.restore();
@@ -1782,7 +1774,7 @@ function drawInteractFxLoop(ts) {
 }
 
 function stopInteractAnim() {
-  INT.open = false; clearTimeout(INT.hintTimer);
+  INT.open = false; clearTimeout(INT.bubTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   const vid = document.getElementById('intVideo');
   if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
@@ -1795,6 +1787,7 @@ async function applyInteractVisual(hid, pose) {
   if (vid && await probeMedia(mp4Path)) {
     DIAG.mp4Ready = true;
     if (vid.getAttribute('data-src') !== mp4Path) { vid.setAttribute('data-src', mp4Path); vid.src = mp4Path; }
+    vid.muted = true; vid.playsInline = true; vid.loop = true;
     vid.style.display = 'block'; if (rig) rig.style.opacity = '0';
     vid.play().catch(() => {});
   } else {
@@ -1814,36 +1807,32 @@ function openInteractModal(heroId) {
   bindInteractStageEvents();
   INT.open = true; INT.pose = 'idle'; INT.propOn = false; INT.trails.length = 0; INT.sparks.length = 0;
   renderInteractRoom(true);
-  peekInteractHints();
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 
 function selectInteractHero(hid) { G.interactHeroId = hid; INT.pose = 'idle'; renderInteractRoom(true); }
 
 function renderInteractRoom(speakNow) {
-  const hid = G.interactHeroId, h = getHeroInfo(hid), vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const star = G.data.heroes[hid] || 1, aff = getHeroAffection(hid);
-  document.getElementById('intTitle').innerHTML = `💖 <span style="color:${RARITY[h.r].color}">${h.name}</span> ★${star}`;
+  const hid = G.interactHeroId, h = getHeroInfo(hid);
+  updateIntTitle();
   document.getElementById('intArt').src = HERO_IMG_MAP[hid] || '';
   document.getElementById('intAura').style.background = `radial-gradient(circle, ${(h.aura || '#f472b6')}77, transparent 70%)`;
   document.getElementById('intStage').style.borderColor = RARITY[h.r].color;
-  document.getElementById('intVoiceTag').textContent = `✨ 性格：${vp.tag}`;
-  document.getElementById('intAffection').textContent = `💖 默契度 Lv.${Math.floor(aff / 5) + 1}（互動 ${aff} 次）`;
   const owned = Object.keys(G.data.heroes || {}).filter(k => G.data.heroes[k] > 0).reverse();
-  document.getElementById('intHeroList').innerHTML = owned.map(id => `<div class="int-mini ${id === hid ? 'active' : ''}" onclick="selectInteractHero('${id}')"><img class="art-thumb" src="${HERO_IMG_MAP[id]}" alt=""></div>`).join('');
+  const strip = document.getElementById('intHeroList');
+  if (strip) {
+    strip.style.display = owned.length > 1 ? 'flex' : 'none';
+    strip.innerHTML = owned.map(id => `<div class="int-mini ${id === hid ? 'active' : ''}" onclick="selectInteractHero('${id}')"><img class="art-thumb" src="${HERO_IMG_MAP[id]}" alt=""></div>`).join('');
+  }
   updateInteractControls();
   setInteractPose(INT.pose, !speakNow);
 }
 
 function updateInteractControls() {
-  const pb = document.getElementById('intPropBtn');
-  if (pb) {
-    const c = STICK_COLORS[INT.colorIdx];
-    pb.textContent = INT.propOn ? `🔦 收起螢光棒 (${c.name})` : '✨ 召喚螢光棒';
-    pb.style.borderColor = INT.propOn ? c.hex : '#fde047';
-  }
-  const sb = document.getElementById('intStateBadge');
-  if (sb) sb.textContent = `姿態：${POSE_LABELS[INT.pose] || '待機'}${INT.propOn ? '｜揮舞應援' : ''}`;
+  const c = STICK_COLORS[INT.colorIdx];
+  const cb = document.getElementById('intColorBtn'), pb = document.getElementById('btnIntProp');
+  if (cb) { cb.classList.toggle('show', INT.propOn); cb.style.borderColor = c.hex; cb.textContent = `🎨 ${c.name}`; }
+  if (pb) pb.classList.toggle('prop-on', INT.propOn);
   ['Idle', 'Dance', 'Heart', 'Shy'].forEach(k => {
     const b = document.getElementById('btnInt' + k);
     if (b) b.classList.toggle('active', INT.pose === k.toLowerCase());
@@ -1855,17 +1844,12 @@ function setInteractPose(pose, silent = false) {
   INT.pose = pose;
   const hid = G.interactHeroId, vp = HERO_VOICES[hid] || HERO_VOICES.H1;
   const line = vp[pose] || vp.idle;
-  document.getElementById('intBubble').textContent = `「${line}」`;
+  showIntSubtitle(line);
   applyInteractVisual(hid, pose);
   updateInteractControls();
-  const stage = document.getElementById('intStage');
-  if (stage) {
-    const syms = pose === 'heart' ? ['💖','🫶','💕'] : pose === 'dance' ? ['🎵','✨','🌟'] : pose === 'shy' ? ['😳','💗','✨'] : ['✨','🌸'];
-    spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.44, syms, 9);
-  }
   if (!silent) {
-    const aff = addHeroAffection(hid, 1);
-    document.getElementById('intAffection').textContent = `💖 默契度 Lv.${Math.floor(aff / 5) + 1}（互動 ${aff} 次）`;
+    addHeroAffection(hid, 1);
+    updateIntTitle();
     speakHeroLine(hid, line, pose);
   }
 }
@@ -1876,7 +1860,7 @@ function toggleInteractProp(force) {
   playSfx(INT.propOn ? 'equip' : 'flip');
   updateInteractControls();
   if (INT.propOn) {
-    showToast('✨ 雙手螢光棒就緒！左右滑動揮舞應援');
+    showIntSubtitle('左右滑動揮舞螢光棒，右上可切換光棒顏色！');
     if (INT.pose === 'idle') setInteractPose('dance', false);
   } else {
     INT.trails.length = 0;
@@ -1885,32 +1869,15 @@ function toggleInteractProp(force) {
 
 function cycleLightstickColor() {
   initAudio();
-  if (!INT.propOn) INT.propOn = true;
   INT.colorIdx = (INT.colorIdx + 1) % STICK_COLORS.length;
   const col = STICK_COLORS[INT.colorIdx], stage = document.getElementById('intStage');
   playSfx('voiceChime', 1 + INT.colorIdx * 0.09);
-  document.getElementById('intAura').style.background = `radial-gradient(circle, ${col.hex}99, transparent 70%)`;
-  document.getElementById('intBubble').textContent = `「${col.line}」`;
-  if (INT.pose === 'idle') setInteractPose('dance', true);
-  if (stage) spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.45, ['✨','🌟','🎵'], 10);
-  const aff = addHeroAffection(G.interactHeroId, 1);
-  document.getElementById('intAffection').textContent = `💖 默契度 Lv.${Math.floor(aff / 5) + 1}（互動 ${aff} 次）`;
+  document.getElementById('intAura').style.background = `radial-gradient(circle, ${col.hex}88, transparent 70%)`;
+  showIntSubtitle(col.line);
+  if (stage) spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.45, ['✨', '🌟', '🎵'], 8);
+  addHeroAffection(G.interactHeroId, 1);
+  updateIntTitle();
   updateInteractControls();
-}
-
-function onInteractHotspot(part) {
-  initAudio();
-  const stage = document.getElementById('intStage');
-  if (part === 'head') {
-    setInteractPose('shy', false);
-    if (stage) spawnIntSparks(stage.clientWidth * 0.5, 84, ['💕','😳','✨'], 10);
-  } else if (part === 'hand') {
-    if (!INT.propOn) toggleInteractProp(true);
-    else cycleLightstickColor();
-  } else {
-    const next = INT.pose === 'idle' ? 'dance' : INT.pose === 'dance' ? 'heart' : 'idle';
-    setInteractPose(next, false);
-  }
 }
 
 // ================= 6. 核心戰鬥公式、寶箱、副本與任務 =================
@@ -2111,7 +2078,7 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. V5.7 俐落正規橫向 2D 戰鬥引擎（零爆白、零鬼畜、零誤觸） =================
+// ================= 7. V5.8 俐落正規橫向 2D 戰鬥引擎（零爆白、零鬼畜、零誤觸） =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -2147,7 +2114,6 @@ function spawnWave() {
 }
 function triggerBossNow() { if (G.dungeon) return; initAudio(); G.data.bossFarmMode = false; G.data.wave = 5; G.heroHp = calcDerived().maxHp; spawnWave(); }
 
-// 傷害數字嚴格約束在怪物頭頂短距彈出，絕不亂飄蓋到上方按鈕
 const FLOAT_LANES_X = [-24, 18, -4, -16, 12];
 function addFloat(x, y, text, color, size = 12.5, isCrit = false) {
   if (G.modalOpen) return;
@@ -2204,7 +2170,6 @@ function onMobKilled(m) {
   }
 }
 
-// 正常俐落的 3 段近戰連擊（前踏橫斬 → 反手雙斬 → 輕跳下劈），絕不倒立、不亂閃
 function performBasicAttack() {
   const st = calcDerived(), alive = G.mobs.filter(m => !m.dead); if (alive.length === 0) return;
   alive.sort((a, b) => a.x - b.x);
@@ -2427,7 +2392,6 @@ function drawMonsters(nowSec) {
   });
 }
 
-// 俐落清透特效：移除爆白過曝大光球，不遮蓋角色與魔物
 function glowLine(x1, y1, x2, y2, col, w) {
   ctx.strokeStyle = col; ctx.lineWidth = w * 1.8; ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.2, w * 0.55); ctx.globalAlpha = Math.min(0.85, ctx.globalAlpha * 1.9); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -2521,7 +2485,6 @@ function loop(ts) {
 
   if (DIAG.effQuality !== 'eco' && !G.modalOpen) G.ambients.forEach(a => { a.x += a.vx * dt; a.y += a.vy * dt; if (a.y < -8) { a.y = CH + 8; a.x = Math.random() * CW; } if (a.x < -8) a.x = CW + 8; });
 
-  // 平穩自然的橫向移動與短跳攻擊
   const homeX = G.heroX, homeY = CH * 0.72; let targetX = homeX, targetY = homeY, targetTilt = Math.sin(nowSec * 3.5) * 0.025;
   if (G.hT > 0) {
     G.hT = Math.max(0, G.hT - dt); const p = 1 - G.hT / Math.max(0.05, G.hDur);
@@ -3041,7 +3004,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v57', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v58', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -3066,7 +3029,7 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 已啟用 30s 瞬開快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
+    { name: '立繪與動作素材', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜短片:${DIAG.mp4Ready ? 'MP4 已就緒' : '互動立繪'}｜序列幀:${DIAG.spriteReady ? 'Sprite' : '俐落連斬'}` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '真人MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -3074,12 +3037,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.7</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V5.8</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V5.7 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V5.8 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | MP4:${DIAG.mp4Ready} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
