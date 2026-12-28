@@ -1,0 +1,119 @@
+[
+  {
+    "id": "EP1_AWAKEN",
+    "chapter": "序章",
+    "title": "緋紅聖殿的契約",
+    "subtitle": "初次與緋紅龍女帝立下戰場誓約",
+    "heroId": "H10",
+    "cover": "cg/ep1_cover.jpg",
+    "unlockStage": 1,
+    "reward": { "dia": 300, "chests": 20, "stones": 3 },
+    "lines": [
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep1_1.jpg",
+        "text": "熔岩與血月交織的聖殿深處，沉睡千年的赤紅龍翼緩緩展開，炙熱的氣浪瞬間點亮了整座長廊。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "cg": "cg/ep1_1.jpg",
+        "voiceKind": "idle",
+        "text": "吾乃緋紅龍女帝。能獨自走到這座王座前，看來你確實有資格成為吾的指揮官。"
+      },
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep1_2.jpg",
+        "text": "她收起纏繞炎光的長劍，指尖輕輕點上你胸前的徽章，一道金色契約紋路隨即在空氣中綻放。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "cg": "cg/ep1_2.jpg",
+        "voiceKind": "hand",
+        "voiceNum": 1,
+        "text": "把手伸過來吧，吾准許你與龍帝十指相扣。從今往後，這片戰場由我們主宰。"
+      }
+    ]
+  },
+  {
+    "id": "EP2_AFTERNOON",
+    "chapter": "番外・學院",
+    "title": "放學後的天台獨處",
+    "subtitle": "換上學院黑絲制服後的片刻喘息",
+    "heroId": "H10",
+    "skinId": "H10_jk",
+    "cover": "cg/ep2_cover.jpg",
+    "unlockStage": 5,
+    "reward": { "dia": 500, "chests": 30, "stones": 5 },
+    "lines": [
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep2_1.jpg",
+        "text": "黃昏的微風掠過教學樓天台，原本威嚴的龍帝換上百褶學院短裙與黑絲，斜倚在欄杆邊望向夕陽。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "skinId": "H10_jk",
+        "cg": "cg/ep2_1.jpg",
+        "voiceKind": "idle",
+        "text": "哼…換上這身學院制服與黑絲，指揮官看得眼睛都不眨了嗎？"
+      },
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep2_2.jpg",
+        "text": "你走近替她擋住側邊吹來的晚風，順手輕撫過她垂落的銀白髮絲。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "skinId": "H10_jk",
+        "cg": "cg/ep2_2.jpg",
+        "voiceKind": "head",
+        "voiceNum": 2,
+        "text": "就算穿著制服，吾也依然是龍帝…唯獨摸頭准許你放肆。今天就不回戰場了，再陪吾一會兒吧。"
+      }
+    ]
+  },
+  {
+    "id": "EP3_SUMMER",
+    "chapter": "番外・盛夏",
+    "title": "海風與緋紅綁帶",
+    "subtitle": "盛夏沙灘上的專屬休戰日",
+    "heroId": "H10",
+    "skinId": "H10_swim",
+    "cover": "cg/ep3_cover.jpg",
+    "unlockStage": 10,
+    "reward": { "dia": 800, "chests": 50, "stones": 8 },
+    "lines": [
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep3_1.jpg",
+        "text": "潔白浪花拍打著暖陽下的細沙，赤紅的龍翼在蔚藍海天之間顯得格外耀眼。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "skinId": "H10_swim",
+        "cg": "cg/ep3_1.jpg",
+        "voiceKind": "idle",
+        "text": "盛夏的海風與陽光都很迷人…不過指揮官的目光，只准停在吾身上！"
+      },
+      {
+        "speaker": "旁白",
+        "cg": "cg/ep3_2.jpg",
+        "text": "她微微側過身，髮梢還滴著晶瑩的水珠，唇角揚起帶著一點促狹的笑意。"
+      },
+      {
+        "speaker": "緋紅龍女帝",
+        "heroId": "H10",
+        "skinId": "H10_swim",
+        "cg": "cg/ep3_2.jpg",
+        "voiceKind": "head",
+        "voiceNum": 3,
+        "text": "髮梢還滴著水呢，拿毛巾幫吾擦乾再說。等會兒再一起去海邊散步吧。"
+      }
+    ]
+  }
+]
