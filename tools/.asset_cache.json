@@ -53,7 +53,21 @@
     "H10_waist_1": "ef25699aead6283f",
     "H10_waist_2": "ad979f4c56346464",
     "H10_legs_1": "30923db66412d000",
-    "H10_legs_2": "40227d9df566d710"
+    "H10_legs_2": "40227d9df566d710",
+    "H9_idle": "1e10826328996291",
+    "H9_ult": "107500a6488d195d",
+    "H9_head_1": "dbe69f3bc29466a4",
+    "H9_head_2": "951d94d1824a7ed0",
+    "H9_chest_1": "db6e72ab04569113",
+    "H9_chest_2": "bcf96cbc5a6e3b36",
+    "H9_hand_1": "3dd9fa9e2e85343b",
+    "H9_hand_2": "f62c2d26fbf3303f",
+    "H9_wing_1": "1bbf454c764fd799",
+    "H9_wing_2": "7bb5b51fb6f2f922",
+    "H9_waist_1": "54e634fbb69ea754",
+    "H9_waist_2": "1670e40afa68d5a3",
+    "H9_legs_1": "63640aed807a0348",
+    "H9_legs_2": "c02454e960afccc2"
   },
   "videos": {}
 }
