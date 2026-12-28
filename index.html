@@ -205,7 +205,7 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V6.6 滿版互動舞台（完整 9:16 頭到腳構圖 ＋ 多邊形身體輪廓 ＋ 可拖曳微調頂點） */
+    /* 💖 V6.7 滿版互動舞台（模擬人體骨架動態轉移 ＋ 無縮放鈕干擾 ＋ 縮小續播不消失） */
     .int-stage {
       position: relative; height: 61vh; min-height: 380px; max-height: 515px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 7px;
@@ -251,15 +251,16 @@
     }
 
     .int-edit-bar {
-      position: absolute; top: 38px; left: 10px; right: 10px; z-index: 8; display: none;
-      gap: 4px; flex-wrap: wrap; background: rgba(9, 13, 24, 0.88);
+      position: absolute; top: 38px; left: 8px; right: 8px; z-index: 8; display: none;
+      gap: 4px; flex-wrap: wrap; background: rgba(9, 13, 24, 0.90);
       border: 1px solid #34d399; border-radius: 10px; padding: 5px 6px;
     }
     .int-edit-bar.show { display: flex; align-items: center; }
     .int-edit-chip {
       background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px;
-      padding: 3px 7px; font-size: 10px; font-weight: 900; cursor: pointer;
+      padding: 3px 6px; font-size: 9.5px; font-weight: 900; cursor: pointer;
     }
+    .int-edit-chip.key { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
     .int-edit-chip.save { background: #059669; border-color: #6ee7b7; color: #fff; }
     .int-edit-chip.warn { background: #991b1b; border-color: #fca5a5; color: #fff; }
 
@@ -282,18 +283,6 @@
       background: rgba(15, 23, 42, 0.84); border: 1.5px solid #f472b6; color: #fff;
       font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 99px; cursor: pointer;
     }
-
-    .int-zoom-ctrls {
-      position: absolute; right: 10px; bottom: 54px; z-index: 7;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .int-zoom-btn {
-      width: 34px; height: 28px; border-radius: 8px;
-      border: 1.5px solid rgba(253, 224, 71, 0.55); background: rgba(9, 13, 24, 0.82);
-      color: #fef08a; font-size: 10.5px; font-weight: 900; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; padding: 0;
-    }
-    .int-zoom-btn:active { transform: scale(0.92); }
 
     .int-debug-btn {
       display: none; background: #1e293b; border: 1px solid #475569; color: #94a3b8;
@@ -683,13 +672,13 @@
   </div>
 </div>
 
-<!-- 💖 V6.6 滿版觸控互動室（多邊形貼身輪廓 ＋ 雙腿分離 ＋ 手部獨立 ＋ 管理員拖點調線） -->
+<!-- 💖 V6.7 滿版觸控互動室（模擬人體骨架動態轉移 ＋ 無縮放鈕 ＋ 統一 3.5s 語音 ＋ 縮小不消失） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
       <span class="sheet-title" id="intTitle">💖 女武神互動</span>
       <div style="display:flex;gap:4px;align-items:center;">
-        <button class="int-debug-btn" id="intDebugBtn" onclick="toggleHitboxDebug()">🎯 輪廓</button>
+        <button class="int-debug-btn" id="intDebugBtn" onclick="toggleHitboxDebug()">🎯 骨架</button>
         <button class="int-debug-btn" id="intEditBtn" onclick="toggleHitboxEdit()">✏️ 調線</button>
         <button class="close-btn" onclick="closeModals()">關閉</button>
       </div>
@@ -707,20 +696,16 @@
       <canvas id="intFxCanvas"></canvas>
       <div class="int-skin-badge" id="intSkinBadge"></div>
       <div class="int-edit-bar" id="intEditBar" onpointerdown="event.stopPropagation()">
-        <span style="font-size:10px;color:#6ee7b7;font-weight:900;margin-right:auto;">拖曳白點微調輪廓</span>
+        <span id="intEditTime" style="font-size:9.5px;color:#6ee7b7;font-weight:900;margin-right:auto;">拖曳關節調骨架</span>
         <button class="int-edit-chip" id="intVidPauseBtn" onclick="event.stopPropagation();toggleIntVideoPause()">⏸ 暫停</button>
-        <button class="int-edit-chip warn" onclick="event.stopPropagation();resetCurrentPolyProfile()">↩ 預設</button>
-        <button class="int-edit-chip" onclick="event.stopPropagation();copyCurrentPolyProfile()">📋 複製</button>
-        <button class="int-edit-chip save" onclick="event.stopPropagation();saveCurrentPolyProfile()">💾 儲存</button>
+        <button class="int-edit-chip key" onclick="event.stopPropagation();recordRigKeyframe()">➕ 記幀</button>
+        <button class="int-edit-chip warn" onclick="event.stopPropagation();resetCurrentRigProfile()">↩ 預設</button>
+        <button class="int-edit-chip" onclick="event.stopPropagation();copyCurrentRigProfile()">📋 複製</button>
+        <button class="int-edit-chip save" onclick="event.stopPropagation();saveCurrentRigProfile()">💾 儲存</button>
       </div>
       <div class="int-prop-ctrls" id="intPropCtrls">
         <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
         <button class="int-color-btn" style="border-color:#94a3b8;" onclick="event.stopPropagation();toggleInteractProp(false)">✕ 收起</button>
-      </div>
-      <div class="int-zoom-ctrls" onpointerdown="event.stopPropagation()">
-        <button class="int-zoom-btn" onclick="event.stopPropagation();stepInteractZoom(0.35)">＋</button>
-        <button class="int-zoom-btn" id="intZoomLbl" style="font-size:9.5px;color:#fff;" onclick="event.stopPropagation();resetInteractZoom()">1.0x</button>
-        <button class="int-zoom-btn" onclick="event.stopPropagation();stepInteractZoom(-0.35)">－</button>
       </div>
       <div class="int-bubble" id="intBubble"></div>
     </div>
@@ -1128,7 +1113,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v66'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v67'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1605,6 +1590,10 @@ const AUDIO = { bgmOn: true, sfxOn: true, voiceOn: true, ultVoice: false, bgmVol
 try { const sa = JSON.parse(localStorage.getItem('valk_audio_v54') || 'null'); if (sa) Object.assign(AUDIO, sa); } catch (e) {}
 function saveAudioPrefs() { try { localStorage.setItem('valk_audio_v54', JSON.stringify(AUDIO)); } catch (e) {} }
 
+// 統一互動回饋時長（語音、字幕、臉紅一律對齊 3.5 秒，超長音檔自動尾段 0.35 秒平滑淡出）
+const INTERACT_UNIFIED_MS = 3500;
+const VOICE_FADE_MS = 350;
+
 const G = {
   ready: false, isAdmin: false, modalOpen: false, data: null, guild: null,
   config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
@@ -1638,6 +1627,7 @@ try { const gm = localStorage.getItem('valk_gmode_v52'); if (gm === 'direct' || 
 
 let audioCtx = null, bgmGain = null, bgmInterval = null, bgmStep = 0, bgmDucked = false;
 let noiseBuf = null, bgmAudioEl = null, voiceAudioEl = null, voiceSeq = 0;
+let voiceCutoffTimer = null, voiceFadeTimer = null;
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 let CW = 360, CH = 240, vigGrad = null;
 
@@ -1707,7 +1697,7 @@ function applyConfig(cfg) {
   };
 }
 
-// ================= 4. 單軌語音鎖音訊引擎（支援 6 部位含手部語音） =================
+// ================= 4. 單軌語音鎖音訊引擎（支援 6 部位 ＋ 統一 3.5s 平滑淡出） =================
 const VOICE_PRELOADED = {};
 function preloadHeroVoices(prefix) {
   if (!prefix || VOICE_PRELOADED[prefix]) return;
@@ -1812,8 +1802,15 @@ function stopBgm() {
   if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
   if (bgmAudioEl) { try { bgmAudioEl.pause(); bgmAudioEl.currentTime = 0; } catch (e) {} bgmAudioEl = null; }
 }
+
+function clearVoiceTimers() {
+  if (voiceCutoffTimer) { clearTimeout(voiceCutoffTimer); voiceCutoffTimer = null; }
+  if (voiceFadeTimer) { clearInterval(voiceFadeTimer); voiceFadeTimer = null; }
+}
+
 function stopHeroVoice() {
   voiceSeq++;
+  clearVoiceTimers();
   if (voiceAudioEl) {
     voiceAudioEl.onended = null;
     voiceAudioEl.onerror = null;
@@ -1823,23 +1820,50 @@ function stopHeroVoice() {
   setBgmDuck(false);
 }
 
-function playVoiceOnSingleChannel(path, mySeq) {
+function playVoiceOnSingleChannel(path, mySeq, maxMs = 0) {
   if (mySeq !== voiceSeq) return;
+  clearVoiceTimers();
   if (!voiceAudioEl) { voiceAudioEl = new Audio(); voiceAudioEl.preload = 'auto'; }
   DIAG.mp3VoiceReady = true;
-  voiceAudioEl.onended = () => { if (mySeq === voiceSeq) setBgmDuck(false); };
-  voiceAudioEl.onerror = () => { if (mySeq === voiceSeq) setBgmDuck(false); };
+  const finishVoice = () => {
+    if (mySeq !== voiceSeq) return;
+    clearVoiceTimers();
+    setBgmDuck(false);
+  };
+  voiceAudioEl.onended = finishVoice;
+  voiceAudioEl.onerror = finishVoice;
   if (voiceAudioEl.getAttribute('data-src') !== path) {
     voiceAudioEl.setAttribute('data-src', path);
     voiceAudioEl.src = path;
   }
   try { voiceAudioEl.currentTime = 0; } catch (e) {}
-  voiceAudioEl.volume = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.90));
+  const baseVol = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.90));
+  voiceAudioEl.volume = baseVol;
   setBgmDuck(true);
-  voiceAudioEl.play().catch(() => { if (mySeq === voiceSeq) setBgmDuck(false); });
+
+  const armUnifiedCutoff = () => {
+    if (mySeq !== voiceSeq || !maxMs || maxMs <= VOICE_FADE_MS) return;
+    voiceCutoffTimer = setTimeout(() => {
+      if (mySeq !== voiceSeq || !voiceAudioEl || voiceAudioEl.paused) return;
+      const startVol = voiceAudioEl.volume, startTs = performance.now();
+      voiceFadeTimer = setInterval(() => {
+        if (mySeq !== voiceSeq || !voiceAudioEl) { clearVoiceTimers(); return; }
+        const p = Math.min(1, (performance.now() - startTs) / VOICE_FADE_MS);
+        voiceAudioEl.volume = Math.max(0, startVol * (1 - p));
+        if (p >= 1) {
+          clearVoiceTimers();
+          try { voiceAudioEl.pause(); voiceAudioEl.currentTime = 0; } catch (e) {}
+          voiceAudioEl.volume = Math.max(0, Math.min(1, AUDIO.voiceVol * 0.90));
+          setBgmDuck(false);
+        }
+      }, 30);
+    }, maxMs - VOICE_FADE_MS);
+  };
+
+  voiceAudioEl.play().then(armUnifiedCutoff).catch(finishVoice);
 }
 
-async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0, skinId = '') {
+async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0, skinId = '', maxMs = INTERACT_UNIFIED_MS) {
   if (!AUDIO.voiceOn || AUDIO.voiceVol <= 0) return;
   stopHeroVoice();
   const mySeq = voiceSeq;
@@ -1857,7 +1881,7 @@ async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0, skinId = '')
 
   for (const path of candidates) {
     if (MEDIA_EXISTS[path] === true) {
-      playVoiceOnSingleChannel(path, mySeq);
+      playVoiceOnSingleChannel(path, mySeq, maxMs);
       return;
     }
   }
@@ -1866,7 +1890,7 @@ async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0, skinId = '')
     const ok = await probeMedia(path);
     if (mySeq !== voiceSeq) return;
     if (ok) {
-      playVoiceOnSingleChannel(path, mySeq);
+      playVoiceOnSingleChannel(path, mySeq, maxMs);
       return;
     }
   }
@@ -1899,7 +1923,7 @@ function setAudioVol(ch, val) {
   initAudio(); const v = Math.max(0, Math.min(1, Number(val) / 100));
   if (ch === 'bgm') { AUDIO.bgmVol = v; document.getElementById('audBgmPct').textContent = Math.round(v * 100) + '%'; updateBgmGainNow(); if (v > 0 && AUDIO.bgmOn && !bgmInterval && !bgmAudioEl) startBgm(); }
   if (ch === 'sfx') { AUDIO.sfxVol = v; document.getElementById('audSfxPct').textContent = Math.round(v * 100) + '%'; }
-  if (ch === 'voice') { AUDIO.voiceVol = v; document.getElementById('audVoicePct').textContent = Math.round(v * 100) + '%'; if (voiceAudioEl) voiceAudioEl.volume = Math.max(0, Math.min(1, v * 0.90)); }
+  if (ch === 'voice') { AUDIO.voiceVol = v; document.getElementById('audVoicePct').textContent = Math.round(v * 100) + '%'; if (voiceAudioEl && !voiceFadeTimer) voiceAudioEl.volume = Math.max(0, Math.min(1, v * 0.90)); }
   saveAudioPrefs(); updateAudioIcon();
 }
 function changeBgmTrack(track) { initAudio(); AUDIO.track = track; saveAudioPrefs(); if (AUDIO.bgmOn) startBgm(); showToast('🎵 已切換背景配樂！'); }
@@ -1925,7 +1949,7 @@ function playSfx(type, pitch = 1) {
     src.connect(flt); flt.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.02);
   };
   const chime = (f1, f2, dur, wave, vol, d = 0) => {
-    const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = audioCtx.createGain();
     o.type = wave; o.frequency.setValueAtTime(f1 * pitch, t + d);
     if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2 * pitch), t + d + dur);
     flt.type = 'lowpass'; flt.frequency.setValueAtTime(1900, t + d);
@@ -1948,7 +1972,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 // ========== 第 4 段請直接接貼在下方 ==========
-// ================= 5. 💖 V6.6 多邊形身體輪廓（雙腿分離 ＋ 手部獨立 ＋ 拖曳微調）＋ 雙指縮放 =================
+// ================= 5. 💖 V6.7 模擬人體骨架動態轉移 ＋ 背景續播防消失 ＋ 連點防跳過 =================
 const STICK_COLORS = [
   { name: '櫻粉', hex: '#f472b6', glow: '#ec4899' },
   { name: '霓藍', hex: '#38bdf8', glow: '#0284c7' },
@@ -1960,94 +1984,125 @@ const STICK_COLORS = [
 const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.48;
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
 
-// 🔥 逐點貼身身體輪廓（[x, y] 為相對原圖/影片 0~1 座標；左右腿完全分開，雙腿間空隙絕不誤判）
-const DEFAULT_POLY_PROFILES = {
+// 模擬人體骨架骨骼連線與膠囊判定半徑（左右腿完全分離，雙腿間空隙絕不誤判）
+const RIG_BONES = [
+  { part: 'wing',  a: 'lSh',   b: 'lWng',  r: 0.080 },
+  { part: 'wing',  a: 'rSh',   b: 'rWng',  r: 0.080 },
+  { part: 'legs',  a: 'lHip',  b: 'lKne',  r: 0.044 },
+  { part: 'legs',  a: 'lKne',  b: 'lAnk',  r: 0.036 },
+  { part: 'legs',  a: 'rHip',  b: 'rKne',  r: 0.044 },
+  { part: 'legs',  a: 'rKne',  b: 'rAnk',  r: 0.036 },
+  { part: 'waist', a: 'chest', b: 'waist', r: 0.062 },
+  { part: 'waist', a: 'lHip',  b: 'rHip',  r: 0.046 },
+  { part: 'chest', a: 'neck',  b: 'chest', r: 0.068 },
+  { part: 'chest', a: 'lSh',   b: 'rSh',   r: 0.042 },
+  { part: 'head',  a: 'head',  b: 'neck',  r: 0.066 },
+  { part: 'hand',  a: 'lSh',   b: 'lElb',  r: 0.038 },
+  { part: 'hand',  a: 'lElb',  b: 'lHnd',  r: 0.044 },
+  { part: 'hand',  a: 'rSh',   b: 'rElb',  r: 0.038 },
+  { part: 'hand',  a: 'rElb',  b: 'rHnd',  r: 0.044 }
+];
+const JOINT_KEYS = ['head','neck','chest','waist','lSh','lElb','lHnd','rSh','rElb','rHnd','lHip','lKne','lAnk','rHip','rKne','rAnk','lWng','rWng'];
+
+function makePose(base, delta = {}) {
+  const out = {};
+  JOINT_KEYS.forEach(k => {
+    const b = base[k] || [0.5, 0.5], d = delta[k];
+    out[k] = d ? [+(b[0] + d[0]).toFixed(3), +(b[1] + d[1]).toFixed(3)] : [b[0], b[1]];
+  });
+  return out;
+}
+
+// 各造型模擬人體骨架關鍵幀（隨影片時間軸 t=0~1 平滑轉移）
+const SWIM_J0 = {
+  head:[0.51,0.25], neck:[0.51,0.32], chest:[0.51,0.38], waist:[0.51,0.47],
+  lSh:[0.43,0.35], lElb:[0.35,0.42], lHnd:[0.42,0.47],
+  rSh:[0.59,0.35], rElb:[0.67,0.39], rHnd:[0.71,0.31],
+  lHip:[0.45,0.53], lKne:[0.41,0.69], lAnk:[0.33,0.86],
+  rHip:[0.57,0.53], rKne:[0.61,0.69], rAnk:[0.67,0.86],
+  lWng:[0.16,0.30], rWng:[0.85,0.30]
+};
+const JK_J0 = {
+  head:[0.52,0.26], neck:[0.52,0.33], chest:[0.52,0.39], waist:[0.52,0.49],
+  lSh:[0.43,0.36], lElb:[0.38,0.43], lHnd:[0.47,0.39],
+  rSh:[0.60,0.36], rElb:[0.65,0.45], rHnd:[0.70,0.52],
+  lHip:[0.45,0.56], lKne:[0.40,0.71], lAnk:[0.31,0.87],
+  rHip:[0.58,0.56], rKne:[0.62,0.71], rAnk:[0.67,0.86],
+  lWng:[0.16,0.31], rWng:[0.86,0.31]
+};
+const BASE_J0 = {
+  head:[0.50,0.26], neck:[0.50,0.33], chest:[0.50,0.40], waist:[0.50,0.50],
+  lSh:[0.41,0.36], lElb:[0.35,0.43], lHnd:[0.36,0.49],
+  rSh:[0.59,0.36], rElb:[0.66,0.43], rHnd:[0.69,0.50],
+  lHip:[0.44,0.57], lKne:[0.41,0.72], lAnk:[0.34,0.87],
+  rHip:[0.56,0.57], rKne:[0.60,0.72], rAnk:[0.66,0.87],
+  lWng:[0.17,0.32], rWng:[0.84,0.32]
+};
+// 特寫比心骨架（手部低於臉與嘴唇，不誤覆蓋頭臉）
+const REACT_J0 = {
+  head:[0.50,0.27], neck:[0.50,0.42], chest:[0.50,0.58], waist:[0.50,0.79],
+  lSh:[0.35,0.46], lElb:[0.28,0.62], lHnd:[0.40,0.66],
+  rSh:[0.65,0.46], rElb:[0.72,0.62], rHnd:[0.60,0.66],
+  lHip:[0.40,0.88], lKne:[0.38,0.96], lAnk:[0.36,0.99],
+  rHip:[0.60,0.88], rKne:[0.62,0.96], rAnk:[0.64,0.99],
+  lWng:[0.14,0.44], rWng:[0.86,0.44]
+};
+
+const DEFAULT_RIG_PROFILES = {
   H10_swim: [
-    { part: 'head',  pts: [[0.45,0.20],[0.53,0.19],[0.59,0.21],[0.60,0.28],[0.54,0.32],[0.47,0.31],[0.44,0.26]] },
-    { part: 'chest', pts: [[0.44,0.33],[0.60,0.33],[0.62,0.42],[0.54,0.44],[0.45,0.43],[0.43,0.38]] },
-    { part: 'waist', pts: [[0.45,0.44],[0.60,0.44],[0.63,0.53],[0.53,0.55],[0.42,0.53],[0.43,0.48]] },
-    { part: 'hand',  pts: [[0.38,0.36],[0.44,0.36],[0.38,0.43],[0.47,0.45],[0.48,0.50],[0.35,0.49],[0.31,0.43]] },
-    { part: 'hand',  pts: [[0.61,0.35],[0.68,0.29],[0.74,0.31],[0.73,0.37],[0.66,0.43],[0.61,0.41]] },
-    // 左腿（獨立斜向輪廓）
-    { part: 'legs',  pts: [[0.41,0.54],[0.50,0.55],[0.44,0.70],[0.34,0.89],[0.27,0.88],[0.34,0.70],[0.38,0.58]] },
-    // 右腿（與左腿中間留出完整空隙）
-    { part: 'legs',  pts: [[0.55,0.55],[0.64,0.54],[0.66,0.70],[0.73,0.88],[0.65,0.89],[0.58,0.70]] },
-    // 左翼、右翼、龍尾
-    { part: 'wing',  pts: [[0.02,0.19],[0.36,0.25],[0.39,0.35],[0.20,0.45],[0.02,0.34]] },
-    { part: 'wing',  pts: [[0.65,0.25],[0.98,0.20],[0.98,0.36],[0.78,0.45],[0.64,0.36]] },
-    { part: 'wing',  pts: [[0.06,0.53],[0.22,0.49],[0.40,0.53],[0.35,0.59],[0.15,0.58],[0.12,0.65],[0.03,0.60]] }
+    { t: 0.00, j: makePose(SWIM_J0) },
+    { t: 0.35, j: makePose(SWIM_J0, { head:[0.01,-0.01], chest:[0.01,0], waist:[0.01,0], rElb:[0.02,-0.02], rHnd:[0.05,-0.05], lWng:[-0.02,-0.02], rWng:[0.02,-0.02] }) },
+    { t: 0.70, j: makePose(SWIM_J0, { head:[-0.01,0.01], chest:[-0.01,0], waist:[-0.01,0], rElb:[-0.01,0.01], rHnd:[-0.04,0.03], lWng:[0.01,0.02], rWng:[-0.01,0.02] }) },
+    { t: 1.00, j: makePose(SWIM_J0) }
   ],
   H10_jk: [
-    { part: 'head',  pts: [[0.46,0.21],[0.54,0.20],[0.60,0.23],[0.60,0.30],[0.54,0.33],[0.48,0.32],[0.46,0.26]] },
-    { part: 'chest', pts: [[0.45,0.34],[0.61,0.34],[0.63,0.44],[0.54,0.46],[0.46,0.45]] },
-    { part: 'waist', pts: [[0.44,0.46],[0.63,0.46],[0.70,0.57],[0.52,0.59],[0.37,0.56]] },
-    { part: 'hand',  pts: [[0.38,0.36],[0.44,0.35],[0.52,0.36],[0.53,0.41],[0.45,0.42],[0.42,0.46],[0.36,0.44]] },
-    { part: 'hand',  pts: [[0.62,0.39],[0.67,0.42],[0.74,0.50],[0.73,0.55],[0.67,0.54],[0.62,0.47]] },
-    // 左腿（黑絲）
-    { part: 'legs',  pts: [[0.39,0.57],[0.49,0.58],[0.43,0.72],[0.33,0.89],[0.26,0.88],[0.33,0.71]] },
-    // 右腿（黑絲，中間完整分開）
-    { part: 'legs',  pts: [[0.55,0.58],[0.65,0.57],[0.66,0.71],[0.73,0.87],[0.63,0.87],[0.57,0.72]] },
-    // 左翼、右翼、龍尾
-    { part: 'wing',  pts: [[0.02,0.19],[0.37,0.25],[0.40,0.36],[0.19,0.45],[0.02,0.34]] },
-    { part: 'wing',  pts: [[0.65,0.25],[0.98,0.20],[0.98,0.36],[0.78,0.45],[0.64,0.36]] },
-    { part: 'wing',  pts: [[0.05,0.53],[0.21,0.50],[0.38,0.54],[0.35,0.59],[0.14,0.58],[0.12,0.65],[0.03,0.60]] }
+    { t: 0.00, j: makePose(JK_J0) },
+    { t: 0.45, j: makePose(JK_J0, { head:[0.01,-0.01], rElb:[0.02,-0.01], rHnd:[0.03,-0.03], lHnd:[0.01,-0.01], lWng:[-0.02,-0.01], rWng:[0.02,-0.01] }) },
+    { t: 1.00, j: makePose(JK_J0) }
   ],
   H10_base: [
-    { part: 'head',  pts: [[0.43,0.21],[0.52,0.20],[0.59,0.22],[0.59,0.31],[0.51,0.34],[0.43,0.31]] },
-    { part: 'chest', pts: [[0.42,0.34],[0.59,0.34],[0.60,0.44],[0.51,0.46],[0.42,0.44]] },
-    { part: 'waist', pts: [[0.42,0.46],[0.59,0.46],[0.62,0.57],[0.51,0.59],[0.40,0.57]] },
-    { part: 'hand',  pts: [[0.33,0.34],[0.42,0.35],[0.41,0.47],[0.33,0.46]] },
-    { part: 'hand',  pts: [[0.59,0.36],[0.70,0.42],[0.71,0.52],[0.61,0.52]] },
-    { part: 'legs',  pts: [[0.39,0.58],[0.49,0.58],[0.44,0.73],[0.36,0.89],[0.28,0.88],[0.34,0.72]] },
-    { part: 'legs',  pts: [[0.53,0.58],[0.63,0.58],[0.66,0.73],[0.72,0.88],[0.63,0.89],[0.57,0.73]] },
-    { part: 'wing',  pts: [[0.04,0.21],[0.37,0.27],[0.37,0.41],[0.14,0.45],[0.04,0.34]] },
-    { part: 'wing',  pts: [[0.64,0.27],[0.96,0.21],[0.96,0.36],[0.80,0.45],[0.64,0.41]] },
-    { part: 'wing',  pts: [[0.68,0.50],[0.97,0.47],[0.97,0.61],[0.68,0.58]] }
+    { t: 0.00, j: makePose(BASE_J0) },
+    { t: 0.50, j: makePose(BASE_J0, { head:[0,-0.01], chest:[0,-0.01], rHnd:[0.02,-0.02], lHnd:[-0.02,-0.01], lWng:[-0.02,-0.02], rWng:[0.02,-0.02] }) },
+    { t: 1.00, j: makePose(BASE_J0) }
   ],
   videoReact: [
-    { part: 'head',  pts: [[0.36,0.16],[0.50,0.14],[0.64,0.17],[0.66,0.35],[0.50,0.40],[0.35,0.35]] },
-    { part: 'hand',  pts: [[0.33,0.44],[0.50,0.40],[0.67,0.44],[0.68,0.58],[0.50,0.61],[0.32,0.58]] },
-    { part: 'chest', pts: [[0.36,0.58],[0.64,0.58],[0.66,0.73],[0.50,0.75],[0.34,0.73]] },
-    { part: 'waist', pts: [[0.34,0.75],[0.66,0.75],[0.68,0.92],[0.32,0.92]] },
-    { part: 'wing',  pts: [[0.06,0.26],[0.33,0.32],[0.31,0.64],[0.08,0.60]] },
-    { part: 'wing',  pts: [[0.67,0.32],[0.94,0.26],[0.92,0.60],[0.69,0.64]] }
+    { t: 0.00, j: makePose(REACT_J0) },
+    { t: 0.40, j: makePose(REACT_J0, { head:[0.01,0.02], lElb:[0.02,-0.04], lHnd:[0.05,-0.09], rElb:[-0.02,-0.04], rHnd:[-0.05,-0.09] }) },
+    { t: 0.78, j: makePose(REACT_J0, { head:[0,0.01], lElb:[0.03,-0.05], lHnd:[0.06,-0.11], rElb:[-0.03,-0.05], rHnd:[-0.06,-0.11] }) },
+    { t: 1.00, j: makePose(REACT_J0) }
   ],
   staticDefault: [
-    { part: 'head',  pts: [[0.42,0.15],[0.58,0.15],[0.60,0.27],[0.50,0.31],[0.40,0.27]] },
-    { part: 'chest', pts: [[0.41,0.32],[0.59,0.32],[0.60,0.43],[0.50,0.45],[0.40,0.43]] },
-    { part: 'waist', pts: [[0.40,0.45],[0.60,0.45],[0.62,0.57],[0.50,0.59],[0.38,0.57]] },
-    { part: 'hand',  pts: [[0.29,0.34],[0.40,0.34],[0.39,0.50],[0.29,0.49]] },
-    { part: 'hand',  pts: [[0.60,0.34],[0.71,0.34],[0.71,0.49],[0.61,0.50]] },
-    { part: 'legs',  pts: [[0.37,0.58],[0.48,0.58],[0.44,0.76],[0.36,0.93],[0.28,0.92],[0.34,0.74]] },
-    { part: 'legs',  pts: [[0.52,0.58],[0.63,0.58],[0.66,0.74],[0.72,0.92],[0.64,0.93],[0.56,0.76]] },
-    { part: 'wing',  pts: [[0.06,0.22],[0.34,0.26],[0.32,0.52],[0.08,0.48]] },
-    { part: 'wing',  pts: [[0.66,0.26],[0.94,0.22],[0.92,0.48],[0.68,0.52]] }
+    { t: 0.00, j: makePose(BASE_J0, { head:[0,-0.03], neck:[0,-0.02], chest:[0,-0.01] }) },
+    { t: 1.00, j: makePose(BASE_J0, { head:[0,-0.03], neck:[0,-0.02], chest:[0,-0.01] }) }
   ]
 };
 
-const POLY_PROFILES = {};
-function clonePolys(arr) { return arr.map(z => ({ part: z.part, pts: z.pts.map(p => [p[0], p[1]]) })); }
-function initPolyProfiles() {
-  Object.keys(DEFAULT_POLY_PROFILES).forEach(k => {
+const RIG_PROFILES = {};
+function cloneRigList(list) {
+  return list.map(kf => ({ t: kf.t, j: makePose(kf.j) }));
+}
+function initRigProfiles() {
+  Object.keys(DEFAULT_RIG_PROFILES).forEach(k => {
     let loaded = null;
-    try { loaded = JSON.parse(localStorage.getItem('valk_poly_v66_' + k) || 'null'); } catch (e) {}
-    POLY_PROFILES[k] = (Array.isArray(loaded) && loaded.length) ? loaded : clonePolys(DEFAULT_POLY_PROFILES[k]);
+    try { loaded = JSON.parse(localStorage.getItem('valk_rig_v67_' + k) || 'null'); } catch (e) {}
+    RIG_PROFILES[k] = (Array.isArray(loaded) && loaded.length) ? loaded : cloneRigList(DEFAULT_RIG_PROFILES[k]);
   });
 }
-initPolyProfiles();
+initRigProfiles();
 
 const INT = {
-  open: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0,
-  debugBoxes: false, editMode: false, dragVertex: null, vidPaused: false,
+  open: false, bgPaused: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0,
+  debugBoxes: false, editMode: false, dragJoint: null, editPose: null, vidPaused: false,
   px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0, lastClientX: 0, lastClientY: 0,
   pointers: new Map(), pinching: false, pinchDist: 0, pinchMidX: 0, pinchMidY: 0,
-  swingVel: 0, lastPx: 0.5, lastTouchMs: 0,
+  swingVel: 0, lastPx: 0.5, lastTouchMs: 0, lastPart: '', lastPartMs: 0, reactStartTs: 0,
   trails: [], sparks: [], ripples: [], partCycles: {},
   bound: false, vidBound: false, bubTimer: null, fadeTimer: null,
   baseUrl: '', reactUrl: '', hasVideo: false, mode: 'base', switching: false, loadSeq: 0,
   staticBackdropDrawn: false,
   charRect: { left: 0, top: 0, w: 0, h: 0 },
   cam: { zoom: 1, targetZoom: 1, panX: 0, panY: 0, targetPanX: 0, targetPanY: 0 },
+  track: { cvs: null, ctx: null, lastMs: 0, baseCx: 0.5, baseCy: 0.5, hasBase: false, dx: 0, dy: 0, smDx: 0, smDy: 0 },
   j: {
     headTilt: 0, headTiltV: 0,
     headNod: 0, headNodV: 0,
@@ -2059,12 +2114,84 @@ const INT = {
   }
 };
 
-function getActivePolyKey() {
+function getActiveRigKey() {
   if (INT.hasVideo && INT.mode === 'react') return 'videoReact';
   const sid = getEquippedSkinId(G.interactHeroId);
-  if (sid && POLY_PROFILES[sid]) return sid;
+  if (sid && RIG_PROFILES[sid]) return sid;
   if (INT.hasVideo) return 'H10_base';
   return 'staticDefault';
+}
+
+function getActiveVideoEl() {
+  const [vA, vB] = getIntVideos();
+  return (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
+}
+
+function getActiveVideoNormTime() {
+  if (!INT.hasVideo) return 0;
+  const v = getActiveVideoEl();
+  if (!v || !v.duration || !isFinite(v.duration) || v.duration <= 0.05) return 0;
+  return Math.max(0, Math.min(1, v.currentTime / v.duration));
+}
+
+// 低耗能影片畫面重心微追蹤（每 110ms 取樣 24x32，讓骨架自然跟著影片重心微幅偏移）
+function sampleVideoMotionTrack(ts) {
+  const tr = INT.track;
+  if (!INT.hasVideo || INT.editMode || INT.vidPaused) { tr.dx = 0; tr.dy = 0; return; }
+  if (ts - tr.lastMs < 110) return;
+  tr.lastMs = ts;
+  const v = getActiveVideoEl();
+  if (!v || v.readyState < 2 || v.paused) return;
+  try {
+    if (!tr.cvs) {
+      tr.cvs = document.createElement('canvas');
+      tr.cvs.width = 24; tr.cvs.height = 32;
+      tr.ctx = tr.cvs.getContext('2d', { willReadFrequently: true });
+    }
+    tr.ctx.drawImage(v, 0, 0, 24, 32);
+    const data = tr.ctx.getImageData(0, 0, 24, 32).data;
+    let sx = 0, sy = 0, sw = 0;
+    for (let y = 5; y < 28; y++) {
+      for (let x = 4; x < 20; x++) {
+        const i = (y * 24 + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.3 * r + 0.59 * g + 0.11 * b;
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        const w = (lum > 35 && lum < 245) ? (1 + sat / 120) : 0.1;
+        sx += (x / 24) * w; sy += (y / 32) * w; sw += w;
+      }
+    }
+    if (sw > 1) {
+      const cx = sx / sw, cy = sy / sw;
+      if (!tr.hasBase) { tr.baseCx = cx; tr.baseCy = cy; tr.hasBase = true; }
+      tr.dx = Math.max(-0.032, Math.min(0.032, (cx - tr.baseCx) * 0.75));
+      tr.dy = Math.max(-0.028, Math.min(0.028, (cy - tr.baseCy) * 0.65));
+    }
+  } catch (e) {
+    tr.dx = 0; tr.dy = 0;
+  }
+}
+
+function sampleRigPose(key, tNorm) {
+  if (INT.editMode && INT.editPose && INT.editPose.key === key) return INT.editPose.j;
+  const list = RIG_PROFILES[key] || RIG_PROFILES.staticDefault;
+  if (!list.length) return makePose(BASE_J0);
+  if (list.length === 1 || tNorm <= list[0].t) return list[0].j;
+  const last = list[list.length - 1];
+  if (tNorm >= last.t) return last.j;
+  let k0 = list[0], k1 = last;
+  for (let i = 0; i < list.length - 1; i++) {
+    if (tNorm >= list[i].t && tNorm <= list[i + 1].t) { k0 = list[i]; k1 = list[i + 1]; break; }
+  }
+  const span = Math.max(0.0001, k1.t - k0.t);
+  const raw = Math.max(0, Math.min(1, (tNorm - k0.t) / span));
+  const f = raw * raw * (3 - 2 * raw); // smoothstep 柔和轉移
+  const out = {};
+  JOINT_KEYS.forEach(k => {
+    const p0 = k0.j[k] || [0.5, 0.5], p1 = k1.j[k] || p0;
+    out[k] = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f];
+  });
+  return out;
 }
 
 function getSliceDeformAt(tm, sec) {
@@ -2085,9 +2212,7 @@ function getSliceDeformAt(tm, sec) {
 
 function getActiveMediaRect(stageW, stageH) {
   if (INT.hasVideo) {
-    const stage = document.getElementById('intStage');
-    const [vA, vB] = getIntVideos();
-    const v = (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
+    const stage = document.getElementById('intStage'), v = getActiveVideoEl();
     if (!stage || !v) return null;
     const sr = stage.getBoundingClientRect(), vr = v.getBoundingClientRect();
     if (vr.width <= 10 || vr.height <= 10) return null;
@@ -2109,7 +2234,9 @@ function getActiveMediaRect(stageW, stageH) {
 
 function normToStagePt(nx, ny, rect, stageW, stageH, sec) {
   if (rect.isVideo) {
-    return [rect.left + nx * rect.w, rect.top + ny * rect.h];
+    const ox = INT.editMode ? 0 : INT.track.smDx;
+    const oy = INT.editMode ? 0 : INT.track.smDy;
+    return [rect.left + (nx + ox) * rect.w, rect.top + (ny + oy) * rect.h];
   }
   const d = getSliceDeformAt(ny, sec);
   const localX = rect.left + rect.w * 0.5 + (nx - 0.5) * rect.w * d.sx + d.dx;
@@ -2121,47 +2248,55 @@ function normToStagePt(nx, ny, rect, stageW, stageH, sec) {
 function stageToNormPt(sx, sy, rect, stageW, stageH) {
   if (rect.isVideo) {
     return [
-      Math.max(0.01, Math.min(0.99, (sx - rect.left) / rect.w)),
-      Math.max(0.01, Math.min(0.99, (sy - rect.top) / rect.h))
+      Math.max(0.02, Math.min(0.98, (sx - rect.left) / rect.w)),
+      Math.max(0.02, Math.min(0.98, (sy - rect.top) / rect.h))
     ];
   }
   const c = INT.cam, cx0 = stageW * 0.5, cy0 = stageH * 0.5;
   const localX = (sx - c.panX - cx0) / c.zoom + cx0;
   const localY = (sy - c.panY - cy0) / c.zoom + cy0;
   return [
-    Math.max(0.01, Math.min(0.99, (localX - rect.left) / rect.w)),
-    Math.max(0.01, Math.min(0.99, (localY - rect.top) / rect.h))
+    Math.max(0.02, Math.min(0.98, (localX - rect.left) / rect.w)),
+    Math.max(0.02, Math.min(0.98, (localY - rect.top) / rect.h))
   ];
 }
 
-function getLivePolygons(stageW, stageH, sec) {
+function getLiveSkeleton(stageW, stageH, sec) {
   const rect = getActiveMediaRect(stageW, stageH);
-  if (!rect) return [];
-  const key = getActivePolyKey();
-  const list = POLY_PROFILES[key] || POLY_PROFILES.staticDefault;
-  return list.map((z, zi) => ({
-    part: z.part, zi,
-    pts: z.pts.map(p => normToStagePt(p[0], p[1], rect, stageW, stageH, sec))
-  }));
+  if (!rect) return null;
+  const key = getActiveRigKey(), tNorm = getActiveVideoNormTime();
+  const pose = sampleRigPose(key, tNorm);
+  const pts = {};
+  JOINT_KEYS.forEach(k => {
+    const np = pose[k] || [0.5, 0.5];
+    pts[k] = normToStagePt(np[0], np[1], rect, stageW, stageH, sec);
+  });
+  const scaleRef = rect.isVideo ? Math.min(rect.w, rect.h) : Math.min(rect.w, rect.h) * INT.cam.zoom;
+  return { key, tNorm, rect, pose, pts, scaleRef };
 }
 
-function pointInPoly(px, py, pts) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
-    const hit = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
-    if (hit) inside = !inside;
-  }
-  return inside;
+function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  if (len2 < 1e-4) return Math.hypot(px - ax, py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
 function detectTouchPart(tx, ty, stageW, stageH) {
-  const polys = getLivePolygons(stageW, stageH, performance.now() / 1000);
-  let bestPart = null, bestPrio = -1;
-  for (const poly of polys) {
-    if (pointInPoly(tx, ty, poly.pts)) {
-      const pr = (PART_META[poly.part] && PART_META[poly.part].prio) || 0;
-      if (pr > bestPrio) { bestPrio = pr; bestPart = poly.part; }
+  const sk = getLiveSkeleton(stageW, stageH, performance.now() / 1000);
+  if (!sk) return null;
+  let bestPart = null, bestPrio = -1, bestNormD = 2;
+  for (const b of RIG_BONES) {
+    const pA = sk.pts[b.a], pB = sk.pts[b.b];
+    if (!pA || !pB) continue;
+    const rad = Math.max(8, b.r * sk.scaleRef);
+    const d = distToSeg(tx, ty, pA[0], pA[1], pB[0], pB[1]);
+    if (d <= rad) {
+      const pr = (PART_META[b.part] && PART_META[b.part].prio) || 0;
+      const nd = d / rad;
+      if (pr > bestPrio || (pr === bestPrio && nd < bestNormD)) {
+        bestPrio = pr; bestNormD = nd; bestPart = b.part;
+      }
     }
   }
   return bestPart;
@@ -2176,16 +2311,6 @@ function clampCamPan(stageW, stageH) {
   c.targetPanX = Math.max(-maxX, Math.min(maxX, c.targetPanX));
   c.targetPanY = Math.max(-maxY, Math.min(maxY, c.targetPanY));
 }
-function updateZoomLabel() { const el = document.getElementById('intZoomLbl'); if (el) el.textContent = INT.cam.targetZoom.toFixed(1) + 'x'; }
-function stepInteractZoom(delta) {
-  const stage = document.getElementById('intStage');
-  const w = stage ? stage.clientWidth : 340, h = stage ? stage.clientHeight : 420;
-  const oldZ = INT.cam.targetZoom, newZ = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +(oldZ + delta).toFixed(2)));
-  const ratio = newZ / Math.max(0.1, oldZ);
-  INT.cam.targetZoom = newZ; INT.cam.targetPanX *= ratio; INT.cam.targetPanY *= ratio;
-  clampCamPan(w, h); updateZoomLabel();
-}
-function resetInteractZoom() { INT.cam.targetZoom = 1.0; INT.cam.targetPanX = 0; INT.cam.targetPanY = 0; updateZoomLabel(); }
 
 function resetJointState() {
   const j = INT.j;
@@ -2194,8 +2319,8 @@ function resetJointState() {
   j.pokeAmp = 0; j.pokeAmpV = 0; j.pokeX = 0; j.pokeY = 0.35;
   j.vidScale = 1; j.vidScaleV = 0; j.blush = 0; j.blushTimer = 0;
   INT.cam.zoom = 1; INT.cam.targetZoom = 1; INT.cam.panX = 0; INT.cam.panY = 0; INT.cam.targetPanX = 0; INT.cam.targetPanY = 0;
-  INT.pointers.clear(); INT.pinching = false; INT.dragging = false; INT.dragVertex = null;
-  updateZoomLabel();
+  INT.pointers.clear(); INT.pinching = false; INT.dragging = false; INT.dragJoint = null; INT.editPose = null;
+  INT.track.hasBase = false; INT.track.dx = 0; INT.track.dy = 0; INT.track.smDx = 0; INT.track.smDy = 0;
 }
 
 function stepSpring(obj, key, target, k, d, dt) {
@@ -2213,43 +2338,64 @@ function updateDebugButtonsUI() {
 function toggleHitboxDebug() {
   if (!G.isAdmin) return;
   INT.debugBoxes = !INT.debugBoxes;
-  if (!INT.debugBoxes) INT.editMode = false;
+  if (!INT.debugBoxes) { INT.editMode = false; INT.editPose = null; }
   updateDebugButtonsUI();
-  showToast(INT.debugBoxes ? '🎯 已顯示身體輪廓線（左右腿分離）' : '🎯 已隱藏輪廓線');
+  showToast(INT.debugBoxes ? '🎯 已顯示模擬人體動態骨架' : '🎯 已隱藏骨架');
 }
 function toggleHitboxEdit() {
   if (!G.isAdmin) return;
   INT.editMode = !INT.editMode;
-  if (INT.editMode) INT.debugBoxes = true;
-  INT.dragVertex = null;
+  if (INT.editMode) {
+    INT.debugBoxes = true;
+    const key = getActiveRigKey();
+    INT.editPose = { key, j: makePose(sampleRigPose(key, getActiveVideoNormTime())) };
+  } else {
+    INT.editPose = null;
+  }
+  INT.dragJoint = null;
   updateDebugButtonsUI();
-  showToast(INT.editMode ? '✏️ 拖曳白點即可貼合身體線條，調完按儲存' : '✅ 已退出調線模式');
+  showToast(INT.editMode ? '✏️ 拖曳關節白點對齊身體，點「➕記幀」記錄動態姿勢' : '✅ 已退出調線模式');
 }
 function toggleIntVideoPause() {
-  const [vA, vB] = getIntVideos();
-  const v = (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
+  const v = getActiveVideoEl();
   if (!v || !INT.hasVideo) return;
-  if (v.paused) { v.play().catch(() => {}); INT.vidPaused = false; }
-  else { v.pause(); INT.vidPaused = true; }
+  if (v.paused) { v.play().catch(() => {}); INT.vidPaused = false; INT.editPose = null; }
+  else {
+    v.pause(); INT.vidPaused = true;
+    if (INT.editMode) { const key = getActiveRigKey(); INT.editPose = { key, j: makePose(sampleRigPose(key, getActiveVideoNormTime())) }; }
+  }
   const btn = document.getElementById('intVidPauseBtn');
   if (btn) btn.textContent = INT.vidPaused ? '▶ 播放' : '⏸ 暫停';
 }
-function saveCurrentPolyProfile() {
-  const key = getActivePolyKey();
-  try { localStorage.setItem('valk_poly_v66_' + key, JSON.stringify(POLY_PROFILES[key])); } catch (e) {}
-  showToast(`💾 已儲存【${key}】貼身輪廓！`);
+function recordRigKeyframe() {
+  const key = getActiveRigKey(), t = +getActiveVideoNormTime().toFixed(2);
+  const pose = makePose((INT.editPose && INT.editPose.key === key) ? INT.editPose.j : sampleRigPose(key, t));
+  const list = RIG_PROFILES[key] || [];
+  const idx = list.findIndex(k => Math.abs(k.t - t) < 0.04);
+  if (idx >= 0) list[idx] = { t, j: pose };
+  else { list.push({ t, j: pose }); list.sort((a, b) => a.t - b.t); }
+  RIG_PROFILES[key] = list;
+  INT.editPose = null;
+  showToast(`➕ 已於 ${(t * 100).toFixed(0)}% 記錄動態關鍵幀（共 ${list.length} 幀）`);
 }
-function resetCurrentPolyProfile() {
-  const key = getActivePolyKey();
-  if (DEFAULT_POLY_PROFILES[key]) POLY_PROFILES[key] = clonePolys(DEFAULT_POLY_PROFILES[key]);
-  try { localStorage.removeItem('valk_poly_v66_' + key); } catch (e) {}
-  showToast(`↩ 已還原【${key}】預設輪廓`);
+function saveCurrentRigProfile() {
+  if (INT.editPose) recordRigKeyframe();
+  const key = getActiveRigKey();
+  try { localStorage.setItem('valk_rig_v67_' + key, JSON.stringify(RIG_PROFILES[key])); } catch (e) {}
+  showToast(`💾 已儲存【${key}】動態骨架！`);
 }
-function copyCurrentPolyProfile() {
-  const key = getActivePolyKey();
-  const txt = `${key}: ` + JSON.stringify(POLY_PROFILES[key].map(z => ({ part: z.part, pts: z.pts.map(p => [+p[0].toFixed(3), +p[1].toFixed(3)]) })));
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製輪廓座標')).catch(() => prompt('輪廓座標：', txt));
-  else prompt('輪廓座標：', txt);
+function resetCurrentRigProfile() {
+  const key = getActiveRigKey();
+  if (DEFAULT_RIG_PROFILES[key]) RIG_PROFILES[key] = cloneRigList(DEFAULT_RIG_PROFILES[key]);
+  INT.editPose = null;
+  try { localStorage.removeItem('valk_rig_v67_' + key); } catch (e) {}
+  showToast(`↩ 已還原【${key}】預設骨架`);
+}
+function copyCurrentRigProfile() {
+  const key = getActiveRigKey();
+  const txt = `${key}: ` + JSON.stringify(RIG_PROFILES[key]);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製動態骨架資料')).catch(() => prompt('骨架資料：', txt));
+  else prompt('骨架資料：', txt);
 }
 
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
@@ -2262,7 +2408,7 @@ function showIntSubtitle(line, partKey = '') {
   b.innerHTML = `${tag}「${line}」`;
   b.classList.add('show');
   clearTimeout(INT.bubTimer);
-  INT.bubTimer = setTimeout(() => b.classList.remove('show'), 3300);
+  INT.bubTimer = setTimeout(() => b.classList.remove('show'), INTERACT_UNIFIED_MS);
 }
 
 function updateIntTitle() {
@@ -2294,17 +2440,40 @@ function bindVideoChainEvents() {
   if (!vA || !vB) return;
   INT.vidBound = true;
   vB.addEventListener('timeupdate', () => {
-    if (!INT.open || INT.mode !== 'react' || INT.switching) return;
-    if (vB.duration && isFinite(vB.duration) && vB.duration > 0.6 && (vB.duration - vB.currentTime) <= 0.22) returnToBaseVideo();
+    if (!INT.open || INT.mode !== 'react' || INT.switching || INT.vidPaused) return;
+    // 防 iOS 第 2 次播放時誤讀舊結尾時間導致動畫直接跳過
+    if (performance.now() - INT.reactStartTs < 750 || vB.currentTime < 0.45) return;
+    if (vB.duration && isFinite(vB.duration) && vB.duration > 0.7 && (vB.duration - vB.currentTime) <= 0.20) returnToBaseVideo();
   });
-  vB.addEventListener('ended', () => { if (!INT.open || INT.mode !== 'react') return; returnToBaseVideo(); });
+  vB.addEventListener('ended', () => {
+    if (!INT.open || INT.mode !== 'react' || INT.switching) return;
+    if (performance.now() - INT.reactStartTs < 500) return;
+    returnToBaseVideo();
+  });
 }
 
-function waitVideoFirstFrame(v, timeoutMs = 800) {
+function seekVideoToZero(v, timeoutMs = 450) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; v.removeEventListener('seeked', onSeek); resolve(); } };
+    const onSeek = () => { if (v.currentTime < 0.25) finish(); };
+    if (v.currentTime < 0.08) { finish(); return; }
+    v.addEventListener('seeked', onSeek);
+    try { v.currentTime = 0; } catch (e) { finish(); return; }
+    setTimeout(finish, timeoutMs);
+  });
+}
+
+function waitVideoFirstFrame(v, timeoutMs = 800, requireNearStart = false) {
   return new Promise(resolve => {
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
-    const check = () => { if (done) return; if (v.readyState >= 2 && v.currentTime > 0.015) finish(); else requestAnimationFrame(check); };
+    const check = () => {
+      if (done) return;
+      const okTime = requireNearStart ? (v.currentTime > 0.01 && v.currentTime < 0.65) : (v.currentTime > 0.015);
+      if (v.readyState >= 2 && okTime) finish();
+      else requestAnimationFrame(check);
+    };
     requestAnimationFrame(check);
     setTimeout(finish, timeoutMs);
   });
@@ -2314,31 +2483,40 @@ async function enterReactVideo() {
   if (!INT.open || !INT.reactUrl || INT.mode === 'react' || INT.switching) return;
   const [vA, vB] = getIntVideos(); if (!vA || !vB) return;
   INT.switching = true; clearTimeout(INT.fadeTimer); const seq = INT.loadSeq;
-  try { vB.currentTime = 0; } catch (e) {}
+  try { vB.pause(); } catch (e) {}
+  await seekVideoToZero(vB, 450);
+  if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
+  INT.reactStartTs = performance.now();
+  INT.track.hasBase = false;
   try { await vB.play(); } catch (e) {}
-  await waitVideoFirstFrame(vB, 650);
+  await waitVideoFirstFrame(vB, 650, true);
   if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
   vB.classList.add('active'); INT.mode = 'react';
   const stage = document.getElementById('intStage');
   if (stage) { stage.classList.remove('pose-dance'); stage.classList.add('pose-heart'); }
-  INT.fadeTimer = setTimeout(() => { if (seq !== INT.loadSeq) return; if (INT.mode === 'react') { try { vA.pause(); } catch (e) {} } INT.switching = false; }, 200);
+  INT.fadeTimer = setTimeout(() => { if (seq !== INT.loadSeq) return; if (INT.mode === 'react') { try { vA.pause(); } catch (e) {} } INT.switching = false; }, 220);
 }
 
 function returnToBaseVideo() {
   if (!INT.open || INT.mode !== 'react' || INT.switching) return;
   const [vA, vB] = getIntVideos(); if (!vA || !vB) return;
   INT.switching = true; clearTimeout(INT.fadeTimer); const seq = INT.loadSeq;
+  INT.track.hasBase = false;
   vA.play().catch(() => {}); vB.classList.remove('active'); INT.mode = 'base';
   const stage = document.getElementById('intStage');
   if (stage) { stage.classList.remove('pose-heart'); stage.classList.add('pose-dance'); }
-  INT.fadeTimer = setTimeout(() => { if (seq !== INT.loadSeq) return; try { vB.pause(); vB.currentTime = 0; } catch (e) {} INT.switching = false; }, 200);
+  INT.fadeTimer = setTimeout(() => {
+    if (seq !== INT.loadSeq) return;
+    try { vB.pause(); vB.currentTime = 0; } catch (e) {}
+    INT.switching = false;
+  }, 220);
 }
 
 async function initHeroStageVideos(hid) {
   const seq = ++INT.loadSeq;
   clearTimeout(INT.fadeTimer);
   INT.baseUrl = ''; INT.reactUrl = ''; INT.hasVideo = false; INT.mode = 'base'; INT.switching = false; INT.vidPaused = false;
-  INT.staticBackdropDrawn = false;
+  INT.staticBackdropDrawn = false; INT.track.hasBase = false;
   const pb = document.getElementById('intVidPauseBtn'); if (pb) pb.textContent = '⏸ 暫停';
   const [vA, vB] = getIntVideos(), stage = document.getElementById('intStage');
   [vA, vB].forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
@@ -2377,7 +2555,7 @@ async function initHeroStageVideos(hid) {
   if (vA.getAttribute('data-src') !== INT.baseUrl) { vA.setAttribute('data-src', INT.baseUrl); vA.src = INT.baseUrl; vA.load(); }
   try { vA.currentTime = 0; } catch (e) {}
   try { await vA.play(); } catch (e) {}
-  await waitVideoFirstFrame(vA, 850);
+  await waitVideoFirstFrame(vA, 850, false);
   if (!INT.open || seq !== INT.loadSeq) return;
 
   vA.classList.add('active'); INT.hasVideo = true; INT.staticBackdropDrawn = false;
@@ -2405,20 +2583,21 @@ function triggerPartImpulse(part, xRatio, yRatio) {
   const j = INT.j, side = xRatio < 0.5 ? -1 : 1;
   j.pokeX = (xRatio - 0.5) * 2;
   j.pokeY = Math.max(0.12, Math.min(0.88, yRatio));
+  const uniSec = INTERACT_UNIFIED_MS / 1000;
 
   if (part === 'head') {
     j.headNodV += 6.2; j.headTiltV += side * 5.2; j.waistXV += side * 2.4; j.pokeAmpV += 5.5;
-    j.vidScaleV -= 0.14; j.blushTimer = 3.2;
+    j.vidScaleV -= 0.14; j.blushTimer = uniSec;
   } else if (part === 'chest') {
     j.chestBounceV += 9.5; j.headNodV -= 3.2; j.headTiltV -= side * 3.8; j.pokeAmpV += 7.5;
-    j.vidScaleV += 0.18; j.blushTimer = 3.0;
+    j.vidScaleV += 0.18; j.blushTimer = uniSec;
   } else if (part === 'hand') {
     j.waistXV += side * 5.2; j.headTiltV += side * 4.5; j.pokeAmpV += 6.0;
-    j.vidScaleV += 0.10; j.blushTimer = 2.4;
+    j.vidScaleV += 0.10; j.blushTimer = uniSec * 0.85;
   } else if (part === 'wing') {
     j.waistXV -= side * 7.8; j.headTiltV -= side * 5.5; j.pokeAmpV += 6.5; j.vidScaleV += 0.10;
   } else if (part === 'waist') {
-    j.waistXV -= side * 8.6; j.headTiltV += side * 6.2; j.chestBounceV += 4.2; j.pokeAmpV += 7.2; j.blushTimer = 2.0;
+    j.waistXV -= side * 8.6; j.headTiltV += side * 6.2; j.chestBounceV += 4.2; j.pokeAmpV += 7.2; j.blushTimer = uniSec * 0.8;
   } else {
     j.headNodV += 4.8; j.waistXV += side * 3.5; j.pokeAmpV += 5.0;
   }
@@ -2426,7 +2605,7 @@ function triggerPartImpulse(part, xRatio, yRatio) {
 
 function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
   const now = performance.now();
-  if (now - INT.lastTouchMs < 220) return;
+  if (now - INT.lastTouchMs < 240) return;
   INT.lastTouchMs = now;
   initAudio();
 
@@ -2435,7 +2614,17 @@ function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
     return;
   }
 
-  const hid = G.interactHeroId, meta = PART_META[part] || PART_META.waist;
+  const meta = PART_META[part] || PART_META.waist;
+  // 同部位 1.5 秒內連點：只補特效與彈跳，不中斷或跳過進行中的語音與特寫動畫
+  if (part === INT.lastPart && (now - INT.lastPartMs) < 1500) {
+    triggerPartImpulse(part, xRatio, yRatio);
+    spawnIntRipple(tx, ty, meta.color);
+    spawnIntSparks(tx, ty, meta.sparks, 5);
+    return;
+  }
+
+  INT.lastPart = part; INT.lastPartMs = now;
+  const hid = G.interactHeroId;
   addHeroAffection(hid, 1);
   updateIntTitle();
 
@@ -2445,9 +2634,9 @@ function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
 
   const picked = pickPartLine(hid, part);
   showIntSubtitle(picked.line, part);
-  speakHeroLine(hid, picked.line, part, picked.num, picked.skinId);
+  speakHeroLine(hid, picked.line, part, picked.num, picked.skinId, INTERACT_UNIFIED_MS);
 
-  if (INT.hasVideo && part === 'head' && INT.reactUrl && INT.reactUrl !== INT.baseUrl && INT.mode !== 'react') {
+  if (INT.hasVideo && part === 'head' && INT.reactUrl && INT.reactUrl !== INT.baseUrl && INT.mode !== 'react' && !INT.switching) {
     enterReactVideo();
   }
 }
@@ -2469,7 +2658,7 @@ function bindInteractStageEvents() {
     INT.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (INT.pointers.size === 2) {
-      INT.pinching = true; INT.moved = true; INT.dragging = false; INT.dragVertex = null;
+      INT.pinching = true; INT.moved = true; INT.dragging = false; INT.dragJoint = null;
       const m = getPinchMetrics();
       INT.pinchDist = m.dist; INT.pinchMidX = m.midX; INT.pinchMidY = m.midY;
       return;
@@ -2478,19 +2667,21 @@ function bindInteractStageEvents() {
     const rect = stage.getBoundingClientRect();
     const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
 
-    // ✏️ 調線模式：優先偵測是否抓到多邊形白點
+    // ✏️ 調線模式：優先偵測是否抓到骨架關節白點
     if (INT.editMode && G.isAdmin && INT.pointers.size === 1) {
-      const polys = getLivePolygons(rect.width, rect.height, performance.now() / 1000);
-      let best = null, bestD = 20;
-      polys.forEach(poly => {
-        poly.pts.forEach((pt, pi) => {
-          const d = Math.hypot(pt[0] - tx, pt[1] - ty);
-          if (d < bestD) { bestD = d; best = { key: getActivePolyKey(), zi: poly.zi, pi }; }
+      const sk = getLiveSkeleton(rect.width, rect.height, performance.now() / 1000);
+      if (sk) {
+        let bestK = null, bestD = 22;
+        JOINT_KEYS.forEach(k => {
+          const p = sk.pts[k]; if (!p) return;
+          const d = Math.hypot(p[0] - tx, p[1] - ty);
+          if (d < bestD) { bestD = d; bestK = k; }
         });
-      });
-      if (best) {
-        INT.dragVertex = best; INT.moved = true; INT.dragging = false;
-        return;
+        if (bestK) {
+          if (!INT.editPose || INT.editPose.key !== sk.key) INT.editPose = { key: sk.key, j: makePose(sk.pose) };
+          INT.dragJoint = bestK; INT.moved = true; INT.dragging = false;
+          return;
+        }
       }
     }
 
@@ -2508,15 +2699,11 @@ function bindInteractStageEvents() {
     INT.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const rect = stage.getBoundingClientRect();
 
-    // ✏️ 拖曳輪廓白點
-    if (INT.dragVertex && INT.pointers.size === 1) {
+    if (INT.dragJoint && INT.editPose && INT.pointers.size === 1) {
       const mRect = getActiveMediaRect(rect.width, rect.height);
       if (mRect) {
         const np = stageToNormPt(e.clientX - rect.left, e.clientY - rect.top, mRect, rect.width, rect.height);
-        const list = POLY_PROFILES[INT.dragVertex.key];
-        if (list && list[INT.dragVertex.zi] && list[INT.dragVertex.zi].pts[INT.dragVertex.pi]) {
-          list[INT.dragVertex.zi].pts[INT.dragVertex.pi] = np;
-        }
+        INT.editPose.j[INT.dragJoint] = [+np[0].toFixed(3), +np[1].toFixed(3)];
       }
       return;
     }
@@ -2529,7 +2716,7 @@ function bindInteractStageEvents() {
       INT.cam.targetPanX = (INT.cam.targetPanX - relX) * actualRatio + relX + (m.midX - INT.pinchMidX);
       INT.cam.targetPanY = (INT.cam.targetPanY - relY) * actualRatio + relY + (m.midY - INT.pinchMidY);
       INT.cam.targetZoom = newZ;
-      clampCamPan(rect.width, rect.height); updateZoomLabel();
+      clampCamPan(rect.width, rect.height);
       INT.pinchDist = m.dist; INT.pinchMidX = m.midX; INT.pinchMidY = m.midY;
       return;
     }
@@ -2554,7 +2741,7 @@ function bindInteractStageEvents() {
 
   const endPtr = (e) => {
     if (!INT.pointers.delete(e.pointerId)) return;
-    if (INT.dragVertex) { INT.dragVertex = null; return; }
+    if (INT.dragJoint) { INT.dragJoint = null; return; }
     if (INT.pointers.size === 1) {
       const rem = Array.from(INT.pointers.values())[0];
       INT.lastClientX = rem.x; INT.lastClientY = rem.y; INT.dragging = true;
@@ -2573,7 +2760,12 @@ function bindInteractStageEvents() {
   };
   stage.addEventListener('pointerup', endPtr);
   stage.addEventListener('pointercancel', endPtr);
-  stage.addEventListener('wheel', e => { e.preventDefault(); stepInteractZoom(e.deltaY < 0 ? 0.2 : -0.2); }, { passive: false });
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const w = stage.clientWidth || 340, h = stage.clientHeight || 420;
+    INT.cam.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, INT.cam.targetZoom + (e.deltaY < 0 ? 0.2 : -0.2)));
+    clampCamPan(w, h);
+  }, { passive: false });
 }
 
 function drawJointedCharacter(w, h, dpr, sec) {
@@ -2627,45 +2819,57 @@ function drawJointedCharacter(w, h, dpr, sec) {
   cctx.restore();
 }
 
-function drawDebugPolygons(ictx, w, h, sec) {
+function drawDebugSkeleton(ictx, w, h, sec) {
   if (!INT.debugBoxes || !G.isAdmin) return;
-  const polys = getLivePolygons(w, h, sec);
+  const sk = getLiveSkeleton(w, h, sec);
+  if (!sk) return;
+  const et = document.getElementById('intEditTime');
+  if (et && INT.editMode) et.textContent = `進度 ${(sk.tNorm * 100).toFixed(0)}%｜拖白點調骨架`;
+
   ictx.save();
-  ictx.font = '900 10px sans-serif';
+  ictx.lineCap = 'round';
+  ictx.font = '900 9.5px sans-serif';
   ictx.textAlign = 'center';
   ictx.textBaseline = 'middle';
-  for (const poly of polys) {
-    if (!poly.pts.length) continue;
-    const meta = PART_META[poly.part] || { color: '#fde047', short: poly.part };
-    ictx.beginPath();
-    poly.pts.forEach((p, idx) => { if (idx === 0) ictx.moveTo(p[0], p[1]); else ictx.lineTo(p[0], p[1]); });
-    ictx.closePath();
-    ictx.fillStyle = meta.color; ictx.globalAlpha = 0.20; ictx.fill();
-    ictx.strokeStyle = meta.color; ictx.lineWidth = 1.9; ictx.globalAlpha = 0.92; ictx.stroke();
 
-    // 計算多邊形中心點標示部位名稱
-    let cx = 0, cy = 0;
-    poly.pts.forEach(p => { cx += p[0]; cy += p[1]; });
-    cx /= poly.pts.length; cy /= poly.pts.length;
-    ictx.fillStyle = '#090d18'; ictx.globalAlpha = 0.72;
-    ictx.beginPath(); ictx.arc(cx, cy, 9, 0, Math.PI * 2); ictx.fill();
-    ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.98;
-    ictx.fillText(meta.short, cx, cy);
+  // 繪製各骨骼膠囊判定區與人體中心線條
+  for (const b of RIG_BONES) {
+    const pA = sk.pts[b.a], pB = sk.pts[b.b];
+    if (!pA || !pB) continue;
+    const meta = PART_META[b.part] || { color: '#fde047', short: b.part };
+    const rad = Math.max(8, b.r * sk.scaleRef);
+    ictx.strokeStyle = meta.color;
+    ictx.globalAlpha = 0.20;
+    ictx.lineWidth = rad * 2;
+    ictx.beginPath(); ictx.moveTo(pA[0], pA[1]); ictx.lineTo(pB[0], pB[1]); ictx.stroke();
 
-    // ✏️ 調線模式下繪製可拖曳白點
-    if (INT.editMode) {
-      poly.pts.forEach(p => {
-        ictx.beginPath(); ictx.arc(p[0], p[1], 5, 0, Math.PI * 2);
-        ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.95; ictx.fill();
-        ictx.strokeStyle = meta.color; ictx.lineWidth = 2; ictx.stroke();
-      });
-    }
+    ictx.globalAlpha = 0.92;
+    ictx.lineWidth = 2.4;
+    ictx.beginPath(); ictx.moveTo(pA[0], pA[1]); ictx.lineTo(pB[0], pB[1]); ictx.stroke();
   }
+
+  // 繪製 18 個關節點
+  JOINT_KEYS.forEach(k => {
+    const p = sk.pts[k]; if (!p) return;
+    ictx.beginPath(); ictx.arc(p[0], p[1], INT.editMode ? 5.5 : 3.2, 0, Math.PI * 2);
+    ictx.fillStyle = INT.dragJoint === k ? '#fde047' : '#ffffff';
+    ictx.globalAlpha = 0.96; ictx.fill();
+    ictx.strokeStyle = '#090d18'; ictx.lineWidth = 1.6; ictx.stroke();
+  });
+
+  // 標示核心部位短標籤
+  [['head','頭'],['chest','胸'],['waist','腰'],['lHnd','手'],['rHnd','手'],['lKne','腿'],['rKne','腿']].forEach(([k, lbl]) => {
+    const p = sk.pts[k]; if (!p) return;
+    ictx.fillStyle = '#090d18'; ictx.globalAlpha = 0.72;
+    ictx.beginPath(); ictx.arc(p[0], p[1] - 11, 8, 0, Math.PI * 2); ictx.fill();
+    ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.98;
+    ictx.fillText(lbl, p[0], p[1] - 11);
+  });
   ictx.restore();
 }
 
 function drawInteractFxLoop(ts) {
-  if (!INT.open) return;
+  if (!INT.open || INT.bgPaused) return;
   INT.rafId = requestAnimationFrame(drawInteractFxLoop);
   const cvs = document.getElementById('intFxCanvas'), stage = document.getElementById('intStage');
   if (!cvs || !stage) return;
@@ -2674,6 +2878,10 @@ function drawInteractFxLoop(ts) {
   INT.lastTs = ts;
   const sec = ts / 1000;
   const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  sampleVideoMotionTrack(ts);
+  INT.track.smDx = damp(INT.track.smDx, INT.track.dx, 7, dt);
+  INT.track.smDy = damp(INT.track.smDy, INT.track.dy, 7, dt);
 
   const c = INT.cam;
   c.zoom = damp(c.zoom, c.targetZoom, 18, dt);
@@ -2712,7 +2920,7 @@ function drawInteractFxLoop(ts) {
   ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ictx.clearRect(0, 0, w, h);
 
-  drawDebugPolygons(ictx, w, h, sec);
+  drawDebugSkeleton(ictx, w, h, sec);
 
   INT.swingVel *= 0.90;
 
@@ -2768,8 +2976,51 @@ function drawInteractFxLoop(ts) {
   });
 }
 
+// 背景暫停（保留互動室開啟與畫面，絕不銷毀狀態造成回來變空白）
+function pauseInteractForBg() {
+  if (!INT.open) return;
+  INT.bgPaused = true;
+  if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
+  getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} } });
+}
+
+// 切回 App / 縮小恢復時自動續播與還原角色畫面
+function resumeInteractFromBg() {
+  const modal = document.getElementById('interactModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  INT.open = true;
+  INT.bgPaused = false;
+  INT.lastTs = 0;
+  INT.switching = false;
+  INT.staticBackdropDrawn = false;
+
+  if (INT.hasVideo && INT.baseUrl) {
+    const [vA, vB] = getIntVideos();
+    const activeV = (INT.mode === 'react' && vB && INT.reactUrl) ? vB : vA;
+    if (activeV) {
+      if (INT.mode === 'react') {
+        if (vA) vA.classList.add('active');
+        if (vB) vB.classList.add('active');
+      } else {
+        if (vB) vB.classList.remove('active');
+        if (vA) vA.classList.add('active');
+      }
+      if (activeV.readyState < 2) {
+        initHeroStageVideos(G.interactHeroId);
+      } else if (!INT.vidPaused) {
+        activeV.play().catch(() => { initHeroStageVideos(G.interactHeroId); });
+      }
+    }
+  } else if (G.interactHeroId) {
+    loadImg(getHeroVisualUrl(G.interactHeroId));
+    initHeroStageVideos(G.interactHeroId);
+  }
+  if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
+}
+
 function stopInteractAnim() {
-  INT.open = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0; INT.editMode = false; INT.dragVertex = null;
+  INT.open = false; INT.bgPaused = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0;
+  INT.editMode = false; INT.dragJoint = null; INT.editPose = null; INT.lastPart = '';
   clearTimeout(INT.bubTimer); clearTimeout(INT.fadeTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
@@ -2786,16 +3037,20 @@ function openInteractModal(heroId) {
   const dbg = document.getElementById('intDebugBtn'), ed = document.getElementById('intEditBtn');
   if (dbg) dbg.style.display = G.isAdmin ? 'inline-block' : 'none';
   if (ed) ed.style.display = G.isAdmin ? 'inline-block' : 'none';
-  INT.editMode = false; updateDebugButtonsUI();
+  INT.editMode = false; INT.editPose = null; updateDebugButtonsUI();
   bindInteractStageEvents(); bindVideoChainEvents();
-  INT.open = true; INT.propOn = false; INT.lastTs = 0; INT.staticBackdropDrawn = false;
-  INT.trails.length = 0; INT.sparks.length = 0; INT.ripples.length = 0;
+  INT.open = true; INT.bgPaused = false; INT.propOn = false; INT.lastTs = 0; INT.staticBackdropDrawn = false;
+  INT.trails.length = 0; INT.sparks.length = 0; INT.ripples.length = 0; INT.lastPart = '';
   resetJointState();
   renderInteractRoom();
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 
-function selectInteractHero(hid) { G.interactHeroId = hid; INT.staticBackdropDrawn = false; resetJointState(); renderInteractRoom(); }
+function selectInteractHero(hid) {
+  G.interactHeroId = hid; INT.open = true; INT.bgPaused = false; INT.staticBackdropDrawn = false;
+  INT.lastPart = ''; resetJointState(); renderInteractRoom();
+  if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
+}
 
 function renderInteractSkinBar(hid) {
   const bar = document.getElementById('intSkinBar'); if (!bar) return;
@@ -2821,11 +3076,12 @@ function selectInteractSkin(hid, skinId) {
   }
   G.data.equippedSkins[hid] = skinId || '';
   G.dirty = true; G.lastHeroKeyUi = '';
-  INT.staticBackdropDrawn = false;
+  INT.open = true; INT.bgPaused = false; INT.staticBackdropDrawn = false; INT.lastPart = '';
   resetJointState();
   playSfx('equip');
   renderAllUI(false);
   renderInteractRoom();
+  if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
   const sk = skinId ? getSkinInfo(skinId) : null;
   showToast(sk ? `👗 已換裝【${sk.name}】！` : '⚔️ 已切換回原版造型！');
   syncCloud(false);
@@ -2851,7 +3107,7 @@ function renderInteractRoom() {
   updateInteractControls();
   const greet = (sk && sk.idle) || vp.idle;
   showIntSubtitle(greet);
-  speakHeroLine(hid, greet, 'idle', 0, sid);
+  speakHeroLine(hid, greet, 'idle', 0, sid, INTERACT_UNIFIED_MS);
   initHeroStageVideos(hid);
 }
 
@@ -3076,11 +3332,11 @@ function triggerSkillCutin(hero, skill) {
   wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
   if (AUDIO.ultVoice && DIAG.mp3VoiceReady && Date.now() - G.lastUltVoiceMs > 12000) {
     G.lastUltVoiceMs = Date.now();
-    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult', 0, getEquippedSkinId(hero.id));
+    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult', 0, getEquippedSkinId(hero.id), INTERACT_UNIFIED_MS);
   }
 }
 
-// ================= 7. V6.6 俐落正規橫向 2D 戰鬥引擎 =================
+// ================= 7. V6.7 俐落正規橫向 2D 戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -4012,7 +4268,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v66', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v67', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -4038,20 +4294,20 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 30s 快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '多邊形輪廓與時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜短片:${DIAG.mp4Ready ? '多邊形雙腿分離＋拖點調線' : '32層切片＋多邊形輪廓'}` },
-    { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '單軌語音鎖 MP3' : '靜音柔鈴'}` },
+    { name: '動態骨架與時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜短片:${DIAG.mp4Ready ? '15關節動態骨架＋背景續播' : '32層切片＋動態骨架'}` },
+    { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '統一 3.5s 平滑淡出' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
   let score = 100; checks.forEach(c => { if (c.status === 'err') score -= 22; else if (c.status === 'warn') score -= 6; }); score = Math.max(10, score);
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.6</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.7</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V6.6 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V6.7 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
@@ -4356,7 +4612,7 @@ async function triggerSlashReveal(hero) {
   if (art) { art.src = HERO_IMG_MAP[hero.id] || ''; art.style.display = 'block'; }
   document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
   ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play'); playSfx('legend');
-  if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult', 0);
+  if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult', 0, '', INTERACT_UNIFIED_MS);
   await new Promise(r => setTimeout(r, 680));
 }
 async function doGacha(count) {
@@ -4398,7 +4654,7 @@ async function doGacha(count) {
     });
     const bestRank = bestHero ? RARITY[bestHero.r].rank : 1;
     playSfx(bestRank >= 4 ? 'legend' : bestRank === 3 ? 'lvup' : 'flip');
-    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult', 0); }
+    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult', 0, '', INTERACT_UNIFIED_MS); }
   } else {
     for (let i = 0; i < results.length; i++) {
       const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
@@ -4596,7 +4852,7 @@ function gmRenderBroadList() { document.getElementById('gmBroadList').innerHTML 
 async function gmDeleteBroadcast(index) { const res = await callApi('gmDeleteBroadcast', { pin: G.gmPin, index }); if (res && res.ok) { G.gmBroadcasts = res.broadcasts || []; updateTicker(G.gmBroadcasts); gmRenderBroadList(); showToast(res.msg); } }
 async function gmClearWorldChat() { if (!confirm('確定清空世界聊天室所有訊息？')) return; const res = await callApi('gmClearChat', { pin: G.gmPin }); showToast(res ? (res.msg || res.error) : '❌ 失敗'); }
 
-// ================= 17. 雲端同步與啟動 =================
+// ================= 17. 雲端同步、切換 App 背景續播防消失與啟動 =================
 function backupLocalState() {
   if (!UID || !G.data) return;
   try { localStorage.setItem('valk_bk_' + UID, JSON.stringify({ ts: Date.now(), lv: G.data.lv, kills: G.data.kills, stage: G.data.stage, gold: G.data.gold, diamonds: G.data.diamonds })); } catch (e) {}
@@ -4625,9 +4881,27 @@ async function syncCloud(showMsg) {
   if (showMsg) showToast('☁️ 進度已同步至雲端！');
 }
 
+// 切換 App / 縮小 LINE 視窗時只暫停不銷毀互動室，切回前景自動續播還原角色
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { stopBgm(); stopHeroVoice(); stopInteractAnim(); backupLocalState(); if (G.dirty) syncCloud(false); }
-  else if (AUDIO.bgmOn && (audioCtx || bgmAudioEl)) { if (audioCtx) audioCtx.resume(); startBgm(); }
+  if (document.visibilityState === 'hidden') {
+    stopBgm();
+    stopHeroVoice();
+    pauseInteractForBg();
+    backupLocalState();
+    if (G.dirty) syncCloud(false);
+  } else {
+    if (AUDIO.bgmOn && (audioCtx || bgmAudioEl)) {
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      startBgm();
+    }
+    resumeInteractFromBg();
+  }
+});
+window.addEventListener('pageshow', () => {
+  if (document.visibilityState === 'visible') resumeInteractFromBg();
+});
+window.addEventListener('focus', () => {
+  if (document.visibilityState === 'visible') resumeInteractFromBg();
 });
 document.addEventListener('pointerdown', () => { initAudio(); }, { once: true });
 
