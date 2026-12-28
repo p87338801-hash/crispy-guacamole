@@ -32,7 +32,7 @@
       "heroId": "H10",
       "name": "緋紅龍女帝・學院 JK 裙・黑絲",
       "priority": "P0",
-      "fish_reference_id": "REPLACE_WITH_H10_JK_REF_ID",
+      "fish_reference_id": "7949631074f94935b9ee555e624af78a",
       "image": { "file": "skins/H10_jk.png", "fallback": ["skins/H10_jk.jpg", "skins/H10_jk.webp"], "status": "todo" },
       "videos": [
         { "kind": "idle",  "raw": "assets_raw/video/H10_jk_idle.mp4",  "file": "video/H10_jk_idle.mp4",  "status": "todo" },
@@ -68,7 +68,7 @@
       "heroId": "H10",
       "name": "緋紅龍女帝・盛夏緋紅泳裝",
       "priority": "P0",
-      "fish_reference_id": "REPLACE_WITH_H10_SWIM_REF_ID",
+      "fish_reference_id": "7949631074f94935b9ee555e624af78a",
       "image": { "file": "skins/H10_swim.png", "fallback": ["skins/H10_swim.jpg", "skins/H10_swim.webp"], "status": "todo" },
       "videos": [
         { "kind": "idle",  "raw": "assets_raw/video/H10_swim_idle.mp4",  "file": "video/H10_swim_idle.mp4",  "status": "todo" },
@@ -107,7 +107,7 @@
       "rarity": "N",
       "voice_style": "甜美少女",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H1_REF_ID",
+      "fish_reference_id": "94273cc5370c4846a393c3726fbe5c0a",
       "videos": [],
       "sprites": ["sprites/H1_idle.png", "sprites/H1_run.png", "sprites/H1_attack.png"],
       "voices": [
@@ -341,7 +341,7 @@
       "rarity": "UR",
       "voice_style": "華麗龍帝",
       "priority": "P0",
-      "fish_reference_id": "REPLACE_WITH_H10_REF_ID",
+      "fish_reference_id": "7949631074f94935b9ee555e624af78a",
       "videos": [
         { "kind": "idle",  "raw": "assets_raw/video/H10_idle.mp4",  "file": "video/H10_idle.mp4",  "status": "todo" },
         { "kind": "dance", "raw": "assets_raw/video/H10_dance.mp4", "file": "video/H10_dance.mp4", "status": "todo" },
