@@ -133,7 +133,7 @@
       "rarity": "N",
       "voice_style": "活潑元氣",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H2_REF_ID",
+      "fish_reference_id": "823cf4925ca14e51a7d55901511d3349",
       "videos": [],
       "sprites": ["sprites/H2_idle.png", "sprites/H2_run.png", "sprites/H2_attack.png"],
       "voices": [
@@ -159,7 +159,7 @@
       "rarity": "R",
       "voice_style": "清冷冰霜",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H3_REF_ID",
+      "fish_reference_id": "a6aa51db94ea447cbf895062f0f84b82",
       "videos": [],
       "sprites": ["sprites/H3_idle.png", "sprites/H3_run.png", "sprites/H3_attack.png"],
       "voices": [
@@ -185,7 +185,7 @@
       "rarity": "R",
       "voice_style": "靈動影忍",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H4_REF_ID",
+      "fish_reference_id": "23e171c3bbaa4642badf9c98ca31835c",
       "videos": [],
       "sprites": ["sprites/H4_idle.png", "sprites/H4_run.png", "sprites/H4_attack.png"],
       "voices": [
@@ -211,7 +211,7 @@
       "rarity": "SR",
       "voice_style": "魅惑紫電",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H5_REF_ID",
+      "fish_reference_id": "0c50b7d240734976be2addc927639f6c",
       "videos": [],
       "sprites": ["sprites/H5_idle.png", "sprites/H5_run.png", "sprites/H5_attack.png"],
       "voices": [
@@ -237,7 +237,7 @@
       "rarity": "SR",
       "voice_style": "溫柔聖潔",
       "priority": "P2",
-      "fish_reference_id": "REPLACE_WITH_H6_REF_ID",
+      "fish_reference_id": "9f04aa1c1c324905bd31fb93711df970",
       "videos": [],
       "sprites": ["sprites/H6_idle.png", "sprites/H6_run.png", "sprites/H6_attack.png"],
       "voices": [
@@ -263,7 +263,7 @@
       "rarity": "SSR",
       "voice_style": "傲嬌炎姬",
       "priority": "P1",
-      "fish_reference_id": "REPLACE_WITH_H7_REF_ID",
+      "fish_reference_id": "91098024500f49119c3e6c780fc7a6a9",
       "videos": [],
       "sprites": ["sprites/H7_idle.png", "sprites/H7_run.png", "sprites/H7_attack.png"],
       "voices": [
@@ -289,7 +289,7 @@
       "rarity": "SSR",
       "voice_style": "英氣戰神",
       "priority": "P1",
-      "fish_reference_id": "REPLACE_WITH_H8_REF_ID",
+      "fish_reference_id": "7211aa93cb4b449b9167edb075829fc8",
       "videos": [],
       "sprites": ["sprites/H8_idle.png", "sprites/H8_run.png", "sprites/H8_attack.png"],
       "voices": [
@@ -315,7 +315,7 @@
       "rarity": "UR",
       "voice_style": "慵懶血皇",
       "priority": "P1",
-      "fish_reference_id": "REPLACE_WITH_H9_REF_ID",
+      "fish_reference_id": "4f41b6383e7f4ecab69e6c6d844f4157",
       "videos": [],
       "sprites": ["sprites/H9_idle.png", "sprites/H9_run.png", "sprites/H9_attack.png"],
       "voices": [
