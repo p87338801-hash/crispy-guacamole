@@ -3,6 +3,14 @@ name: 🎬 女武神影音素材一鍵流水線
 on:
   workflow_dispatch:
     inputs:
+      fetch_url:
+        description: '🌐 貼上單一圖片/影片網址自動抓取（可留空，支援 Google Drive 公開連結）'
+        type: string
+        default: ''
+      fetch_save_as:
+        description: '📁 網址存檔路徑（例：bg/lobby.jpg、skins/H10_jk.png、video/H10_idle.mp4）'
+        type: string
+        default: ''
       priority:
         description: '執行批次範圍（建議先跑 P0 主打造型）'
         type: choice
@@ -62,7 +70,16 @@ jobs:
         if: ${{ inputs.run_voice && !inputs.dry_run }}
         run: npm install --no-save fish-audio
 
-      - name: 5. 執行素材流水線與發佈前健檢
+      - name: 5. 依網址自動抓取素材（單筆輸入與 url_assets.json）
+        env:
+          FETCH_URL: ${{ inputs.fetch_url }}
+          FETCH_SAVE_AS: ${{ inputs.fetch_save_as }}
+          FORCE_REGEN: ${{ inputs.force_regen }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node tools/fetch-urls.mjs
+
+      - name: 6. 執行素材流水線與發佈前健檢
+        if: ${{ inputs.run_voice || inputs.run_video || inputs.dry_run }}
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_MODEL: ${{ inputs.fish_model }}
@@ -74,36 +91,42 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: node tools/pipeline.mjs
 
-      - name: 6. 自動將新素材與快取存回倉庫
+      - name: 7. 自動將新素材與快取存回倉庫
         if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           cp tools/.asset_cache.json /tmp/local_cache.json 2>/dev/null || true
-          rm -f tools/.asset_cache.json
-          git checkout HEAD -- tools/.asset_cache.json 2>/dev/null || true
+          cp tools/.url_cache.json /tmp/local_url_cache.json 2>/dev/null || true
+          rm -f tools/.asset_cache.json tools/.url_cache.json
+          git checkout HEAD -- tools/.asset_cache.json tools/.url_cache.json 2>/dev/null || true
 
           git pull --rebase --autostash origin main
 
           node -e '
             const fs = require("fs");
-            const read = p => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return { voices: {}, videos: {} }; } };
-            const remote = read("tools/.asset_cache.json");
-            const local = read("/tmp/local_cache.json");
-            const merged = {
-              voices: { ...(remote.voices || {}), ...(local.voices || {}) },
-              videos: { ...(remote.videos || {}), ...(local.videos || {}) }
-            };
+            const read = (p, fb) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return fb; } };
+            const rA = read("tools/.asset_cache.json", { voices: {}, videos: {} });
+            const lA = read("/tmp/local_cache.json", { voices: {}, videos: {} });
             fs.mkdirSync("tools", { recursive: true });
-            fs.writeFileSync("tools/.asset_cache.json", JSON.stringify(merged, null, 2) + "\n");
+            fs.writeFileSync("tools/.asset_cache.json", JSON.stringify({
+              voices: { ...(rA.voices || {}), ...(lA.voices || {}) },
+              videos: { ...(rA.videos || {}), ...(lA.videos || {}) }
+            }, null, 2) + "\n");
+            const rU = read("tools/.url_cache.json", {});
+            const lU = read("/tmp/local_url_cache.json", {});
+            const mergedU = { ...rU, ...lU };
+            if (Object.keys(mergedU).length > 0) {
+              fs.writeFileSync("tools/.url_cache.json", JSON.stringify(mergedU, null, 2) + "\n");
+            }
           '
 
-          git add audio/voice video skins tools/.asset_cache.json 2>/dev/null || true
+          git add audio/voice video skins bg cg sprites assets_raw/video tools/.asset_cache.json tools/.url_cache.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "✅ 本次無新增或異動素材，不需 Commit。"
           else
-            git commit -m "chore(assets): 自動產出與規格化影音素材 (${{ inputs.target_id || inputs.priority }})"
+            git commit -m "chore(assets): 自動抓取與規格化影音素材 (${{ inputs.fetch_save_as || inputs.target_id || inputs.priority }})"
             git push origin main
             echo "🎉 已自動推送上線，約 1 分鐘後 GitHub Pages 生效！"
           fi
