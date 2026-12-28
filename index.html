@@ -186,7 +186,7 @@
     @keyframes sheetUp { from{transform:translateY(20px);opacity:0.5} to{transform:translateY(0);opacity:1} }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 6px; }
     .sheet-title { font-size: 15px; font-weight: 900; color: #fef08a; }
-    .close-btn { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 5px 11px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
+    .close-btn { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 5px 11px; font-weight: 800; font-size: 11.5px; cursor: pointer; flex-shrink: 0; }
 
     .tab-bar { display: flex; gap: 4px; margin-bottom: 9px; }
     .tab-btn { flex: 1; background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 9px; padding: 7px 2px; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
@@ -205,7 +205,21 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V6.7+ 滿版互動舞台（2D 關節骨定追蹤 ＋ 無縮放鈕 ＋ 縮小續播不消失） */
+    /* 商業級流光骨架屏 */
+    .skel-wrap { display: flex; flex-direction: column; gap: 7px; padding: 4px 0; }
+    .skel-card {
+      height: 54px; border-radius: 11px; border: 1px solid rgba(148,163,184,0.16);
+      background: linear-gradient(90deg, rgba(30,41,59,0.85) 25%, rgba(51,65,85,0.95) 50%, rgba(30,41,59,0.85) 75%);
+      background-size: 220% 100%; animation: skelShimmer 1.25s infinite linear;
+    }
+    @keyframes skelShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* GM 預設序號按鈕與選單防截斷 */
+    #gmPresetRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    #gmPresetRow .chip-btn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 4px; }
+    .pack-edit-card select.f-input { text-overflow: ellipsis; }
+
+    /* 💖 V7.0 滿版互動舞台（2D 關節骨定追蹤 ＋ 無縮放鈕 ＋ 縮小續播不消失） */
     .int-stage {
       position: relative; height: 61vh; min-height: 380px; max-height: 515px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 7px;
@@ -218,30 +232,20 @@
     .int-aura { position: absolute; width: 260px; height: 260px; border-radius: 50%; bottom: 24px; background: radial-gradient(circle, rgba(244,114,182,0.45), transparent 70%); animation: intAuraPulse 2.6s ease-in-out infinite; pointer-events: none; z-index: 1; }
     @keyframes intAuraPulse { 0%,100%{transform:scale(0.92);opacity:0.6} 50%{transform:scale(1.12);opacity:0.95} }
 
-    .int-zoom-layer {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      transform-origin: 50% 50%; will-change: transform;
-    }
+    .int-zoom-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
     canvas#intCharCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-    .int-vid-rig {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      transform-origin: 50% 60%; will-change: transform;
-    }
+    .int-vid-rig { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 50% 60%; will-change: transform; }
     .int-video {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover; object-position: center 48%;
       transform: scale(1.03); transform-origin: 50% 50%;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.18s ease;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
     }
     #intVideoA { z-index: 2; }
     #intVideoB { z-index: 3; }
     .int-video.active { opacity: 1; }
 
-    .int-vignette {
-      position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      background: linear-gradient(180deg, rgba(7,10,18,0.08) 0%, transparent 16%, transparent 84%, rgba(7,10,18,0.68) 100%);
-    }
+    .int-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(180deg, rgba(7,10,18,0.08) 0%, transparent 16%, transparent 84%, rgba(7,10,18,0.68) 100%); }
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
     .int-skin-badge {
@@ -256,10 +260,7 @@
       border: 1px solid #34d399; border-radius: 10px; padding: 5px 6px;
     }
     .int-edit-bar.show { display: flex; align-items: center; }
-    .int-edit-chip {
-      background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px;
-      padding: 3px 6px; font-size: 9.5px; font-weight: 900; cursor: pointer;
-    }
+    .int-edit-chip { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px; padding: 3px 6px; font-size: 9.5px; font-weight: 900; cursor: pointer; }
     .int-edit-chip.key { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
     .int-edit-chip.save { background: #059669; border-color: #6ee7b7; color: #fff; }
     .int-edit-chip.warn { background: #991b1b; border-color: #fca5a5; color: #fff; }
@@ -271,32 +272,18 @@
       text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.24s, transform 0.24s;
     }
     .int-bubble.show { opacity: 1; transform: translateY(0); }
-    .int-part-tag {
-      display: inline-block; background: rgba(244, 114, 182, 0.28); border: 1px solid rgba(244, 114, 182, 0.7);
-      color: #fbcfe8; font-size: 9.5px; font-weight: 900; padding: 0 5px; border-radius: 5px;
-      margin-right: 5px; vertical-align: middle;
-    }
+    .int-part-tag { display: inline-block; background: rgba(244, 114, 182, 0.28); border: 1px solid rgba(244, 114, 182, 0.7); color: #fbcfe8; font-size: 9.5px; font-weight: 900; padding: 0 5px; border-radius: 5px; margin-right: 5px; vertical-align: middle; }
 
     .int-prop-ctrls { position: absolute; top: 10px; right: 10px; z-index: 7; display: none; gap: 5px; }
     .int-prop-ctrls.show { display: flex; }
-    .int-color-btn {
-      background: rgba(15, 23, 42, 0.84); border: 1.5px solid #f472b6; color: #fff;
-      font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 99px; cursor: pointer;
-    }
+    .int-color-btn { background: rgba(15, 23, 42, 0.84); border: 1.5px solid #f472b6; color: #fff; font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 99px; cursor: pointer; }
 
-    .int-debug-btn {
-      display: none; background: #1e293b; border: 1px solid #475569; color: #94a3b8;
-      border-radius: 8px; padding: 5px 7px; font-weight: 900; font-size: 10px; cursor: pointer;
-    }
+    .int-debug-btn { display: none; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 8px; padding: 5px 7px; font-weight: 900; font-size: 10px; cursor: pointer; flex-shrink: 0; }
     .int-debug-btn.on { background: #065f46; border-color: #34d399; color: #a7f3d0; }
     .int-debug-btn.edit-on { background: #9d174d; border-color: #f472b6; color: #fbcfe8; }
 
     .int-skin-bar { display: none; gap: 5px; margin-bottom: 7px; overflow-x: auto; padding-bottom: 1px; }
-    .int-skin-chip {
-      flex: 1; min-width: 82px; background: rgba(15, 23, 42, 0.9); border: 1.5px solid #475569; color: #cbd5e1;
-      border-radius: 9px; padding: 5px 7px; font-size: 10.5px; font-weight: 900; cursor: pointer;
-      white-space: nowrap; text-align: center;
-    }
+    .int-skin-chip { flex: 1; min-width: 82px; background: rgba(15, 23, 42, 0.9); border: 1.5px solid #475569; color: #cbd5e1; border-radius: 9px; padding: 5px 7px; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; text-align: center; }
     .int-skin-chip.active { background: linear-gradient(135deg, #db2777, #7e22ce); border-color: #fde047; color: #fff; }
     .int-skin-chip.locked { border-style: dashed; border-color: #64748b; color: #94a3b8; }
 
@@ -304,10 +291,7 @@
     .int-mini { width: 42px; height: 42px; border-radius: 10px; border: 2px solid #475569; background: #0f172a; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.6; }
     .int-mini.active { border-color: #fde047; opacity: 1; }
 
-    .skin-tag-pill {
-      display: inline-block; background: linear-gradient(90deg, #9333ea, #ec4899); color: #fff;
-      font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle;
-    }
+    .skin-tag-pill { display: inline-block; background: linear-gradient(90deg, #9333ea, #ec4899); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
 
     /* 🏆 前三名頒獎台 */
     .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin-bottom: 10px; padding-top: 8px; }
@@ -609,7 +593,7 @@
         <button class="chip-btn" id="btnPvpSrv" onclick="loadPvpArena('server', false)">🏠 本服匹配</button>
         <button class="close-btn" onclick="loadPvpArena(G.pvpScope, true)">🔄 換一批</button>
       </div>
-      <div id="pvpOppList"><div style="text-align:center;padding:20px;color:#94a3b8;">⏳ 正在配對對手...</div></div>
+      <div id="pvpOppList"><div class="skel-wrap"><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
     </div>
     <div id="pvpLogPane" style="display:none;"></div>
   </div>
@@ -672,12 +656,12 @@
   </div>
 </div>
 
-<!-- 💖 V6.7+ 滿版觸控互動室（2D 模擬關節骨定追蹤 ＋ 無縮放鈕 ＋ 統一 3.5s 語音 ＋ 縮小不消失） -->
+<!-- 💖 V7.0 滿版觸控互動室（2D 關節骨定追蹤 ＋ 無縮放鈕 ＋ 統一 3.5s 語音 ＋ 縮小不消失） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
       <span class="sheet-title" id="intTitle">💖 女武神互動</span>
-      <div style="display:flex;gap:4px;align-items:center;">
+      <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
         <button class="int-debug-btn" id="intDebugBtn" onclick="toggleHitboxDebug()">🎯 骨架</button>
         <button class="int-debug-btn" id="intEditBtn" onclick="toggleHitboxEdit()">✏️ 調線</button>
         <button class="close-btn" onclick="closeModals()">關閉</button>
@@ -775,7 +759,7 @@
     </div>
     <div id="rankHideBox"></div>
     <div id="rankPodium"></div>
-    <div id="rankBody"><div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在讀取最新榮耀榜...</div></div>
+    <div id="rankBody"><div class="skel-wrap"><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
   </div>
 </div>
 
@@ -784,7 +768,7 @@
   <div class="sheet"><div class="sheet-head"><span class="sheet-title">🌐 區服選擇（保留角色資料）</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="serverListBody"></div></div>
 </div>
 <div class="modal" id="guildModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet"><div class="sheet-head"><span class="sheet-title">🛡️ 女武神公會大廳</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="guildBody"><div style="text-align:center;padding:20px;color:#94a3b8;">⏳ 載入公會資料中...</div></div></div>
+  <div class="sheet"><div class="sheet-head"><span class="sheet-title">🛡️ 女武神公會大廳</span><button class="close-btn" onclick="closeModals()">關閉</button></div><div id="guildBody"><div class="skel-wrap"><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div></div>
 </div>
 <div class="modal" id="chatModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
@@ -1113,7 +1097,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v67'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v70'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1280,6 +1264,9 @@ function getHeroVisualUrl(hid, explicitSkinId) {
   if (sid && SKIN_RESOLVED_IMG[sid]) return SKIN_RESOLVED_IMG[sid];
   return HERO_IMG_MAP[hid] || '';
 }
+function getBattleSpriteUrl(hid) {
+  return HERO_IMG_MAP[hid] || '';
+}
 async function detectSkinAssets() {
   for (const sk of SKINS) {
     for (const p of (sk.imgPaths || [])) {
@@ -1436,116 +1423,16 @@ const PART_META = {
 };
 
 const HERO_VOICES = {
-  H1: {
-    tag:'甜美少女', note:659, idle:'指揮官早安！今天的訓練和互動我都準備好了！', ult:'旋風斬！請見證我的成長吧！',
-    parts: {
-      head:  ['咦？突然摸人家的頭會害羞啦…不過好喜歡！', '指揮官的掌心好溫暖，再多摸兩下也可以喔～'],
-      chest: ['哇啊！別突然戳胸甲啦，心跳聲會被你聽見的！', '這顆只給指揮官的心意，收到了嗎？'],
-      hand:  ['想牽我的手嗎？好呀，一起去下個戰場吧！', '拉勾勾！今天也要並肩作戰喔！'],
-      wing:  ['這把見習劍我每天都擦得很亮，隨時能保護你！', '輕輕碰劍柄就好，劍刃很鋒利小心別割到手喔！'],
-      waist: ['呀！腰側很怕癢啦指揮官，別逗人家了～', '腰帶沒歪掉吧？謝謝指揮官幫我留意！'],
-      legs:  ['長靴綁帶沒鬆掉吧？今天也要輕快地奔跑！', '嘿嘿，我的腳步跟之前比起來是不是穩重多了？']
-    }
-  },
-  H2: {
-    tag:'活潑元氣', note:587, idle:'嘿嘿！別發呆啦指揮官，快來找我玩嘛！', ult:'烈焰火浪！燃盡一切吧！',
-    parts: {
-      head:  ['哇啊頭髮會亂掉啦！…好吧，看在是指揮官的份上！', '嘿嘿，被你摸頭就覺得幹勁瞬間爆表了！'],
-      chest: ['喂喂！手往哪裡擺呢！小心我臉紅給你看喔！', '感受到我胸口燃燒的熱血了嗎？這份熱情只給你！'],
-      hand:  ['來擊掌吧！今天我們也是默契滿分！', '抓住你的手就不放開囉，跟我一起衝鋒吧！'],
-      wing:  ['烈焰武器燙燙的喔，不過對指揮官我會收好火候！', '想試揮看看嗎？我從背後握著你的手教你！'],
-      waist: ['哈哈好癢好癢！指揮官居然偷襲人家腰間！', '別戳我腰啦，小心我把你抱起來轉圈圈喔！'],
-      legs:  ['這雙戰靴踩起來超有爆發力，隨時可以衝鋒！', '蹲下來幫我檢查護膝嗎？指揮官真貼心！']
-    }
-  },
-  H3: {
-    tag:'清冷冰霜', note:523, idle:'指揮官，難得休戰片刻，要我陪你靜一靜嗎？', ult:'蒼藍劍氣，凍結萬物！',
-    parts: {
-      head:  ['…你的手心意外地溫暖。別把我的頭髮弄亂了。', '只有指揮官被允許這樣碰我的頭…僅此一次。'],
-      chest: ['冰霜也會為你融化…別靠這麼近，會失禮的。', '心率稍微加快了…指揮官，你在考驗我的定力嗎？'],
-      hand:  ['若是想牽手，直接說一聲便好。', '我的指尖有點涼，不介意的話借你握一會兒。'],
-      wing:  ['這柄冰劍只斬魔物，絕不傷你分毫。', '披風上的寒氣會冷嗎？需要我替你披上嗎？'],
-      waist: ['別突然扶我的腰…我站得很穩。', '腰間佩飾是冰晶雕成的，小心別劃傷手。'],
-      legs:  ['冰晶戰靴讓我在雪地也不會打滑，不用擔心。', '視線請往上移一點，指揮官。']
-    }
-  },
-  H4: {
-    tag:'靈動影忍', note:740, idle:'咻！我在你眼前喔，有沒有被嚇到呀？', ult:'瞬步影斬！一閃定勝負！',
-    parts: {
-      head:  ['嗚哇！摸到頭就沒辦法用隱身術了啦！', '嗯～被指揮官稱讚的話，比任務獎金還開心！'],
-      chest: ['忍法・心動警報！指揮官的手太犯規了喔！', '心臟撲通撲通跳個不停，這可不在忍術講義裡！'],
-      hand:  ['咻的一聲反握住你的手了！想偷襲我沒那麼容易！', '牽手的時候我就不會瞬間消失啦，放心吧！'],
-      wing:  ['暗器跟苦無都收好了，不會傷到指揮官的！', '圍巾飄起來很帥吧？這是影忍的招牌！'],
-      waist: ['腰帶上的忍具袋不能亂翻喔，裡面藏著給你的驚喜！', '呀！腰側是影忍的弱點啦，不許戳！'],
-      legs:  ['我的輕功可是全隊第一，落地完全沒聲音！', '腿上的綁帶很緊實，隨時能陪你飛簷走壁！']
-    }
-  },
-  H5: {
-    tag:'魅惑紫電', note:622, idle:'呵呵，指揮官今晚想怎麼與我獨處呢？', ult:'紫電狂舞，貫穿黑夜！',
-    parts: {
-      head:  ['哎呀，指揮官摸頭的手勢好溫柔，會讓我上癮呢…', '再這樣寵我，我可就不想回到冷冰冰的戰場囉。'],
-      chest: ['呵呵，指揮官的手好大膽呢…小心被電流電麻喔～', '這份心意只留給你，敢不敢再靠近一點確認？'],
-      hand:  ['指尖相觸的酥麻感…指揮官也感受到了吧？', '牽起我的手，讓我帶你看看夜色裡的雷光。'],
-      wing:  ['紫電雙刃感應到你的靠近，也跟著興奮起來了。', '別怕火花，我的雷電只會乖乖聽指揮官的話。'],
-      waist: ['摟住我的腰，是想邀我跳一支夜舞嗎？', '真會挑地方碰呢…指揮官越來越壞心眼了。'],
-      legs:  ['絲襪與長靴的細節，指揮官觀察得很仔細呢～', '這雙腿能追上任何獵物…當然也包括你喔。']
-    }
-  },
-  H6: {
-    tag:'溫柔聖潔', note:554, idle:'願聖光照耀你，我的劍與心都屬於你。', ult:'聖光降臨，審判一切邪惡！',
-    parts: {
-      head:  ['被指揮官輕撫額頭…感覺比聖光祈禱還要安心呢。', '臉頰好像有點發燙…指揮官真的好溫柔。'],
-      chest: ['獻上最虔誠的心意與祝福，願你永遠平安。', '胸口這份溫暖的悸動，都是因為你在我身邊。'],
-      hand:  ['把手交給我吧，無論前路多暗我都陪你走。', '緊握著你的手，就覺得自己擁有了無窮勇氣。'],
-      wing:  ['聖翼展開時能為你擋下一切風雨，請放心依靠我。', '聖劍只為守護指揮官的笑容而揮舞。'],
-      waist: ['呀…指揮官靠得這麼近，我會害羞的。', '輕輕扶著就好，別突然從背後抱過來喔。'],
-      legs:  ['騎士戰靴沾了點塵土，休息完我再好好擦拭。', '能與你並肩前行，走多遠都不會覺得累。']
-    }
-  },
-  H7: {
-    tag:'傲嬌炎姬', note:493, idle:'嗯哼？終於想到要來陪本小姐了嗎？', ult:'滅世隕石！欣賞這場煉獄煙火吧！',
-    parts: {
-      head:  ['喂！不准隨便摸本小姐的頭髮啦！…再摸一下倒也行。', '哼、才沒有很舒服呢！只是懶得甩開你的手而已！'],
-      chest: ['笨蛋指揮官你在碰哪裡啊！臉都燙起來了啦！', '才、才不是特別為你心動，是煉獄火焰太熱的關係！'],
-      hand:  ['想牽手就直說嘛，本小姐勉為其難借你牽一下。', '喂！握得這麼緊做什麼…哼，算你識相。'],
-      wing:  ['小心燙傷喔！不過對你的話，我會把火焰調成暖暖的溫度。', '別亂敲我的炎刃啦，這可是本小姐最得意的武器！'],
-      waist: ['嗚哇！不准趁我沒注意偷戳腰側！', '再亂碰本小姐的腰，今晚就罰你幫我揉肩膀！'],
-      legs:  ['盯著腿甲看什麼看，這可是精鋼打造的戰鬥護具！', '哼，想幫我按摩腿的話，倒是可以排隊預約喔。']
-    }
-  },
-  H8: {
-    tag:'英氣戰神', note:587, idle:'雷鳴已響，指揮官，今天也要並肩拿下勝利！', ult:'九天雷劫！萬雷聽我號令！',
-    parts: {
-      head:  ['咳…在戰場外被這樣摸頭，還真有點不習慣呢。', '只有面對你時，我才願意卸下戰神的防備。'],
-      chest: ['強者的溫柔，只留給並肩作戰的你。', '這份沉穩的心跳，是為了守護你而存在的。'],
-      hand:  ['緊握我的手，下一場硬仗我們一起贏下來！', '能把背後與手心都託付的人，只有你一個。'],
-      wing:  ['雷神之槍重逾千斤，不過你想握握看我隨時幫你托著。', '鎧甲上的雷紋亮起來了，它在回應你的戰意。'],
-      waist: ['哈哈，腰間可是沒有破綻的，唯獨對你沒轍。', '腰帶扣緊了，隨時都能陪你出征！'],
-      legs:  ['長途行軍後舒展一下雙腿真暢快，指揮官也別累著了。', '這副戰靴陪我踏遍百戰，永遠站在你身前。']
-    }
-  },
-  H9: {
-    tag:'慵懶血皇', note:440, idle:'血月升起了呢…指揮官，今晚只屬於我們兩人。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！',
-    parts: {
-      head:  ['嗯…你的掌心真令人沉醉，再多撫摸我一會兒吧。', '敢碰血皇的髮絲，你已經做好留在這座古堡的覺悟了嗎？'],
-      chest: ['深紅的誓言與愛意都在這裡，別想從我身邊逃走喔。', '聽見心跳了嗎？那是渴望著指揮官的節拍呢…'],
-      hand:  ['牽起我的手，陪我漫步在血月長廊吧。', '想在我的手背落下一吻嗎？呵呵，准許你喔。'],
-      wing:  ['展開血翼將你包圍起來，世界就只剩下我們兩個了。', '緋紅魔劍沾了月光，是不是美得讓人移不開眼？'],
-      waist: ['主動把手放上我的腰…指揮官今晚很積極呢。', '再摟緊一點也無妨，我不會逃跑的。'],
-      legs:  ['真是不老實的視線呢…需要我把腿抬高一點給你看嗎？', '長夜漫漫，慢慢欣賞也沒關係喔。']
-    }
-  },
-  H10: {
-    tag:'華麗龍帝', note:523, idle:'吾乃緋紅龍女帝。唯有指揮官，配立於吾之身前。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！',
-    parts: {
-      head:  ['大膽…竟敢觸碰龍帝之首與龍角？…罷了，唯獨你例外。', '哼，摸頭就想讓吾臉紅比心嗎？…拿你真是沒辦法。'],
-      chest: ['此乃龍帝的恩賜與心意，好好銘記於心，不許移開視線！', '吾之龍心正為你炙熱鼓動…這份寵愛僅屬於指揮官一人。'],
-      hand:  ['把手伸過來吧，吾准許你與龍帝十指相扣。', '握緊龍帝的手，這天下沒有我們斬不斷的障礙。'],
-      wing:  ['龍翼與炎劍乃吾之威儀！小心別被龍焰灼傷手指了。', '輕撫龍翼讓吾頗感愜意…再靠過來一點也無妨。'],
-      waist: ['敢直接觸碰龍帝腰鎧，指揮官的膽識果然過人。', '摟住龍帝的腰…哼，念在你立下戰功就默許這一次。'],
-      legs:  ['龍鱗戰靴踩碎過無數魔龍，指揮官是在欣賞吾的凱旋姿態嗎？', '想向龍帝行單膝禮嗎？免禮，站到吾身旁來便好。']
-    }
-  }
+  H1: { tag:'甜美少女', note:659, idle:'指揮官早安！今天的訓練和互動我都準備好了！', ult:'旋風斬！請見證我的成長吧！', parts: { head:['咦？突然摸人家的頭會害羞啦…不過好喜歡！','指揮官的掌心好溫暖，再多摸兩下也可以喔～'], chest:['哇啊！別突然戳胸甲啦，心跳聲會被你聽見的！','這顆只給指揮官的心意，收到了嗎？'], hand:['想牽我的手嗎？好呀，一起去下個戰場吧！','拉勾勾！今天也要並肩作戰喔！'], wing:['這把見習劍我每天都擦得很亮，隨時能保護你！','輕輕碰劍柄就好，劍刃很鋒利小心別割到手喔！'], waist:['呀！腰側很怕癢啦指揮官，別逗人家了～','腰帶沒歪掉吧？謝謝指揮官幫我留意！'], legs:['長靴綁帶沒鬆掉吧？今天也要輕快地奔跑！','嘿嘿，我的腳步跟之前比起來是不是穩重多了？'] } },
+  H2: { tag:'活潑元氣', note:587, idle:'嘿嘿！別發呆啦指揮官，快來找我玩嘛！', ult:'烈焰火浪！燃盡一切吧！', parts: { head:['哇啊頭髮會亂掉啦！…好吧，看在是指揮官的份上！','嘿嘿，被你摸頭就覺得幹勁瞬間爆表了！'], chest:['喂喂！手往哪裡擺呢！小心我臉紅給你看喔！','感受到我胸口燃燒的熱血了嗎？這份熱情只給你！'], hand:['來擊掌吧！今天我們也是默契滿分！','抓住你的手就不放開囉，跟我一起衝鋒吧！'], wing:['烈焰武器燙燙的喔，不過對指揮官我會收好火候！','想試揮看看嗎？我從背後握著你的手教你！'], waist:['哈哈好癢好癢！指揮官居然偷襲人家腰間！','別戳我腰啦，小心我把你抱起來轉圈圈喔！'], legs:['這雙戰靴踩起來超有爆發力，隨時可以衝鋒！','蹲下來幫我檢查護膝嗎？指揮官真貼心！'] } },
+  H3: { tag:'清冷冰霜', note:523, idle:'指揮官，難得休戰片刻，要我陪你靜一靜嗎？', ult:'蒼藍劍氣，凍結萬物！', parts: { head:['…你的手心意外地溫暖。別把我的頭髮弄亂了。','只有指揮官被允許這樣碰我的頭…僅此一次。'], chest:['冰霜也會為你融化…別靠這麼近，會失禮的。','心率稍微加快了…指揮官，你在考驗我的定力嗎？'], hand:['若是想牽手，直接說一聲便好。','我的指尖有點涼，不介意的話借你握一會兒。'], wing:['這柄冰劍只斬魔物，絕不傷你分毫。','披風上的寒氣會冷嗎？需要我替你披上嗎？'], waist:['別突然扶我的腰…我站得很穩。','腰間佩飾是冰晶雕成的，小心別劃傷手。'], legs:['冰晶戰靴讓我在雪地也不會打滑，不用擔心。','視線請往上移一點，指揮官。'] } },
+  H4: { tag:'靈動影忍', note:740, idle:'咻！我在你眼前喔，有沒有被嚇到呀？', ult:'瞬步影斬！一閃定勝負！', parts: { head:['嗚哇！摸到頭就沒辦法用隱身術了啦！','嗯～被指揮官稱讚的話，比任務獎金還開心！'], chest:['忍法・心動警報！指揮官的手太犯規了喔！','心臟撲通撲通跳個不停，這可不在忍術講義裡！'], hand:['咻的一聲反握住你的手了！想偷襲我沒那麼容易！','牽手的時候我就不會瞬間消失啦，放心吧！'], wing:['暗器跟苦無都收好了，不會傷到指揮官的！','圍巾飄起來很帥吧？這是影忍的招牌！'], waist:['腰帶上的忍具袋不能亂翻喔，裡面藏著給你的驚喜！','呀！腰側是影忍的弱點啦，不許戳！'], legs:['我的輕功可是全隊第一，落地完全沒聲音！','腿上的綁帶很緊實，隨時能陪你飛簷走壁！'] } },
+  H5: { tag:'魅惑紫電', note:622, idle:'呵呵，指揮官今晚想怎麼與我獨處呢？', ult:'紫電狂舞，貫穿黑夜！', parts: { head:['哎呀，指揮官摸頭的手勢好溫柔，會讓我上癮呢…','再這樣寵我，我可就不想回到冷冰冰的戰場囉。'], chest:['呵呵，指揮官的手好大膽呢…小心被電流電麻喔～','這份心意只留給你，敢不敢再靠近一點確認？'], hand:['指尖相觸的酥麻感…指揮官也感受到了吧？','牽起我的手，讓我帶你看看夜色裡的雷光。'], wing:['紫電雙刃感應到你的靠近，也跟著興奮起來了。','別怕火花，我的雷電只會乖乖聽指揮官的話。'], waist:['摟住我的腰，是想邀我跳一支夜舞嗎？','真會挑地方碰呢…指揮官越來越壞心眼了。'], legs:['絲襪與長靴的細節，指揮官觀察得很仔細呢～','這雙腿能追上任何獵物…當然也包括你喔。'] } },
+  H6: { tag:'溫柔聖潔', note:554, idle:'願聖光照耀你，我的劍與心都屬於你。', ult:'聖光降臨，審判一切邪惡！', parts: { head:['被指揮官輕撫額頭…感覺比聖光祈禱還要安心呢。','臉頰好像有點發燙…指揮官真的好溫柔。'], chest:['獻上最虔誠的心意與祝福，願你永遠平安。','胸口這份溫暖的悸動，都是因為你在我身邊。'], hand:['把手交給我吧，無論前路多暗我都陪你走。','緊握著你的手，就覺得自己擁有了無窮勇氣。'], wing:['聖翼展開時能為你擋下一切風雨，請放心依靠我。','聖劍只為守護指揮官的笑容而揮舞。'], waist:['呀…指揮官靠得這麼近，我會害羞的。','輕輕扶著就好，別突然從背後抱過來喔。'], legs:['騎士戰靴沾了點塵土，休息完我再好好擦拭。','能與你並肩前行，走多遠都不會覺得累。'] } },
+  H7: { tag:'傲嬌炎姬', note:493, idle:'嗯哼？終於想到要來陪本小姐了嗎？', ult:'滅世隕石！欣賞這場煉獄煙火吧！', parts: { head:['喂！不准隨便摸本小姐的頭髮啦！…再摸一下倒也行。','哼、才沒有很舒服呢！只是懶得甩開你的手而已！'], chest:['笨蛋指揮官你在碰哪裡啊！臉都燙起來了啦！','才、才不是特別為你心動，是煉獄火焰太熱的關係！'], hand:['想牽手就直說嘛，本小姐勉為其難借你牽一下。','喂！握得這麼緊做什麼…哼，算你識相。'], wing:['小心燙傷喔！不過對你的話，我會把火焰調成暖暖的溫度。','別亂敲我的炎刃啦，這可是本小姐最得意的武器！'], waist:['嗚哇！不准趁我沒注意偷戳腰側！','再亂碰本小姐的腰，今晚就罰你幫我揉肩膀！'], legs:['盯著腿甲看什麼看，這可是精鋼打造的戰鬥護具！','哼，想幫我按摩腿的話，倒是可以排隊預約喔。'] } },
+  H8: { tag:'英氣戰神', note:587, idle:'雷鳴已響，指揮官，今天也要並肩拿下勝利！', ult:'九天雷劫！萬雷聽我號令！', parts: { head:['咳…在戰場外被這樣摸頭，還真有點不習慣呢。','只有面對你時，我才願意卸下戰神的防備。'], chest:['強者的溫柔，只留給並肩作戰的你。','這份沉穩的心跳，是為了守護你而存在的。'], hand:['緊握我的手，下一場硬仗我們一起贏下來！','能把背後與手心都託付的人，只有你一個。'], wing:['雷神之槍重逾千斤，不過你想握握看我隨時幫你托著。','鎧甲上的雷紋亮起來了，它在回應你的戰意。'], waist:['哈哈，腰間可是沒有破綻的，唯獨對你沒轍。','腰帶扣緊了，隨時都能陪你出征！'], legs:['長途行軍後舒展一下雙腿真暢快，指揮官也別累著了。','這副戰靴陪我踏遍百戰，永遠站在你身前。'] } },
+  H9: { tag:'慵懶血皇', note:440, idle:'血月升起了呢…指揮官，今晚只屬於我們兩人。', ult:'血月狂暴！沉淪在深紅盛宴之中吧！', parts: { head:['嗯…你的掌心真令人沉醉，再多撫摸我一會兒吧。','敢碰血皇的髮絲，你已經做好留在這座古堡的覺悟了嗎？'], chest:['深紅的誓言與愛意都在這裡，別想從我身邊逃走喔。','聽見心跳了嗎？那是渴望著指揮官的節拍呢…'], hand:['牽起我的手，陪我漫步在血月長廊吧。','想在我的手背落下一吻嗎？呵呵，准許你喔。'], wing:['展開血翼將你包圍起來，世界就只剩下我們兩個了。','緋紅魔劍沾了月光，是不是美得讓人移不開眼？'], waist:['主動把手放上我的腰…指揮官今晚很積極呢。','再摟緊一點也無妨，我不會逃跑的。'], legs:['真是不老實的視線呢…需要我把腿抬高一點給你看嗎？','長夜漫漫，慢慢欣賞也沒關係喔。'] } },
+  H10: { tag:'華麗龍帝', note:523, idle:'吾乃緋紅龍女帝。唯有指揮官，配立於吾之身前。', ult:'星辰劍雨，劍神降臨！恭迎龍帝真身！', parts: { head:['大膽…竟敢觸碰龍帝之首與龍角？…罷了，唯獨你例外。','哼，摸頭就想讓吾臉紅比心嗎？…拿你真是沒辦法。'], chest:['此乃龍帝的恩賜與心意，好好銘記於心，不許移開視線！','吾之龍心正為你炙熱鼓動…這份寵愛僅屬於指揮官一人。'], hand:['把手伸過來吧，吾准許你與龍帝十指相扣。','握緊龍帝的手，這天下沒有我們斬不斷的障礙。'], wing:['龍翼與炎劍乃吾之威儀！小心別被龍焰灼傷手指了。','輕撫龍翼讓吾頗感愜意…再靠過來一點也無妨。'], waist:['敢直接觸碰龍帝腰鎧，指揮官的膽識果然過人。','摟住龍帝的腰…哼，念在你立下戰功就默許這一次。'], legs:['龍鱗戰靴踩碎過無數魔龍，指揮官是在欣賞吾的凱旋姿態嗎？','想向龍帝行單膝禮嗎？免禮，站到吾身旁來便好。'] } }
 };
 
 const PETS = [
@@ -1649,6 +1536,10 @@ function fmt(n) {
   const unit = u < NUM_UNITS.length ? NUM_UNITS[u] : (String.fromCharCode(97 + (Math.floor((u - NUM_UNITS.length) / 26) % 26)) + String.fromCharCode(97 + ((u - NUM_UNITS.length) % 26)));
   const out = val >= 100 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2);
   return (n < 0 ? '-' : '') + out.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + unit;
+}
+
+function skelHtml(count = 3) {
+  return '<div class="skel-wrap">' + Array.from({ length: count }, () => '<div class="skel-card"></div>').join('') + '</div>';
 }
 
 function showToast(msg) {
@@ -1972,7 +1863,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
 // PART 3 END
-// ================= 5. 💖 V6.7+ 2D 模擬關節骨定即時追蹤 ＋ 背景續播防消失 ＋ 連點防跳過 =================
+// ================= 5. 💖 V7.0 2D 模擬關節骨定即時追蹤 ＋ 獨立特寫骨架 ＋ 標題防爆 =================
 const STICK_COLORS = [
   { name: '櫻粉', hex: '#f472b6', glow: '#ec4899' },
   { name: '霓藍', hex: '#38bdf8', glow: '#0284c7' },
@@ -2003,7 +1894,6 @@ const RIG_BONES = [
   { part: 'hand',  a: 'rElb',  b: 'rHnd',  r: 0.044 }
 ];
 
-// 2D 階層式父子骨骼樹：[父關節, 子關節, 最大偏轉角(rad)]（從根節點 waist 依序求解，維持固定骨長）
 const BONE_TREE = [
   ['waist', 'chest', 0.34],
   ['chest', 'neck',  0.28],
@@ -2024,7 +1914,6 @@ const BONE_TREE = [
   ['chest', 'rWng',  0.60]
 ];
 
-// 雙段肢體 IK 連動（手腕/腳踝大幅移動時，反拉手肘/膝蓋自然彎曲）
 const LIMB_CHAINS = [
   ['lSh', 'lElb', 'lHnd', 0.42],
   ['rSh', 'rElb', 'rHnd', 0.42],
@@ -2032,7 +1921,6 @@ const LIMB_CHAINS = [
   ['rHip', 'rKne', 'rAnk', 0.35]
 ];
 
-// 各關節局部光流最大追蹤半徑（防單點飄出畫面）
 const TRACK_LIMITS = {
   waist: 0.045, chest: 0.048, neck: 0.048, head: 0.065,
   lSh: 0.052, rSh: 0.052, lElb: 0.090, rElb: 0.090, lHnd: 0.135, rHnd: 0.135,
@@ -2057,7 +1945,6 @@ function wrapAngle(a) {
   return a;
 }
 
-// 各造型模擬人體基準骨位
 const SWIM_J0 = {
   head:[0.51,0.25], neck:[0.51,0.32], chest:[0.51,0.38], waist:[0.51,0.47],
   lSh:[0.43,0.35], lElb:[0.35,0.42], lHnd:[0.42,0.47],
@@ -2098,10 +1985,20 @@ const DEFAULT_RIG_PROFILES = {
     { t: 0.70, j: makePose(SWIM_J0, { head:[-0.01,0.01], chest:[-0.01,0], waist:[-0.01,0], rElb:[-0.01,0.01], rHnd:[-0.04,0.03], lWng:[0.01,0.02], rWng:[-0.01,0.02] }) },
     { t: 1.00, j: makePose(SWIM_J0) }
   ],
+  H10_swim_react: [
+    { t: 0.00, j: makePose(REACT_J0, { head:[0.00, 0.11], neck:[0.00, 0.12], chest:[0.00, 0.14], lSh:[0.02, 0.12], rSh:[-0.02, 0.12], lElb:[0.04, 0.12], rElb:[-0.04, 0.12], lHnd:[0.04, 0.10], rHnd:[-0.04, 0.10] }) },
+    { t: 0.50, j: makePose(REACT_J0, { head:[0.01, 0.13], neck:[0.00, 0.13], chest:[0.00, 0.15], lSh:[0.02, 0.13], rSh:[-0.02, 0.13], lElb:[0.05, 0.11], rElb:[-0.05, 0.11], lHnd:[0.05, 0.09], rHnd:[-0.05, 0.09] }) },
+    { t: 1.00, j: makePose(REACT_J0, { head:[0.00, 0.11], neck:[0.00, 0.12], chest:[0.00, 0.14], lSh:[0.02, 0.12], rSh:[-0.02, 0.12], lElb:[0.04, 0.12], rElb:[-0.04, 0.12], lHnd:[0.04, 0.10], rHnd:[-0.04, 0.10] }) }
+  ],
   H10_jk: [
     { t: 0.00, j: makePose(JK_J0) },
     { t: 0.45, j: makePose(JK_J0, { head:[0.01,-0.01], rElb:[0.02,-0.01], rHnd:[0.03,-0.03], lHnd:[0.01,-0.01], lWng:[-0.02,-0.01], rWng:[0.02,-0.01] }) },
     { t: 1.00, j: makePose(JK_J0) }
+  ],
+  H10_jk_react: [
+    { t: 0.00, j: makePose(REACT_J0, { head:[0.00, 0.07], neck:[0.00, 0.07], chest:[0.00, 0.08], lElb:[0.04, 0.04], lHnd:[0.04, 0.02], rElb:[-0.04, 0.04], rHnd:[-0.04, 0.02] }) },
+    { t: 0.50, j: makePose(REACT_J0, { head:[0.00, 0.09], neck:[0.00, 0.08], chest:[0.00, 0.09], lElb:[0.05, 0.02], lHnd:[0.07, -0.02], rElb:[-0.05, 0.02], rHnd:[-0.07, -0.02] }) },
+    { t: 1.00, j: makePose(REACT_J0, { head:[0.00, 0.07], neck:[0.00, 0.07], chest:[0.00, 0.08], lElb:[0.04, 0.04], lHnd:[0.04, 0.02], rElb:[-0.04, 0.04], rHnd:[-0.04, 0.02] }) }
   ],
   H10_base: [
     { t: 0.00, j: makePose(BASE_J0) },
@@ -2125,7 +2022,7 @@ function cloneRigList(list) { return list.map(kf => ({ t: kf.t, j: makePose(kf.j
 function initRigProfiles() {
   Object.keys(DEFAULT_RIG_PROFILES).forEach(k => {
     let loaded = null;
-    try { loaded = JSON.parse(localStorage.getItem('valk_rig_v67_' + k) || 'null'); } catch (e) {}
+    try { loaded = JSON.parse(localStorage.getItem('valk_rig_v70_' + k) || 'null'); } catch (e) {}
     RIG_PROFILES[k] = (Array.isArray(loaded) && loaded.length) ? loaded : cloneRigList(DEFAULT_RIG_PROFILES[k]);
   });
 }
@@ -2149,7 +2046,6 @@ const INT = {
   staticBackdropDrawn: false,
   charRect: { left: 0, top: 0, w: 0, h: 0 },
   cam: { zoom: 1, targetZoom: 1, panX: 0, panY: 0, targetPanX: 0, targetPanY: 0 },
-  // 2D 多關節光流＋骨定求解器狀態
   rig: {
     tw: 64, th: 96, cvs: null, ctx: null,
     prevLuma: null, lastSampleMs: 0, lastVidTime: -1, lastVidKey: '',
@@ -2178,8 +2074,11 @@ function resetRigTracker(clearSmooth = true) {
 }
 
 function getActiveRigKey() {
-  if (INT.hasVideo && INT.mode === 'react') return 'videoReact';
   const sid = getEquippedSkinId(G.interactHeroId);
+  if (INT.hasVideo && INT.mode === 'react') {
+    if (sid && RIG_PROFILES[sid + '_react']) return sid + '_react';
+    return 'videoReact';
+  }
   if (sid && RIG_PROFILES[sid]) return sid;
   if (INT.hasVideo) return 'H10_base';
   return 'staticDefault';
@@ -2219,7 +2118,6 @@ function sampleRigPose(key, tNorm) {
   return out;
 }
 
-// 2D 局部區塊比對光流（粗搜＋細搜）：追蹤單一關節在相鄰兩幀間的真實像素位移
 function trackJointPatch(prev, curr, w, h, cx, cy) {
   const px = Math.round(cx * (w - 1)), py = Math.round(cy * (h - 1));
   const R = 3, S = 4;
@@ -2273,7 +2171,6 @@ function trackJointPatch(prev, curr, w, h, cx, cy) {
   return { dx: bestDx / w, dy: bestDy / h, conf: Math.min(1, 0.35 + gain) };
 }
 
-// 即時取樣影片幀，計算 18 個關節各自的局部光流位移
 function sampleMultiJointOpticalFlow(ts) {
   const rg = INT.rig;
   if (!INT.hasVideo || INT.editMode || INT.vidPaused) return;
@@ -2329,7 +2226,6 @@ function sampleMultiJointOpticalFlow(ts) {
   }
 }
 
-// 2D 關節骨定求解器：固定每根骨頭長度＋關節轉角限制＋雙段肢體 IK 彎曲＋觸控物理連動
 function solve2DArticulatedRig(key, tNorm, aspect, dt) {
   const ref = sampleRigPose(key, tNorm);
   const rg = INT.rig;
@@ -2360,7 +2256,6 @@ function solve2DArticulatedRig(key, tNorm, aspect, dt) {
     pose[k] = [Math.max(0.02, Math.min(0.98, nx)), Math.max(0.02, Math.min(0.98, ny))];
   });
 
-  // 雙段肢體反拉（末端手腕/腳踝跟著動作擺動時，帶動手肘/膝蓋自然彎曲）
   for (const [rootK, midK, endK, pull] of LIMB_CHAINS) {
     const r0 = ref[rootK], m0 = ref[midK], e0 = ref[endK];
     const r1 = pose[rootK], m1 = pose[midK], e1 = pose[endK];
@@ -2371,7 +2266,6 @@ function solve2DArticulatedRig(key, tNorm, aspect, dt) {
     m1[1] += endShiftY * pull;
   }
 
-  // 2 次迭代 2D 固定骨長＋關節轉角約束
   for (let iter = 0; iter < 2; iter++) {
     for (const [pK, cK, maxAng] of BONE_TREE) {
       const rp = ref[pK], rc = ref[cK], cp = pose[pK], cc = pose[cK];
@@ -2445,9 +2339,7 @@ function getActiveMediaRect(stageW, stageH) {
 }
 
 function normToStagePt(nx, ny, rect, stageW, stageH, sec) {
-  if (rect.isVideo) {
-    return [rect.left + nx * rect.w, rect.top + ny * rect.h];
-  }
+  if (rect.isVideo) return [rect.left + nx * rect.w, rect.top + ny * rect.h];
   const d = getSliceDeformAt(ny, sec);
   const localX = rect.left + rect.w * 0.5 + (nx - 0.5) * rect.w * d.sx + d.dx;
   const localY = rect.top + ny * rect.h + d.dy;
@@ -2596,7 +2488,7 @@ function recordRigKeyframe() {
 function saveCurrentRigProfile() {
   if (INT.editPose) recordRigKeyframe();
   const key = getActiveRigKey();
-  try { localStorage.setItem('valk_rig_v67_' + key, JSON.stringify(RIG_PROFILES[key])); } catch (e) {}
+  try { localStorage.setItem('valk_rig_v70_' + key, JSON.stringify(RIG_PROFILES[key])); } catch (e) {}
   showToast(`💾 已儲存【${key}】2D 關節骨定設定！`);
 }
 function resetCurrentRigProfile() {
@@ -2604,7 +2496,7 @@ function resetCurrentRigProfile() {
   if (DEFAULT_RIG_PROFILES[key]) RIG_PROFILES[key] = cloneRigList(DEFAULT_RIG_PROFILES[key]);
   INT.editPose = null;
   resetRigTracker(true);
-  try { localStorage.removeItem('valk_rig_v67_' + key); } catch (e) {}
+  try { localStorage.removeItem('valk_rig_v70_' + key); } catch (e) {}
   showToast(`↩ 已還原【${key}】預設骨架`);
 }
 function copyCurrentRigProfile() {
@@ -2632,7 +2524,10 @@ function updateIntTitle() {
   const star = G.data.heroes[hid] || 1, affLv = Math.floor(getHeroAffection(hid) / 5) + 1;
   const sid = getEquippedSkinId(hid), sk = sid ? getSkinInfo(sid) : null;
   const el = document.getElementById('intTitle');
-  if (el) el.innerHTML = `<span style="color:${RARITY[h.r].color}">${h.name}</span>${sk ? `<span class="skin-tag-pill">${sk.short}</span>` : ''} <span style="font-size:11px;color:#fde047;">★${star}</span> <span style="font-size:11px;color:#f472b6;">💖Lv.${affLv}</span>`;
+  if (el) {
+    el.style.cssText = 'display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;';
+    el.innerHTML = `<span style="color:${RARITY[h.r].color};overflow:hidden;text-overflow:ellipsis;">${h.name}</span>${sk ? `<span class="skin-tag-pill" style="margin-left:0;">${sk.ico}</span>` : ''}<span style="font-size:10.5px;color:#fde047;flex-shrink:0;">★${fmt(star)}</span><span style="font-size:10.5px;color:#f472b6;flex-shrink:0;">💖${affLv}</span>`;
+  }
   const sb = document.getElementById('intSkinBadge');
   if (sb) {
     if (sk) { sb.textContent = `${sk.ico} ${sk.name}（攻+${sk.atkPct}%）`; sb.style.borderColor = sk.color; sb.style.display = 'block'; }
@@ -3032,7 +2927,6 @@ function drawJointedCharacter(w, h, dpr, sec) {
   cctx.restore();
 }
 
-// Spine2D 風格菱形 2D 骨骼繪製
 function drawTaperedBone(ictx, ax, ay, bx, by, col) {
   const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
   if (len < 3) return;
@@ -3052,7 +2946,7 @@ function drawTaperedBone(ictx, ax, ay, bx, by, col) {
 function drawDebugSkeleton(ictx, sk) {
   if (!INT.debugBoxes || !G.isAdmin || !sk) return;
   const et = document.getElementById('intEditTime');
-  if (et && INT.editMode) et.textContent = `進度 ${(sk.tNorm * 100).toFixed(0)}%｜拖白點調基準骨長`;
+  if (et && INT.editMode) et.textContent = `[${sk.key}] ${(sk.tNorm * 100).toFixed(0)}%`;
 
   ictx.save();
   ictx.lineCap = 'round';
@@ -3207,7 +3101,6 @@ function drawInteractFxLoop(ts) {
   });
 }
 
-// 背景暫停（保留互動室開啟與畫面，絕不銷毀狀態造成回來變空白）
 function pauseInteractForBg() {
   if (!INT.open) return;
   INT.bgPaused = true;
@@ -3215,7 +3108,6 @@ function pauseInteractForBg() {
   getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} } });
 }
 
-// 切回 App / 縮小恢復時自動續播與還原角色畫面
 function resumeInteractFromBg() {
   const modal = document.getElementById('interactModal');
   if (!modal || !modal.classList.contains('open')) return;
@@ -3237,11 +3129,8 @@ function resumeInteractFromBg() {
         if (vB) vB.classList.remove('active');
         if (vA) vA.classList.add('active');
       }
-      if (activeV.readyState < 2) {
-        initHeroStageVideos(G.interactHeroId);
-      } else if (!INT.vidPaused) {
-        activeV.play().catch(() => { initHeroStageVideos(G.interactHeroId); });
-      }
+      if (activeV.readyState < 2) initHeroStageVideos(G.interactHeroId);
+      else if (!INT.vidPaused) activeV.play().catch(() => { initHeroStageVideos(G.interactHeroId); });
     }
   } else if (G.interactHeroId) {
     loadImg(getHeroVisualUrl(G.interactHeroId));
@@ -3557,19 +3446,21 @@ function claimQuest() {
 function triggerBossWarn(txt) { if (G.modalOpen) return; const el = document.getElementById('bossWarn'); document.getElementById('bossWarnTxt').textContent = txt; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); playSfx('warn'); }
 function triggerSkillCutin(hero, skill) {
   if (G.modalOpen) return;
-  const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt'), imgUrl = getHeroVisualUrl(hero.id);
-  wrap.style.setProperty('--ci-col', skill.color || '#f43f5e');
-  document.getElementById('cutinSub').textContent = `${hero.name}｜ULTIMATE`;
+  const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt');
+  const sid = getEquippedSkinId(hero.id), sk = sid ? getSkinInfo(sid) : null;
+  const imgUrl = getBattleSpriteUrl(hero.id);
+  wrap.style.setProperty('--ci-col', (sk && sk.color) || skill.color || '#f43f5e');
+  document.getElementById('cutinSub').textContent = `${hero.name}${sk ? '・' + sk.name : ''}｜ULTIMATE`;
   document.getElementById('cutinName').textContent = `${skill.ico} ${skill.name}`;
   if (isValidImgUrl(imgUrl)) { art.src = imgUrl; art.style.display = 'block'; } else art.style.display = 'none';
   wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
   if (AUDIO.ultVoice && DIAG.mp3VoiceReady && Date.now() - G.lastUltVoiceMs > 12000) {
     G.lastUltVoiceMs = Date.now();
-    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult', 0, getEquippedSkinId(hero.id), INTERACT_UNIFIED_MS);
+    const vp = HERO_VOICES[hero.id]; if (vp) speakHeroLine(hero.id, vp.ult, 'ult', 0, sid, INTERACT_UNIFIED_MS);
   }
 }
 
-// ================= 7. V6.7+ 俐落正規橫向 2D 戰鬥引擎 =================
+// ================= 7. V7.0 俐落正規橫向 2D 戰鬥引擎（去背保護＋時裝光環） =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -3669,20 +3560,17 @@ function performBasicAttack() {
   G.hStrikeX = Math.max(G.heroX + 24, Math.min(CW * 0.50, front.x - 46));
 
   if (step === 0) {
-    G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24;
-    G.hSx = 1.12; G.hSy = 0.92;
+    G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24; G.hSx = 1.12; G.hSy = 0.92;
     alive.slice(0, 2).forEach(m => damageMob(m, st.atk, st.critRate, false, ''));
     G.fxList.push({ type:'crescent', x: front.x - 10, y: front.y - 14, color: st.active.wp, ang: -0.30, flip: false, r: 30, life: 0.18, maxLife: 0.18 });
     playSfx('slash', 1.0);
   } else if (step === 1) {
-    G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24;
-    G.hSx = 1.14; G.hSy = 0.90;
+    G.hPhase = 'strike'; G.hDur = 0.24; G.hT = 0.24; G.hSx = 1.14; G.hSy = 0.90;
     alive.slice(0, 2).forEach(m => damageMob(m, st.atk * 1.08, st.critRate + 0.05, false, ''));
     G.fxList.push({ type:'crescent', x: front.x - 10, y: front.y - 16, color: st.active.wp, ang: 0.35, flip: true, r: 32, life: 0.18, maxLife: 0.18 });
     playSfx('slash', 1.12);
   } else {
-    G.hPhase = 'jump'; G.hDur = 0.32; G.hT = 0.32;
-    G.hSx = 0.92; G.hSy = 1.12;
+    G.hPhase = 'jump'; G.hDur = 0.32; G.hT = 0.32; G.hSx = 0.92; G.hSy = 1.12;
     alive.slice(0, 3).forEach(m => damageMob(m, st.atk * 1.22, st.critRate + 0.10, true, ''));
     G.fxList.push({ type:'crossSlash', x: front.x - 4, y: front.y - 14, color: '#fde047', life: 0.20, maxLife: 0.20 });
     playSfx('crit', 1.0);
@@ -3749,19 +3637,26 @@ function drawScene(nowSec) {
 }
 
 function drawCharacterSprite(hid, action, nowSec, w, h, hitFlash) {
-  const sid = getEquippedSkinId(hid);
-  if (!sid || !SKIN_RESOLVED_IMG[sid]) {
-    const sheet = getHeroSpriteSheet(hid, action);
-    if (sheet) {
-      const meta = SPRITE_META[action] || SPRITE_META.idle;
-      const f = Math.floor(nowSec * meta.fps) % meta.frames;
-      const fw = sheet.naturalWidth / meta.frames, fh = sheet.naturalHeight;
-      ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h);
-      if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h); }
-      return;
-    }
+  const sid = getEquippedSkinId(hid), sk = sid ? getSkinInfo(sid) : null;
+  if (sk) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.28 + Math.sin(nowSec * 5) * 0.08;
+    const rg = ctx.createRadialGradient(0, -h * 0.12, 6, 0, -h * 0.12, w * 0.48);
+    rg.addColorStop(0, sk.aura || sk.color); rg.addColorStop(1, 'transparent');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, -h * 0.12, w * 0.48, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
-  const sprite = loadImg(getHeroVisualUrl(hid)); if (!sprite) return;
+  const sheet = getHeroSpriteSheet(hid, action);
+  if (sheet) {
+    const meta = SPRITE_META[action] || SPRITE_META.idle;
+    const f = Math.floor(nowSec * meta.fps) % meta.frames;
+    const fw = sheet.naturalWidth / meta.frames, fh = sheet.naturalHeight;
+    ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h);
+    if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(sheet, f * fw, 0, fw, fh, -w * 0.5, -h * 0.62, w, h); }
+    return;
+  }
+  const sprite = loadImg(getBattleSpriteUrl(hid)); if (!sprite) return;
   ctx.drawImage(sprite, -w * 0.5, -h * 0.62, w, h);
   if (hitFlash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(sprite, -w * 0.5, -h * 0.62, w, h); }
 }
@@ -4096,7 +3991,7 @@ document.getElementById('stageWrap').addEventListener('pointerdown', e => {
   addParticles(mx, my, '#fde047', 4, 85);
 });
 // PART 5 END
-// ================= 8. 高效快取 UI 渲染（同步顯示換裝造型） =================
+// ================= 8. 高效快取 UI 渲染（同步顯示換裝造型 ＋ 大星數縮寫） =================
 let renderedStyle = '';
 function buildSkillBarDOM(style) {
   const bar = document.getElementById('skillBar'); if (!bar) return;
@@ -4163,7 +4058,7 @@ function renderAllUI(forceGear = true) {
     if (hmName) { hmName.textContent = skObj ? `${skObj.ico}${st.active.name}` : st.active.name; hmName.style.color = RARITY[st.active.r].color; }
     setTxt('hmStyle', st.subHero ? `💖${st.subHero.name}` : '點擊切換陣容');
   }
-  setTxt('hmStar', '★' + st.activeStar);
+  setTxt('hmStar', '★' + fmt(st.activeStar));
 
   if (forceGear || G.gearDirty) {
     G.gearDirty = false;
@@ -4263,7 +4158,7 @@ async function loadPvpArena(scope = 'all', forceRefresh = false) {
     return;
   }
 
-  if (listBox) listBox.innerHTML = '<div style="text-align:center;padding:22px;color:#94a3b8;">⏳ 正在配對競技場對手...</div>';
+  if (listBox) listBox.innerHTML = skelHtml(3);
   if (G.dirty) await syncCloud(false);
   const res = await callApi('pvpList', { scope });
   if (!res || !res.ok) { if (listBox) listBox.innerHTML = `<div style="text-align:center;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
@@ -4345,8 +4240,8 @@ async function startPvpBattle(targetUid, isFriendly) {
 
   const me = res.myStats, opp = res.oppStats;
   setTxt('pvpBattleTitle', isFriendly ? '🤝 友誼切磋對決' : '⚔️ 競技場排位對決');
-  document.getElementById('pvpArtMe').src = getHeroVisualUrl(me.activeHero) || HERO_IMG_MAP.H1;
-  document.getElementById('pvpArtOpp').src = HERO_IMG_MAP[opp.activeHero] || HERO_IMG_MAP.H1;
+  document.getElementById('pvpArtMe').src = getBattleSpriteUrl(me.activeHero) || HERO_IMG_MAP.H1;
+  document.getElementById('pvpArtOpp').src = getBattleSpriteUrl(opp.activeHero) || HERO_IMG_MAP.H1;
   setTxt('pvpNameMe', `[${me.serverId}] ${me.name}`); setTxt('pvpNameOpp', `[${opp.serverId}] ${opp.name}`);
   setTxt('pvpCpMe', '⚡' + fmt(me.cp)); setTxt('pvpCpOpp', '⚡' + fmt(opp.cp));
   document.getElementById('pvpHpMe').style.width = '100%';
@@ -4488,7 +4383,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
   const podBox = document.getElementById('rankPodium'), listBox = document.getElementById('rankBody');
   if (podBox) podBox.innerHTML = '';
   if (!listBox) return;
-  listBox.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;">⏳ 正在同步全服最新榮耀榜...</div>';
+  listBox.innerHTML = skelHtml(4);
 
   const res = await callApi('leaderboardV4', { boardType, serverId: srvId });
   if (boardType !== G.rankBoard) return;
@@ -4501,7 +4396,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v67', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v70', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -4527,7 +4422,7 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 30s 快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '2D 關節骨定與時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜短片:${DIAG.mp4Ready ? '2D 關節骨定光流追蹤＋背景續播' : '32層切片＋關節骨定'}` },
+    { name: '2D 關節骨定與時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜戰場去背保護＋獨立特寫骨架` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '統一 3.5s 平滑淡出' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -4535,12 +4430,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.7+</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V7.0</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V6.7+ 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V7.0 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
@@ -4564,7 +4459,7 @@ async function selectServer(serverId) {
 
 async function loadGuildModal() {
   const box = document.getElementById('guildBody'); if (!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">⏳ 載入公會資料中...</div>';
+  box.innerHTML = skelHtml(3);
   const res = await callApi('guildAction', { op: 'list' });
   if (!res || !res.ok) { box.innerHTML = `<div style="color:#f87171;text-align:center;">${res ? res.error : '載入失敗'}</div>`; return; }
   G.guild = res.myGuild || null; renderAllUI(false);
@@ -4602,7 +4497,7 @@ function switchChatTab(ch) {
   if (tw) tw.classList.toggle('active', ch === 'world');
   if (ts) ts.classList.toggle('active', ch === 'server');
   if (tg) tg.classList.toggle('active', ch === 'guild');
-  if (box) box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:28px;font-size:12px;">⏳ 載入頻道訊息中...</div>';
+  if (box) box.innerHTML = skelHtml(4);
   loadChat();
 }
 function renderChatMessages(list, ch) {
@@ -4748,7 +4643,7 @@ function switchHeroTab(tab) { G.heroTab = tab; document.getElementById('tabHeroL
 function renderHeroModal() {
   const d = G.data, cap = G.config.maxHeroStar || 999, body = document.getElementById('heroModalBody'); if (!body) return;
   const chk = document.getElementById('autoBestChk'); if (chk) chk.checked = d.autoBestHero !== false;
-  setTxt('heroStarCapLbl', `（全服上限 ★${cap}）`);
+  setTxt('heroStarCapLbl', `（上限 ★${fmt(cap)}）`);
   if (G.heroTab === 'codex') {
     const owned = Object.keys(d.heroes || {}).length;
     body.innerHTML = `<div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:8px;">📖 已解鎖：${owned} / ${HEROES.length}</div>` + CODEX_MILESTONES.map(m => {
@@ -4762,7 +4657,7 @@ function renderHeroModal() {
     const star = Math.min(cap, d.heroes[h.id] || 0), owned = star > 0, active = d.activeHero === h.id, isSub = subId === h.id, col = RARITY[h.r].color;
     const eqSid = getEquippedSkinId(h.id), skObj = eqSid ? getSkinInfo(eqSid) : null;
     const hasSkinsForHero = getHeroSkins(h.id).length > 0;
-    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="h-badge" style="background:${col}">${h.r}</span><span style="font-size:10px;color:#fde047;font-weight:800;">${owned ? `★${star}/${cap}` : '未解鎖'}</span></div><div class="h-art-box" onclick="${owned ? `openInteractModal('${h.id}')` : ''}"><img src="${getHeroVisualUrl(h.id)}" alt=""></div><div style="font-size:12px;font-weight:900;">${h.name}${skObj ? `<span class="skin-tag-pill">${skObj.ico}</span>` : ''}</div><div style="font-size:9.5px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>${owned ? `<div class="h-btn-row"><button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅主戰' : '⚡主戰'}</button><button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖援護' : '援護'}</button></div><button class="h-btn talk" onclick="openInteractModal('${h.id}')">${hasSkinsForHero ? '👗 互動／換裝室' : '💖 互動應援室'}</button>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}</div>`;
+    return `<div class="h-card ${owned ? '' : 'locked'}" style="border-color:${owned ? col : '#334155'}"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="h-badge" style="background:${col}">${h.r}</span><span style="font-size:10px;color:#fde047;font-weight:800;">${owned ? `★${fmt(star)}` : '未解鎖'}</span></div><div class="h-art-box" onclick="${owned ? `openInteractModal('${h.id}')` : ''}"><img src="${getHeroVisualUrl(h.id)}" alt=""></div><div style="font-size:12px;font-weight:900;">${h.name}${skObj ? `<span class="skin-tag-pill">${skObj.ico}</span>` : ''}</div><div style="font-size:9.5px;color:#cbd5e1;">${SKILL_SETS[h.style].name}｜出戰 +${h.eqAtk}%</div>${owned ? `<div class="h-btn-row"><button class="h-btn ${active ? 'active' : ''}" ${active ? 'disabled' : ''} onclick="switchHero('${h.id}')">${active ? '✅主戰' : '⚡主戰'}</button><button class="h-btn ${isSub ? 'sub-on' : 'sub'}" ${isSub || active ? 'disabled' : ''} onclick="setSubHero('${h.id}')">${isSub ? '💖援護' : '援護'}</button></div><button class="h-btn talk" onclick="openInteractModal('${h.id}')">${hasSkinsForHero ? '👗 互動／換裝室' : '💖 互動應援室'}</button>` : `<button class="h-btn" disabled>🔒 召喚取得</button>`}</div>`;
   }).join('') + `</div>`;
 }
 function claimCodex(cnt) { const d = G.data, m = CODEX_MILESTONES.find(x => x.count === cnt); if (!m || Object.keys(d.heroes || {}).length < cnt || (d.codexClaimed && d.codexClaimed[cnt])) return; if (!d.codexClaimed) d.codexClaimed = {}; d.codexClaimed[cnt] = true; d.diamonds += m.dia; d.awakeningStones += m.stones; G.dirty = true; playSfx('lvup'); renderAllUI(false); renderHeroModal(); }
@@ -4823,9 +4718,9 @@ function renderGachaHeader() {
   const sumTier = (r) => +(pool.filter(x => x.hero.r === r).reduce((s, x) => s + x.w, 0) / tot * 100).toFixed(1);
   setTxt('gachaRateLine', `UR ${sumTier('UR')}%｜SSR ${sumTier('SSR')}%｜SR ${sumTier('SR')}%｜R ${sumTier('R')}%｜N ${sumTier('N')}%`);
   const hm = G.config.heroMultipliers || {}, ups = HEROES.filter(h => (Number(hm[h.id]) || 1) > 1).map(h => `${h.name} ×${hm[h.id]}`);
-  setTxt('gachaUpLine', ups.length ? `🎯 單角倍率 UP：${ups.join('、')}` : `全服星級上限：★${G.config.maxHeroStar || 999}`);
+  setTxt('gachaUpLine', ups.length ? `🎯 單角倍率 UP：${ups.join('、')}` : `全服星級上限：★${fmt(G.config.maxHeroStar || 999)}`);
   setTxt('gachaDia', isInf() ? '∞' : fmt(G.data.diamonds));
-  setTxt('gachaTotal', G.data.totalPulls);
+  setTxt('gachaTotal', fmt(G.data.totalPulls));
   setTxt('gachaDiscountTag', isVip3 ? '（👑VIP 9折）' : '');
   setTxt('pull1CostTxt', `💎 ${c1}`); setTxt('pull11CostTxt', `💎 ${c11}（送 1 抽）`);
   const b1 = document.getElementById('btnPull1'), b11 = document.getElementById('btnPull11'), bn = document.getElementById('btnGachaNormal'), bd = document.getElementById('btnGachaDirect');
@@ -4842,7 +4737,7 @@ function rollOneHero(guaranteeSR) {
 }
 async function triggerSlashReveal(hero) {
   const ov = document.getElementById('lightningSlash'), art = document.getElementById('slashArt');
-  if (art) { art.src = HERO_IMG_MAP[hero.id] || ''; art.style.display = 'block'; }
+  if (art) { art.src = getBattleSpriteUrl(hero.id) || ''; art.style.display = 'block'; }
   document.getElementById('slashTxt').innerHTML = `${hero.r === 'UR' ? '⚡ UR 傳說女帝降臨 ⚡' : '🔥 SSR 神話覺醒 🔥'}<br><span style="font-size:21px;color:#fff">${hero.name}</span>`;
   ov.classList.remove('play'); void ov.offsetWidth; ov.classList.add('play'); playSfx('legend');
   if (DIAG.mp3VoiceReady) speakHeroLine(hero.id, HERO_VOICES[hero.id].ult, 'ult', 0, '', INTERACT_UNIFIED_MS);
@@ -4873,9 +4768,9 @@ async function doGacha(count) {
       <div class="g-face g-back">🔮</div>
       <div class="g-face g-front r-${item.hero.r}">
         <span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>
-        <img class="g-art" src="${HERO_IMG_MAP[item.hero.id]}" alt="">
+        <img class="g-art" src="${getBattleSpriteUrl(item.hero.id)}" alt="">
         <span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span>
-        <span style="font-size:8px;color:#fde047">${item.capped ? `滿星💠+${item.bonusStone}` : '★' + item.star}</span>
+        <span style="font-size:8px;color:#fde047">${item.capped ? `滿星💠+${item.bonusStone}` : '★' + fmt(item.star)}</span>
       </div></div>`).join('');
 
   if (isDirect) {
@@ -4900,7 +4795,7 @@ async function doGacha(count) {
   G.gachaBusy = false; renderGachaHeader(); syncCloud(false);
 }
 
-// ================= 16. 👑 GM 全服控制台（含發放／穿戴／收回服裝 ＋ 時裝序號一鍵產生） =================
+// ================= 16. 👑 GM 全服控制台 =================
 function initGmModal() {
   if (!G.isAdmin) return;
   const heroOpts = HEROES.map(h => `<option value="${h.id}">[${h.r}] ${h.id} ${h.name}</option>`).join('');
@@ -5114,13 +5009,9 @@ async function syncCloud(showMsg) {
   if (showMsg) showToast('☁️ 進度已同步至雲端！');
 }
 
-// 切換 App / 縮小 LINE 視窗時只暫停不銷毀互動室，切回前景自動續播還原角色
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    stopBgm();
-    stopHeroVoice();
-    pauseInteractForBg();
-    backupLocalState();
+    stopBgm(); stopHeroVoice(); pauseInteractForBg(); backupLocalState();
     if (G.dirty) syncCloud(false);
   } else {
     if (AUDIO.bgmOn && (audioCtx || bgmAudioEl)) {
@@ -5130,12 +5021,8 @@ document.addEventListener('visibilitychange', () => {
     resumeInteractFromBg();
   }
 });
-window.addEventListener('pageshow', () => {
-  if (document.visibilityState === 'visible') resumeInteractFromBg();
-});
-window.addEventListener('focus', () => {
-  if (document.visibilityState === 'visible') resumeInteractFromBg();
-});
+window.addEventListener('pageshow', () => { if (document.visibilityState === 'visible') resumeInteractFromBg(); });
+window.addEventListener('focus', () => { if (document.visibilityState === 'visible') resumeInteractFromBg(); });
 document.addEventListener('pointerdown', () => { initAudio(); }, { once: true });
 
 window.onload = async () => {
