@@ -205,9 +205,9 @@
     .chip-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 V6.5 滿版互動舞台（完整露腿裁切 ＋ 零殘影 ＋ 雙指縮放平移 ＋ 全部位即時跟隨） */
+    /* 💖 V6.6 滿版互動舞台（完整 9:16 頭到腳構圖 ＋ 多邊形身體輪廓 ＋ 可拖曳微調頂點） */
     .int-stage {
-      position: relative; height: 60vh; min-height: 370px; max-height: 495px; border-radius: 16px;
+      position: relative; height: 61vh; min-height: 380px; max-height: 515px; border-radius: 16px;
       overflow: hidden; touch-action: none; margin-bottom: 7px;
       background: radial-gradient(circle at 50% 55%, #3b0764 0%, #172038 55%, #070a12 100%);
       border: 2px solid #f472b6; display: flex; align-items: flex-end; justify-content: center;
@@ -229,8 +229,8 @@
     }
     .int-video {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: center 38%;
-      transform: scale(1.06); transform-origin: 25% 25%;
+      object-fit: cover; object-position: center 48%;
+      transform: scale(1.03); transform-origin: 50% 50%;
       opacity: 0; pointer-events: none;
       transition: opacity 0.18s ease;
     }
@@ -240,7 +240,7 @@
 
     .int-vignette {
       position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      background: linear-gradient(180deg, rgba(7,10,18,0.10) 0%, transparent 18%, transparent 82%, rgba(7,10,18,0.70) 100%);
+      background: linear-gradient(180deg, rgba(7,10,18,0.08) 0%, transparent 16%, transparent 84%, rgba(7,10,18,0.68) 100%);
     }
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
@@ -249,6 +249,19 @@
       background: rgba(15, 23, 42, 0.84); border: 1.5px solid #c084fc; color: #f5d0fe;
       font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 99px;
     }
+
+    .int-edit-bar {
+      position: absolute; top: 38px; left: 10px; right: 10px; z-index: 8; display: none;
+      gap: 4px; flex-wrap: wrap; background: rgba(9, 13, 24, 0.88);
+      border: 1px solid #34d399; border-radius: 10px; padding: 5px 6px;
+    }
+    .int-edit-bar.show { display: flex; align-items: center; }
+    .int-edit-chip {
+      background: #1e293b; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px;
+      padding: 3px 7px; font-size: 10px; font-weight: 900; cursor: pointer;
+    }
+    .int-edit-chip.save { background: #059669; border-color: #6ee7b7; color: #fff; }
+    .int-edit-chip.warn { background: #991b1b; border-color: #fca5a5; color: #fff; }
 
     .int-bubble {
       position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6; pointer-events: none;
@@ -284,9 +297,10 @@
 
     .int-debug-btn {
       display: none; background: #1e293b; border: 1px solid #475569; color: #94a3b8;
-      border-radius: 8px; padding: 5px 8px; font-weight: 900; font-size: 10.5px; cursor: pointer;
+      border-radius: 8px; padding: 5px 7px; font-weight: 900; font-size: 10px; cursor: pointer;
     }
     .int-debug-btn.on { background: #065f46; border-color: #34d399; color: #a7f3d0; }
+    .int-debug-btn.edit-on { background: #9d174d; border-color: #f472b6; color: #fbcfe8; }
 
     .int-skin-bar { display: none; gap: 5px; margin-bottom: 7px; overflow-x: auto; padding-bottom: 1px; }
     .int-skin-chip {
@@ -669,13 +683,14 @@
   </div>
 </div>
 
-<!-- 💖 V6.5 滿版觸控互動室（雙指縮放平移 ＋ 單手縮放鈕 ＋ 時裝專屬判定框 ＋ 零殘影） -->
+<!-- 💖 V6.6 滿版觸控互動室（多邊形貼身輪廓 ＋ 雙腿分離 ＋ 手部獨立 ＋ 管理員拖點調線） -->
 <div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet" style="padding-bottom:12px;">
     <div class="sheet-head" style="margin-bottom:7px;">
       <span class="sheet-title" id="intTitle">💖 女武神互動</span>
-      <div style="display:flex;gap:5px;align-items:center;">
-        <button class="int-debug-btn" id="intDebugBtn" onclick="toggleHitboxDebug()">🎯 框線</button>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button class="int-debug-btn" id="intDebugBtn" onclick="toggleHitboxDebug()">🎯 輪廓</button>
+        <button class="int-debug-btn" id="intEditBtn" onclick="toggleHitboxEdit()">✏️ 調線</button>
         <button class="close-btn" onclick="closeModals()">關閉</button>
       </div>
     </div>
@@ -691,6 +706,13 @@
       <div class="int-vignette"></div>
       <canvas id="intFxCanvas"></canvas>
       <div class="int-skin-badge" id="intSkinBadge"></div>
+      <div class="int-edit-bar" id="intEditBar" onpointerdown="event.stopPropagation()">
+        <span style="font-size:10px;color:#6ee7b7;font-weight:900;margin-right:auto;">拖曳白點微調輪廓</span>
+        <button class="int-edit-chip" id="intVidPauseBtn" onclick="event.stopPropagation();toggleIntVideoPause()">⏸ 暫停</button>
+        <button class="int-edit-chip warn" onclick="event.stopPropagation();resetCurrentPolyProfile()">↩ 預設</button>
+        <button class="int-edit-chip" onclick="event.stopPropagation();copyCurrentPolyProfile()">📋 複製</button>
+        <button class="int-edit-chip save" onclick="event.stopPropagation();saveCurrentPolyProfile()">💾 儲存</button>
+      </div>
       <div class="int-prop-ctrls" id="intPropCtrls">
         <button class="int-color-btn" id="intColorBtn" onclick="event.stopPropagation();cycleLightstickColor()">🎨 換色</button>
         <button class="int-color-btn" style="border-color:#94a3b8;" onclick="event.stopPropagation();toggleInteractProp(false)">✕ 收起</button>
@@ -1106,7 +1128,7 @@ const DIAG = {
   mp3BgmReady: false, mp3SfxReady: false, mp3VoiceReady: false, mp4Ready: false, spriteReady: false,
   quality: 'auto', effQuality: 'high', errors: []
 };
-try { const sq = localStorage.getItem('valk_qual_v65'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
+try { const sq = localStorage.getItem('valk_qual_v66'); if (sq === 'high' || sq === 'auto' || sq === 'eco') DIAG.quality = sq; } catch (e) {}
 
 function recordError(src, msg) {
   const line = `[${new Date().toTimeString().slice(0, 8)}] ${src}: ${String(msg || '').slice(0, 90)}`;
@@ -1197,7 +1219,7 @@ const HERO_IMG_MAP = {
   H10: ART_ASSETS.heroDragon
 };
 
-// 👗 緋紅龍女帝限定時裝資料庫
+// 👗 緋紅龍女帝限定時裝資料庫（含獨立 6 部位台詞）
 const SKINS = [
   {
     id: 'H10_jk', heroId: 'H10', name: '學院 JK 裙・黑絲', short: '🎀 JK黑絲',
@@ -1208,10 +1230,11 @@ const SKINS = [
     videoPrefix: 'H10_jk',
     idle: '哼…換上這身學院制服與黑絲，指揮官看得眼睛都不眨了嗎？',
     parts: {
-      head:  ['髮帶歪了嗎？指揮官的手指輕一點，別把蝴蝶結弄散了。', '就算穿著制服，吾也依然是龍帝…唯獨摸頭准許你放肆。'],
-      chest: ['領結與襯衫扣子好好繫著呢…視線再亂飄就要罰你課後留堂了！', '近距離聽見龍帝的心跳，指揮官的心率好像比吾還快呢。'],
-      wing:  ['龍翼收在制服後面可是很費勁的，幫吾整理一下肩帶吧。', '放學後的炎劍也隨時待命，敢欺負指揮官的人絕不輕饒！'],
-      waist: ['百褶裙腰身收得很合身吧？不准趁機偷拉裙擺喔！', '牽起我的手去天台吹風吧，今天只當指揮官專屬的學姐。'],
+      head:  ['墨鏡和髮絲都弄亂啦！指揮官的手指輕一點，別把辮子弄散了。', '就算穿著制服，吾也依然是龍帝…唯獨摸頭准許你放肆。'],
+      chest: ['領結與水手服好好繫著呢…視線再亂飄就要罰你課後留堂了！', '近距離聽見龍帝的心跳，指揮官的心率好像比吾還快呢。'],
+      hand:  ['想在放學後牽吾的手嗎？哼，只准十指緊扣，不准半途鬆開！', '別突然拉吾的手腕啦…好啦，就陪你去天台吹吹風吧。'],
+      wing:  ['龍翼收在制服後面可是很費勁的，幫吾整理一下肩帶吧。', '放學後的炎尾與龍翼都隨時待命，敢欺負你的人絕不輕饒！'],
+      waist: ['百褶裙腰身收得很合身吧？不准趁機偷拉裙擺喔！', '腰側很敏感的…指揮官再這樣貼過來，龍帝可要反擊了！'],
       legs:  ['黑絲與學院皮鞋的搭配…指揮官很中意這雙腿的線條吧？', '小心別勾破黑絲了！若是弄壞了，指揮官可得負責買新的賠吾。']
     }
   },
@@ -1224,10 +1247,11 @@ const SKINS = [
     videoPrefix: 'H10_swim',
     idle: '盛夏的海風與陽光都很迷人…不過指揮官的目光，只准停在吾身上！',
     parts: {
-      head:  ['別把海水甩到吾的頭髮上了！…好吧，替吾戴好墨鏡就算扯平。', '陽光有點刺眼呢，指揮官靠過來幫龍帝遮點陽吧。'],
+      head:  ['別把海水甩到吾的頭髮上了！…好吧，替吾扶好墨鏡就算扯平。', '陽光有點刺眼呢，指揮官靠過來幫龍帝遮點陽吧。'],
       chest: ['緋紅泳裝的綁帶可是很牢固的…指揮官別用那麼炙熱的眼神盯著看！', '海風吹得有點涼？哼，吾的懷抱可是比盛夏還要火熱喔。'],
-      wing:  ['在海邊展開龍翼乘風滑翔的感覺超棒，等會兒帶你一起飛！', '這把炎劍改成水槍模式了，再逗吾就要把你全身噴濕囉！'],
-      waist: ['幫吾塗防曬油？嗯…力道挺舒服的，腰側那裡也別漏掉了。', '拉緊我的手一起衝進海浪裡吧，指揮官可別被浪花沖跑了！'],
+      hand:  ['拉緊吾的手一起衝進海浪裡吧，指揮官可別被浪花沖跑了！', '手腕上的金飾配陽光很耀眼吧？准許你牽著吾在沙灘散步。'],
+      wing:  ['在海邊展開龍翼乘風滑翔的感覺超棒，等會兒帶你一起飛！', '龍尾被海水打濕有點癢呢…別偷拉龍帝的尾巴喔！'],
+      waist: ['幫吾塗防曬油？嗯…力道挺舒服的，腰側那裡也別漏掉了。', '薄紗綁帶被海風吹開了啦！指揮官快幫吾重新繫好。'],
       legs:  ['沙灘上留下的龍帝足跡…指揮官想幫吾沖掉腳踝上的細沙嗎？', '修長雙腿配上海水反光，這可是盛夏限定的極致風景喔！']
     }
   }
@@ -1328,7 +1352,7 @@ function getMobImgUrl(m) {
   return (m.mobKind === 1) ? ART_ASSETS.mobGolem : ART_ASSETS.mobSkeleton;
 }
 
-// ================= 2. 靜態資料庫與 5 部位專屬台詞庫 =================
+// ================= 2. 靜態資料庫與 6 部位專屬台詞庫 =================
 const VIP_TIERS = [
   { lv:0, need:0,    atk:0,   gold:0,  cdr:0,    critDmg:0,   desc:'無額外加成（儲值 NT$99 立即晉升 VIP1）' },
   { lv:1, need:99,   atk:15,  gold:15, cdr:0,    critDmg:0,   desc:'全隊攻擊 +15%｜金幣收益 +15%' },
@@ -1418,11 +1442,12 @@ const HEROES = [
 ];
 
 const PART_META = {
-  head:  { label: '💕 摸頭',     color: '#f472b6', sparks: ['💕', '😳', '💖', '✨'] },
-  chest: { label: '💓 胸口',     color: '#fb7185', sparks: ['💓', '💖', '🫶', '✨'] },
-  wing:  { label: '⚔️ 雙翼武器', color: '#fbbf24', sparks: ['🔥', '⚔️', '✨', '🌟'] },
-  waist: { label: '✨ 腰手',     color: '#c084fc', sparks: ['✨', '💫', '🎵', '💕'] },
-  legs:  { label: '👢 腿部',     color: '#38bdf8', sparks: ['✨', '⚡', '🌟'] }
+  head:  { label: '💕 摸頭',     short: '頭', color: '#f472b6', sparks: ['💕', '😳', '💖', '✨'], prio: 5 },
+  chest: { label: '💓 胸口',     short: '胸', color: '#fb7185', sparks: ['💓', '💖', '🫶', '✨'], prio: 4 },
+  hand:  { label: '🖐️ 牽手手臂', short: '手', color: '#34d399', sparks: ['🤝', '💕', '✨', '🎵'], prio: 6 },
+  waist: { label: '✨ 腰部',     short: '腰', color: '#c084fc', sparks: ['✨', '💫', '💕'],       prio: 3 },
+  legs:  { label: '👢 雙腿',     short: '腿', color: '#38bdf8', sparks: ['✨', '⚡', '🌟'],       prio: 2 },
+  wing:  { label: '⚔️ 雙翼龍尾', short: '翼', color: '#fbbf24', sparks: ['🔥', '⚔️', '✨', '🌟'], prio: 1 }
 };
 
 const HERO_VOICES = {
@@ -1431,8 +1456,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['咦？突然摸人家的頭會害羞啦…不過好喜歡！', '指揮官的掌心好溫暖，再多摸兩下也可以喔～'],
       chest: ['哇啊！別突然戳胸甲啦，心跳聲會被你聽見的！', '這顆只給指揮官的心意，收到了嗎？'],
+      hand:  ['想牽我的手嗎？好呀，一起去下個戰場吧！', '拉勾勾！今天也要並肩作戰喔！'],
       wing:  ['這把見習劍我每天都擦得很亮，隨時能保護你！', '輕輕碰劍柄就好，劍刃很鋒利小心別割到手喔！'],
-      waist: ['呀！腰側很怕癢啦指揮官，別逗人家了～', '想牽我的手嗎？好呀，一起去下個戰場吧！'],
+      waist: ['呀！腰側很怕癢啦指揮官，別逗人家了～', '腰帶沒歪掉吧？謝謝指揮官幫我留意！'],
       legs:  ['長靴綁帶沒鬆掉吧？今天也要輕快地奔跑！', '嘿嘿，我的腳步跟之前比起來是不是穩重多了？']
     }
   },
@@ -1441,8 +1467,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['哇啊頭髮會亂掉啦！…好吧，看在是指揮官的份上！', '嘿嘿，被你摸頭就覺得幹勁瞬間爆表了！'],
       chest: ['喂喂！手往哪裡擺呢！小心我臉紅給你看喔！', '感受到我胸口燃燒的熱血了嗎？這份熱情只給你！'],
+      hand:  ['來擊掌吧！今天我們也是默契滿分！', '抓住你的手就不放開囉，跟我一起衝鋒吧！'],
       wing:  ['烈焰武器燙燙的喔，不過對指揮官我會收好火候！', '想試揮看看嗎？我從背後握著你的手教你！'],
-      waist: ['哈哈好癢好癢！指揮官居然偷襲人家腰間！', '來擊掌吧！今天我們也是默契滿分！'],
+      waist: ['哈哈好癢好癢！指揮官居然偷襲人家腰間！', '別戳我腰啦，小心我把你抱起來轉圈圈喔！'],
       legs:  ['這雙戰靴踩起來超有爆發力，隨時可以衝鋒！', '蹲下來幫我檢查護膝嗎？指揮官真貼心！']
     }
   },
@@ -1451,8 +1478,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['…你的手心意外地溫暖。別把我的頭髮弄亂了。', '只有指揮官被允許這樣碰我的頭…僅此一次。'],
       chest: ['冰霜也會為你融化…別靠這麼近，會失禮的。', '心率稍微加快了…指揮官，你在考驗我的定力嗎？'],
+      hand:  ['若是想牽手，直接說一聲便好。', '我的指尖有點涼，不介意的話借你握一會兒。'],
       wing:  ['這柄冰劍只斬魔物，絕不傷你分毫。', '披風上的寒氣會冷嗎？需要我替你披上嗎？'],
-      waist: ['別突然扶我的腰…我站得很穩。', '若是想牽手，直接說一聲便好。'],
+      waist: ['別突然扶我的腰…我站得很穩。', '腰間佩飾是冰晶雕成的，小心別劃傷手。'],
       legs:  ['冰晶戰靴讓我在雪地也不會打滑，不用擔心。', '視線請往上移一點，指揮官。']
     }
   },
@@ -1461,8 +1489,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['嗚哇！摸到頭就沒辦法用隱身術了啦！', '嗯～被指揮官稱讚的話，比任務獎金還開心！'],
       chest: ['忍法・心動警報！指揮官的手太犯規了喔！', '心臟撲通撲通跳個不停，這可不在忍術講義裡！'],
+      hand:  ['咻的一聲反握住你的手了！想偷襲我沒那麼容易！', '牽手的時候我就不會瞬間消失啦，放心吧！'],
       wing:  ['暗器跟苦無都收好了，不會傷到指揮官的！', '圍巾飄起來很帥吧？這是影忍的招牌！'],
-      waist: ['咻的一聲抓到你的手了！想偷戳我腰沒那麼容易！', '腰帶上的忍具袋不能亂翻喔，裡面藏著給你的驚喜！'],
+      waist: ['腰帶上的忍具袋不能亂翻喔，裡面藏著給你的驚喜！', '呀！腰側是影忍的弱點啦，不許戳！'],
       legs:  ['我的輕功可是全隊第一，落地完全沒聲音！', '腿上的綁帶很緊實，隨時能陪你飛簷走壁！']
     }
   },
@@ -1471,8 +1500,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['哎呀，指揮官摸頭的手勢好溫柔，會讓我上癮呢…', '再這樣寵我，我可就不想回到冷冰冰的戰場囉。'],
       chest: ['呵呵，指揮官的手好大膽呢…小心被電流電麻喔～', '這份心意只留給你，敢不敢再靠近一點確認？'],
+      hand:  ['指尖相觸的酥麻感…指揮官也感受到了吧？', '牽起我的手，讓我帶你看看夜色裡的雷光。'],
       wing:  ['紫電雙刃感應到你的靠近，也跟著興奮起來了。', '別怕火花，我的雷電只會乖乖聽指揮官的話。'],
-      waist: ['摟住我的腰，是想邀我跳一支夜舞嗎？', '指尖相觸的酥麻感…指揮官也感受到了吧？'],
+      waist: ['摟住我的腰，是想邀我跳一支夜舞嗎？', '真會挑地方碰呢…指揮官越來越壞心眼了。'],
       legs:  ['絲襪與長靴的細節，指揮官觀察得很仔細呢～', '這雙腿能追上任何獵物…當然也包括你喔。']
     }
   },
@@ -1481,8 +1511,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['被指揮官輕撫額頭…感覺比聖光祈禱還要安心呢。', '臉頰好像有點發燙…指揮官真的好溫柔。'],
       chest: ['獻上最虔誠的心意與祝福，願你永遠平安。', '胸口這份溫暖的悸動，都是因為你在我身邊。'],
+      hand:  ['把手交給我吧，無論前路多暗我都陪你走。', '緊握著你的手，就覺得自己擁有了無窮勇氣。'],
       wing:  ['聖翼展開時能為你擋下一切風雨，請放心依靠我。', '聖劍只為守護指揮官的笑容而揮舞。'],
-      waist: ['呀…指揮官靠得這麼近，我會害羞的。', '把手交給我吧，無論前路多暗我都陪你走。'],
+      waist: ['呀…指揮官靠得這麼近，我會害羞的。', '輕輕扶著就好，別突然從背後抱過來喔。'],
       legs:  ['騎士戰靴沾了點塵土，休息完我再好好擦拭。', '能與你並肩前行，走多遠都不會覺得累。']
     }
   },
@@ -1491,8 +1522,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['喂！不准隨便摸本小姐的頭髮啦！…再摸一下倒也行。', '哼、才沒有很舒服呢！只是懶得甩開你的手而已！'],
       chest: ['笨蛋指揮官你在碰哪裡啊！臉都燙起來了啦！', '才、才不是特別為你心動，是煉獄火焰太熱的關係！'],
+      hand:  ['想牽手就直說嘛，本小姐勉為其難借你牽一下。', '喂！握得這麼緊做什麼…哼，算你識相。'],
       wing:  ['小心燙傷喔！不過對你的話，我會把火焰調成暖暖的溫度。', '別亂敲我的炎刃啦，這可是本小姐最得意的武器！'],
-      waist: ['嗚哇！不准趁我沒注意偷戳腰側！', '想牽手就直說嘛，本小姐勉為其難借你牽一下。'],
+      waist: ['嗚哇！不准趁我沒注意偷戳腰側！', '再亂碰本小姐的腰，今晚就罰你幫我揉肩膀！'],
       legs:  ['盯著腿甲看什麼看，這可是精鋼打造的戰鬥護具！', '哼，想幫我按摩腿的話，倒是可以排隊預約喔。']
     }
   },
@@ -1501,8 +1533,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['咳…在戰場外被這樣摸頭，還真有點不習慣呢。', '只有面對你時，我才願意卸下戰神的防備。'],
       chest: ['強者的溫柔，只留給並肩作戰的你。', '這份沉穩的心跳，是為了守護你而存在的。'],
+      hand:  ['緊握我的手，下一場硬仗我們一起贏下來！', '能把背後與手心都託付的人，只有你一個。'],
       wing:  ['雷神之槍重逾千斤，不過你想握握看我隨時幫你托著。', '鎧甲上的雷紋亮起來了，它在回應你的戰意。'],
-      waist: ['哈哈，腰間可是沒有破綻的，唯獨對你沒轍。', '緊握我的手，下一場硬仗我們一起贏下來！'],
+      waist: ['哈哈，腰間可是沒有破綻的，唯獨對你沒轍。', '腰帶扣緊了，隨時都能陪你出征！'],
       legs:  ['長途行軍後舒展一下雙腿真暢快，指揮官也別累著了。', '這副戰靴陪我踏遍百戰，永遠站在你身前。']
     }
   },
@@ -1511,8 +1544,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['嗯…你的掌心真令人沉醉，再多撫摸我一會兒吧。', '敢碰血皇的髮絲，你已經做好留在這座古堡的覺悟了嗎？'],
       chest: ['深紅的誓言與愛意都在這裡，別想從我身邊逃走喔。', '聽見心跳了嗎？那是渴望著指揮官的節拍呢…'],
+      hand:  ['牽起我的手，陪我漫步在血月長廊吧。', '想在我的手背落下一吻嗎？呵呵，准許你喔。'],
       wing:  ['展開血翼將你包圍起來，世界就只剩下我們兩個了。', '緋紅魔劍沾了月光，是不是美得讓人移不開眼？'],
-      waist: ['主動把手放上我的腰…指揮官今晚很積極呢。', '牽起我的手，陪我漫步在血月長廊吧。'],
+      waist: ['主動把手放上我的腰…指揮官今晚很積極呢。', '再摟緊一點也無妨，我不會逃跑的。'],
       legs:  ['真是不老實的視線呢…需要我把腿抬高一點給你看嗎？', '長夜漫漫，慢慢欣賞也沒關係喔。']
     }
   },
@@ -1521,8 +1555,9 @@ const HERO_VOICES = {
     parts: {
       head:  ['大膽…竟敢觸碰龍帝之首與龍角？…罷了，唯獨你例外。', '哼，摸頭就想讓吾臉紅比心嗎？…拿你真是沒辦法。'],
       chest: ['此乃龍帝的恩賜與心意，好好銘記於心，不許移開視線！', '吾之龍心正為你炙熱鼓動…這份寵愛僅屬於指揮官一人。'],
+      hand:  ['把手伸過來吧，吾准許你與龍帝十指相扣。', '握緊龍帝的手，這天下沒有我們斬不斷的障礙。'],
       wing:  ['龍翼與炎劍乃吾之威儀！小心別被龍焰灼傷手指了。', '輕撫龍翼讓吾頗感愜意…再靠過來一點也無妨。'],
-      waist: ['敢直接觸碰龍帝腰鎧，指揮官的膽識果然過人。', '把手伸過來吧，吾准許你與龍帝十指相扣。'],
+      waist: ['敢直接觸碰龍帝腰鎧，指揮官的膽識果然過人。', '摟住龍帝的腰…哼，念在你立下戰功就默許這一次。'],
       legs:  ['龍鱗戰靴踩碎過無數魔龍，指揮官是在欣賞吾的凱旋姿態嗎？', '想向龍帝行單膝禮嗎？免禮，站到吾身旁來便好。']
     }
   }
@@ -1564,7 +1599,7 @@ const DAILY_REWARDS = [
   { day:5, dia:800, chests:55, stones:8 }, { day:6, dia:1000, chests:70, stones:10 },
   { day:7, dia:1500, chests:100, stones:15 }
 ];
-
+// ========== 第 3 段請直接接貼在下方 ==========
 // ================= 3. 音訊、快取與遊戲運行狀態 =================
 const AUDIO = { bgmOn: true, sfxOn: true, voiceOn: true, ultVoice: false, bgmVol: 0.30, sfxVol: 0.50, voiceVol: 0.55, track: 'epic' };
 try { const sa = JSON.parse(localStorage.getItem('valk_audio_v54') || 'null'); if (sa) Object.assign(AUDIO, sa); } catch (e) {}
@@ -1672,7 +1707,7 @@ function applyConfig(cfg) {
   };
 }
 
-// ================= 4. 單軌語音鎖音訊引擎 =================
+// ================= 4. 單軌語音鎖音訊引擎（支援 6 部位含手部語音） =================
 const VOICE_PRELOADED = {};
 function preloadHeroVoices(prefix) {
   if (!prefix || VOICE_PRELOADED[prefix]) return;
@@ -1681,6 +1716,7 @@ function preloadHeroVoices(prefix) {
     'idle', 'ult', 'greet', 'gift', 'battle',
     'head_1', 'head_2', 'head',
     'chest_1', 'chest_2', 'chest',
+    'hand_1', 'hand_2', 'hand',
     'wing_1', 'wing_2', 'wing',
     'waist_1', 'waist_2', 'waist',
     'legs_1', 'legs_2', 'legs'
@@ -1808,7 +1844,7 @@ async function speakHeroLine(hid, text, kind = 'idle', lineNum = 0, skinId = '')
   stopHeroVoice();
   const mySeq = voiceSeq;
   const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const legacyMap = { idle: 'greet', head: 'gift', chest: 'gift', wing: 'battle', waist: 'greet', legs: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
+  const legacyMap = { idle: 'greet', head: 'gift', chest: 'gift', hand: 'greet', wing: 'battle', waist: 'greet', legs: 'greet', dance: 'battle', heart: 'gift', shy: 'gift', ult: 'ult' };
   const candidates = [];
   if (skinId) {
     if (lineNum > 0) candidates.push(`audio/voice/${skinId}_${kind}_${lineNum}.mp3`);
@@ -1911,8 +1947,8 @@ function playSfx(type, pitch = 1) {
   else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.28, 'sine', 0.11, i * 0.06));
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
-
-// ================= 5. 💖 V6.5 雙指縮放平移 ＋ 時裝專屬精準判定框 ＋ 零殘影引擎 =================
+// ========== 第 4 段請直接接貼在下方 ==========
+// ================= 5. 💖 V6.6 多邊形身體輪廓（雙腿分離 ＋ 手部獨立 ＋ 拖曳微調）＋ 雙指縮放 =================
 const STICK_COLORS = [
   { name: '櫻粉', hex: '#f472b6', glow: '#ec4899' },
   { name: '霓藍', hex: '#38bdf8', glow: '#0284c7' },
@@ -1921,50 +1957,88 @@ const STICK_COLORS = [
   { name: '翡翠', hex: '#4ade80', glow: '#16a34a' }
 ];
 
-const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.38;
+const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.48;
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
 
-const HITBOX_PROFILES = {
-  // 原版 H10 待機影片（保留右下炎劍區域）
-  videoBase: [
-    { part: 'head',  cx: 0.50, cy: 0.30, rx: 0.10,  ry: 0.065 },
-    { part: 'chest', cx: 0.50, cy: 0.41, rx: 0.095, ry: 0.055 },
-    { part: 'waist', cx: 0.50, cy: 0.52, rx: 0.105, ry: 0.055 },
-    { part: 'legs',  cx: 0.50, cy: 0.69, rx: 0.135, ry: 0.115 },
-    { part: 'wing',  cx: 0.24, cy: 0.34, rx: 0.155, ry: 0.105 },
-    { part: 'wing',  cx: 0.76, cy: 0.34, rx: 0.155, ry: 0.105 },
-    { part: 'wing',  cx: 0.78, cy: 0.53, rx: 0.145, ry: 0.065 }
+// 🔥 逐點貼身身體輪廓（[x, y] 為相對原圖/影片 0~1 座標；左右腿完全分開，雙腿間空隙絕不誤判）
+const DEFAULT_POLY_PROFILES = {
+  H10_swim: [
+    { part: 'head',  pts: [[0.45,0.20],[0.53,0.19],[0.59,0.21],[0.60,0.28],[0.54,0.32],[0.47,0.31],[0.44,0.26]] },
+    { part: 'chest', pts: [[0.44,0.33],[0.60,0.33],[0.62,0.42],[0.54,0.44],[0.45,0.43],[0.43,0.38]] },
+    { part: 'waist', pts: [[0.45,0.44],[0.60,0.44],[0.63,0.53],[0.53,0.55],[0.42,0.53],[0.43,0.48]] },
+    { part: 'hand',  pts: [[0.38,0.36],[0.44,0.36],[0.38,0.43],[0.47,0.45],[0.48,0.50],[0.35,0.49],[0.31,0.43]] },
+    { part: 'hand',  pts: [[0.61,0.35],[0.68,0.29],[0.74,0.31],[0.73,0.37],[0.66,0.43],[0.61,0.41]] },
+    // 左腿（獨立斜向輪廓）
+    { part: 'legs',  pts: [[0.41,0.54],[0.50,0.55],[0.44,0.70],[0.34,0.89],[0.27,0.88],[0.34,0.70],[0.38,0.58]] },
+    // 右腿（與左腿中間留出完整空隙）
+    { part: 'legs',  pts: [[0.55,0.55],[0.64,0.54],[0.66,0.70],[0.73,0.88],[0.65,0.89],[0.58,0.70]] },
+    // 左翼、右翼、龍尾
+    { part: 'wing',  pts: [[0.02,0.19],[0.36,0.25],[0.39,0.35],[0.20,0.45],[0.02,0.34]] },
+    { part: 'wing',  pts: [[0.65,0.25],[0.98,0.20],[0.98,0.36],[0.78,0.45],[0.64,0.36]] },
+    { part: 'wing',  pts: [[0.06,0.53],[0.22,0.49],[0.40,0.53],[0.35,0.59],[0.15,0.58],[0.12,0.65],[0.03,0.60]] }
   ],
-  // 9:16 限定時裝待機影片（JK 黑絲 / 盛夏泳裝，緊貼實際輪廓、移除右下多餘劍框）
-  skinVideoBase: [
-    { part: 'head',  cx: 0.52, cy: 0.275, rx: 0.095, ry: 0.058 },
-    { part: 'chest', cx: 0.52, cy: 0.385, rx: 0.095, ry: 0.048 },
-    { part: 'waist', cx: 0.51, cy: 0.495, rx: 0.115, ry: 0.055 },
-    { part: 'legs',  cx: 0.50, cy: 0.695, rx: 0.155, ry: 0.135 },
-    { part: 'wing',  cx: 0.21, cy: 0.310, rx: 0.175, ry: 0.095 },
-    { part: 'wing',  cx: 0.80, cy: 0.310, rx: 0.175, ry: 0.095 }
+  H10_jk: [
+    { part: 'head',  pts: [[0.46,0.21],[0.54,0.20],[0.60,0.23],[0.60,0.30],[0.54,0.33],[0.48,0.32],[0.46,0.26]] },
+    { part: 'chest', pts: [[0.45,0.34],[0.61,0.34],[0.63,0.44],[0.54,0.46],[0.46,0.45]] },
+    { part: 'waist', pts: [[0.44,0.46],[0.63,0.46],[0.70,0.57],[0.52,0.59],[0.37,0.56]] },
+    { part: 'hand',  pts: [[0.38,0.36],[0.44,0.35],[0.52,0.36],[0.53,0.41],[0.45,0.42],[0.42,0.46],[0.36,0.44]] },
+    { part: 'hand',  pts: [[0.62,0.39],[0.67,0.42],[0.74,0.50],[0.73,0.55],[0.67,0.54],[0.62,0.47]] },
+    // 左腿（黑絲）
+    { part: 'legs',  pts: [[0.39,0.57],[0.49,0.58],[0.43,0.72],[0.33,0.89],[0.26,0.88],[0.33,0.71]] },
+    // 右腿（黑絲，中間完整分開）
+    { part: 'legs',  pts: [[0.55,0.58],[0.65,0.57],[0.66,0.71],[0.73,0.87],[0.63,0.87],[0.57,0.72]] },
+    // 左翼、右翼、龍尾
+    { part: 'wing',  pts: [[0.02,0.19],[0.37,0.25],[0.40,0.36],[0.19,0.45],[0.02,0.34]] },
+    { part: 'wing',  pts: [[0.65,0.25],[0.98,0.20],[0.98,0.36],[0.78,0.45],[0.64,0.36]] },
+    { part: 'wing',  pts: [[0.05,0.53],[0.21,0.50],[0.38,0.54],[0.35,0.59],[0.14,0.58],[0.12,0.65],[0.03,0.60]] }
   ],
-  // 摸頭比心特寫影片
+  H10_base: [
+    { part: 'head',  pts: [[0.43,0.21],[0.52,0.20],[0.59,0.22],[0.59,0.31],[0.51,0.34],[0.43,0.31]] },
+    { part: 'chest', pts: [[0.42,0.34],[0.59,0.34],[0.60,0.44],[0.51,0.46],[0.42,0.44]] },
+    { part: 'waist', pts: [[0.42,0.46],[0.59,0.46],[0.62,0.57],[0.51,0.59],[0.40,0.57]] },
+    { part: 'hand',  pts: [[0.33,0.34],[0.42,0.35],[0.41,0.47],[0.33,0.46]] },
+    { part: 'hand',  pts: [[0.59,0.36],[0.70,0.42],[0.71,0.52],[0.61,0.52]] },
+    { part: 'legs',  pts: [[0.39,0.58],[0.49,0.58],[0.44,0.73],[0.36,0.89],[0.28,0.88],[0.34,0.72]] },
+    { part: 'legs',  pts: [[0.53,0.58],[0.63,0.58],[0.66,0.73],[0.72,0.88],[0.63,0.89],[0.57,0.73]] },
+    { part: 'wing',  pts: [[0.04,0.21],[0.37,0.27],[0.37,0.41],[0.14,0.45],[0.04,0.34]] },
+    { part: 'wing',  pts: [[0.64,0.27],[0.96,0.21],[0.96,0.36],[0.80,0.45],[0.64,0.41]] },
+    { part: 'wing',  pts: [[0.68,0.50],[0.97,0.47],[0.97,0.61],[0.68,0.58]] }
+  ],
   videoReact: [
-    { part: 'head',  cx: 0.50, cy: 0.30, rx: 0.155, ry: 0.115 },
-    { part: 'chest', cx: 0.50, cy: 0.54, rx: 0.165, ry: 0.120 },
-    { part: 'waist', cx: 0.50, cy: 0.76, rx: 0.175, ry: 0.100 },
-    { part: 'wing',  cx: 0.22, cy: 0.44, rx: 0.130, ry: 0.155 },
-    { part: 'wing',  cx: 0.78, cy: 0.44, rx: 0.130, ry: 0.155 }
+    { part: 'head',  pts: [[0.36,0.16],[0.50,0.14],[0.64,0.17],[0.66,0.35],[0.50,0.40],[0.35,0.35]] },
+    { part: 'hand',  pts: [[0.33,0.44],[0.50,0.40],[0.67,0.44],[0.68,0.58],[0.50,0.61],[0.32,0.58]] },
+    { part: 'chest', pts: [[0.36,0.58],[0.64,0.58],[0.66,0.73],[0.50,0.75],[0.34,0.73]] },
+    { part: 'waist', pts: [[0.34,0.75],[0.66,0.75],[0.68,0.92],[0.32,0.92]] },
+    { part: 'wing',  pts: [[0.06,0.26],[0.33,0.32],[0.31,0.64],[0.08,0.60]] },
+    { part: 'wing',  pts: [[0.67,0.32],[0.94,0.26],[0.92,0.60],[0.69,0.64]] }
   ],
-  // 靜態立繪（尚未上傳影片的時裝圖與 H1~H9）
-  staticBox: [
-    { part: 'head',  cx: 0.52, cy: 0.275, rx: 0.11, ry: 0.070 },
-    { part: 'chest', cx: 0.52, cy: 0.390, rx: 0.11, ry: 0.055 },
-    { part: 'waist', cx: 0.51, cy: 0.505, rx: 0.13, ry: 0.065 },
-    { part: 'legs',  cx: 0.50, cy: 0.710, rx: 0.17, ry: 0.145 },
-    { part: 'wing',  cx: 0.22, cy: 0.320, rx: 0.16, ry: 0.115 },
-    { part: 'wing',  cx: 0.79, cy: 0.320, rx: 0.16, ry: 0.115 }
+  staticDefault: [
+    { part: 'head',  pts: [[0.42,0.15],[0.58,0.15],[0.60,0.27],[0.50,0.31],[0.40,0.27]] },
+    { part: 'chest', pts: [[0.41,0.32],[0.59,0.32],[0.60,0.43],[0.50,0.45],[0.40,0.43]] },
+    { part: 'waist', pts: [[0.40,0.45],[0.60,0.45],[0.62,0.57],[0.50,0.59],[0.38,0.57]] },
+    { part: 'hand',  pts: [[0.29,0.34],[0.40,0.34],[0.39,0.50],[0.29,0.49]] },
+    { part: 'hand',  pts: [[0.60,0.34],[0.71,0.34],[0.71,0.49],[0.61,0.50]] },
+    { part: 'legs',  pts: [[0.37,0.58],[0.48,0.58],[0.44,0.76],[0.36,0.93],[0.28,0.92],[0.34,0.74]] },
+    { part: 'legs',  pts: [[0.52,0.58],[0.63,0.58],[0.66,0.74],[0.72,0.92],[0.64,0.93],[0.56,0.76]] },
+    { part: 'wing',  pts: [[0.06,0.22],[0.34,0.26],[0.32,0.52],[0.08,0.48]] },
+    { part: 'wing',  pts: [[0.66,0.26],[0.94,0.22],[0.92,0.48],[0.68,0.52]] }
   ]
 };
 
+const POLY_PROFILES = {};
+function clonePolys(arr) { return arr.map(z => ({ part: z.part, pts: z.pts.map(p => [p[0], p[1]]) })); }
+function initPolyProfiles() {
+  Object.keys(DEFAULT_POLY_PROFILES).forEach(k => {
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem('valk_poly_v66_' + k) || 'null'); } catch (e) {}
+    POLY_PROFILES[k] = (Array.isArray(loaded) && loaded.length) ? loaded : clonePolys(DEFAULT_POLY_PROFILES[k]);
+  });
+}
+initPolyProfiles();
+
 const INT = {
-  open: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0, debugBoxes: false,
+  open: false, rafId: 0, lastTs: 0, propOn: false, colorIdx: 0,
+  debugBoxes: false, editMode: false, dragVertex: null, vidPaused: false,
   px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0, lastClientX: 0, lastClientY: 0,
   pointers: new Map(), pinching: false, pinchDist: 0, pinchMidX: 0, pinchMidY: 0,
   swingVel: 0, lastPx: 0.5, lastTouchMs: 0,
@@ -1974,13 +2048,6 @@ const INT = {
   staticBackdropDrawn: false,
   charRect: { left: 0, top: 0, w: 0, h: 0 },
   cam: { zoom: 1, targetZoom: 1, panX: 0, panY: 0, targetPanX: 0, targetPanY: 0 },
-  partTrack: {
-    head:  { dx: 0, dy: 0, sx: 1 },
-    chest: { dx: 0, dy: 0, sx: 1 },
-    wing:  { dx: 0, dy: 0, sx: 1 },
-    waist: { dx: 0, dy: 0, sx: 1 },
-    legs:  { dx: 0, dy: 0, sx: 1 }
-  },
   j: {
     headTilt: 0, headTiltV: 0,
     headNod: 0, headNodV: 0,
@@ -1992,45 +2059,133 @@ const INT = {
   }
 };
 
+function getActivePolyKey() {
+  if (INT.hasVideo && INT.mode === 'react') return 'videoReact';
+  const sid = getEquippedSkinId(G.interactHeroId);
+  if (sid && POLY_PROFILES[sid]) return sid;
+  if (INT.hasVideo) return 'H10_base';
+  return 'staticDefault';
+}
+
+function getSliceDeformAt(tm, sec) {
+  const j = INT.j, breath = Math.sin(sec * 2.35), idleSway = Math.sin(sec * 1.25);
+  const u = Math.max(0, 1 - tm);
+  const spineBend = u * u;
+  const headW = Math.max(0, 1 - tm / 0.34);
+  const headCurve = headW * headW;
+  const chestW = Math.exp(-Math.pow((tm - 0.36) / 0.14, 2));
+  const pokeW = Math.exp(-Math.pow((tm - j.pokeY) / 0.16, 2));
+  const flutter = Math.sin(sec * 2.7 - tm * 3.6) * (0.6 + 1.8 * u * (1 - tm * 0.35));
+  return {
+    sx: 1 + chestW * (breath * 0.017 + j.chestBounce * 0.055) + pokeW * Math.abs(j.pokeAmp) * 0.035,
+    dx: spineBend * (j.waistX * 15 + idleSway * 2.4) + headCurve * (j.headTilt * 11) + flutter + pokeW * j.pokeX * j.pokeAmp * 13,
+    dy: -u * (breath * 2.8) + headCurve * (j.headNod * 12) + chestW * (j.chestBounce * 4.5) + pokeW * j.pokeAmp * 6.5
+  };
+}
+
+function getActiveMediaRect(stageW, stageH) {
+  if (INT.hasVideo) {
+    const stage = document.getElementById('intStage');
+    const [vA, vB] = getIntVideos();
+    const v = (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
+    if (!stage || !v) return null;
+    const sr = stage.getBoundingClientRect(), vr = v.getBoundingClientRect();
+    if (vr.width <= 10 || vr.height <= 10) return null;
+    const vw = v.videoWidth > 0 ? v.videoWidth : vr.width;
+    const vh = v.videoHeight > 0 ? v.videoHeight : vr.height;
+    const coverScale = Math.max(vr.width / vw, vr.height / vh);
+    const dispW = vw * coverScale, dispH = vh * coverScale;
+    return {
+      isVideo: true,
+      left: (vr.left - sr.left) + (vr.width - dispW) * VID_OBJ_POS_X,
+      top:  (vr.top  - sr.top)  + (vr.height - dispH) * VID_OBJ_POS_Y,
+      w: dispW, h: dispH
+    };
+  }
+  const cr = INT.charRect;
+  if (cr.w <= 10 || cr.h <= 10) return null;
+  return { isVideo: false, left: cr.left, top: cr.top, w: cr.w, h: cr.h };
+}
+
+function normToStagePt(nx, ny, rect, stageW, stageH, sec) {
+  if (rect.isVideo) {
+    return [rect.left + nx * rect.w, rect.top + ny * rect.h];
+  }
+  const d = getSliceDeformAt(ny, sec);
+  const localX = rect.left + rect.w * 0.5 + (nx - 0.5) * rect.w * d.sx + d.dx;
+  const localY = rect.top + ny * rect.h + d.dy;
+  const c = INT.cam, cx0 = stageW * 0.5, cy0 = stageH * 0.5;
+  return [(localX - cx0) * c.zoom + cx0 + c.panX, (localY - cy0) * c.zoom + cy0 + c.panY];
+}
+
+function stageToNormPt(sx, sy, rect, stageW, stageH) {
+  if (rect.isVideo) {
+    return [
+      Math.max(0.01, Math.min(0.99, (sx - rect.left) / rect.w)),
+      Math.max(0.01, Math.min(0.99, (sy - rect.top) / rect.h))
+    ];
+  }
+  const c = INT.cam, cx0 = stageW * 0.5, cy0 = stageH * 0.5;
+  const localX = (sx - c.panX - cx0) / c.zoom + cx0;
+  const localY = (sy - c.panY - cy0) / c.zoom + cy0;
+  return [
+    Math.max(0.01, Math.min(0.99, (localX - rect.left) / rect.w)),
+    Math.max(0.01, Math.min(0.99, (localY - rect.top) / rect.h))
+  ];
+}
+
+function getLivePolygons(stageW, stageH, sec) {
+  const rect = getActiveMediaRect(stageW, stageH);
+  if (!rect) return [];
+  const key = getActivePolyKey();
+  const list = POLY_PROFILES[key] || POLY_PROFILES.staticDefault;
+  return list.map((z, zi) => ({
+    part: z.part, zi,
+    pts: z.pts.map(p => normToStagePt(p[0], p[1], rect, stageW, stageH, sec))
+  }));
+}
+
+function pointInPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    const hit = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+    if (hit) inside = !inside;
+  }
+  return inside;
+}
+
+function detectTouchPart(tx, ty, stageW, stageH) {
+  const polys = getLivePolygons(stageW, stageH, performance.now() / 1000);
+  let bestPart = null, bestPrio = -1;
+  for (const poly of polys) {
+    if (pointInPoly(tx, ty, poly.pts)) {
+      const pr = (PART_META[poly.part] && PART_META[poly.part].prio) || 0;
+      if (pr > bestPrio) { bestPrio = pr; bestPart = poly.part; }
+    }
+  }
+  return bestPart;
+}
+
 function clampCamPan(stageW, stageH) {
   const c = INT.cam;
   c.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, c.targetZoom));
-  if (c.targetZoom <= 1.01) {
-    c.targetZoom = 1.0;
-    c.targetPanX = 0;
-    c.targetPanY = 0;
-    return;
-  }
+  if (c.targetZoom <= 1.01) { c.targetZoom = 1.0; c.targetPanX = 0; c.targetPanY = 0; return; }
   const maxX = Math.max(0, stageW * (c.targetZoom - 1) * 0.52);
   const maxY = Math.max(0, stageH * (c.targetZoom - 1) * 0.52);
   c.targetPanX = Math.max(-maxX, Math.min(maxX, c.targetPanX));
   c.targetPanY = Math.max(-maxY, Math.min(maxY, c.targetPanY));
 }
-
-function updateZoomLabel() {
-  const el = document.getElementById('intZoomLbl');
-  if (el) el.textContent = INT.cam.targetZoom.toFixed(1) + 'x';
-}
-
+function updateZoomLabel() { const el = document.getElementById('intZoomLbl'); if (el) el.textContent = INT.cam.targetZoom.toFixed(1) + 'x'; }
 function stepInteractZoom(delta) {
   const stage = document.getElementById('intStage');
   const w = stage ? stage.clientWidth : 340, h = stage ? stage.clientHeight : 420;
-  const oldZ = INT.cam.targetZoom;
-  const newZ = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +(oldZ + delta).toFixed(2)));
+  const oldZ = INT.cam.targetZoom, newZ = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +(oldZ + delta).toFixed(2)));
   const ratio = newZ / Math.max(0.1, oldZ);
-  INT.cam.targetZoom = newZ;
-  INT.cam.targetPanX *= ratio;
-  INT.cam.targetPanY *= ratio;
-  clampCamPan(w, h);
-  updateZoomLabel();
+  INT.cam.targetZoom = newZ; INT.cam.targetPanX *= ratio; INT.cam.targetPanY *= ratio;
+  clampCamPan(w, h); updateZoomLabel();
 }
-
-function resetInteractZoom() {
-  INT.cam.targetZoom = 1.0;
-  INT.cam.targetPanX = 0;
-  INT.cam.targetPanY = 0;
-  updateZoomLabel();
-}
+function resetInteractZoom() { INT.cam.targetZoom = 1.0; INT.cam.targetPanX = 0; INT.cam.targetPanY = 0; updateZoomLabel(); }
 
 function resetJointState() {
   const j = INT.j;
@@ -2039,9 +2194,8 @@ function resetJointState() {
   j.pokeAmp = 0; j.pokeAmpV = 0; j.pokeX = 0; j.pokeY = 0.35;
   j.vidScale = 1; j.vidScaleV = 0; j.blush = 0; j.blushTimer = 0;
   INT.cam.zoom = 1; INT.cam.targetZoom = 1; INT.cam.panX = 0; INT.cam.panY = 0; INT.cam.targetPanX = 0; INT.cam.targetPanY = 0;
-  INT.pointers.clear(); INT.pinching = false; INT.dragging = false;
+  INT.pointers.clear(); INT.pinching = false; INT.dragging = false; INT.dragVertex = null;
   updateZoomLabel();
-  Object.keys(INT.partTrack).forEach(k => { INT.partTrack[k].dx = 0; INT.partTrack[k].dy = 0; INT.partTrack[k].sx = 1; });
 }
 
 function stepSpring(obj, key, target, k, d, dt) {
@@ -2050,12 +2204,52 @@ function stepSpring(obj, key, target, k, d, dt) {
   obj[key] += obj[vk] * dt;
 }
 
+function updateDebugButtonsUI() {
+  const db = document.getElementById('intDebugBtn'), eb = document.getElementById('intEditBtn'), bar = document.getElementById('intEditBar');
+  if (db) db.classList.toggle('on', INT.debugBoxes);
+  if (eb) eb.classList.toggle('edit-on', INT.editMode);
+  if (bar) bar.classList.toggle('show', INT.editMode);
+}
 function toggleHitboxDebug() {
   if (!G.isAdmin) return;
   INT.debugBoxes = !INT.debugBoxes;
-  const b = document.getElementById('intDebugBtn');
-  if (b) b.classList.toggle('on', INT.debugBoxes);
-  showToast(INT.debugBoxes ? '🎯 已顯示全部位跟隨判定框' : '🎯 已隱藏判定框');
+  if (!INT.debugBoxes) INT.editMode = false;
+  updateDebugButtonsUI();
+  showToast(INT.debugBoxes ? '🎯 已顯示身體輪廓線（左右腿分離）' : '🎯 已隱藏輪廓線');
+}
+function toggleHitboxEdit() {
+  if (!G.isAdmin) return;
+  INT.editMode = !INT.editMode;
+  if (INT.editMode) INT.debugBoxes = true;
+  INT.dragVertex = null;
+  updateDebugButtonsUI();
+  showToast(INT.editMode ? '✏️ 拖曳白點即可貼合身體線條，調完按儲存' : '✅ 已退出調線模式');
+}
+function toggleIntVideoPause() {
+  const [vA, vB] = getIntVideos();
+  const v = (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
+  if (!v || !INT.hasVideo) return;
+  if (v.paused) { v.play().catch(() => {}); INT.vidPaused = false; }
+  else { v.pause(); INT.vidPaused = true; }
+  const btn = document.getElementById('intVidPauseBtn');
+  if (btn) btn.textContent = INT.vidPaused ? '▶ 播放' : '⏸ 暫停';
+}
+function saveCurrentPolyProfile() {
+  const key = getActivePolyKey();
+  try { localStorage.setItem('valk_poly_v66_' + key, JSON.stringify(POLY_PROFILES[key])); } catch (e) {}
+  showToast(`💾 已儲存【${key}】貼身輪廓！`);
+}
+function resetCurrentPolyProfile() {
+  const key = getActivePolyKey();
+  if (DEFAULT_POLY_PROFILES[key]) POLY_PROFILES[key] = clonePolys(DEFAULT_POLY_PROFILES[key]);
+  try { localStorage.removeItem('valk_poly_v66_' + key); } catch (e) {}
+  showToast(`↩ 已還原【${key}】預設輪廓`);
+}
+function copyCurrentPolyProfile() {
+  const key = getActivePolyKey();
+  const txt = `${key}: ` + JSON.stringify(POLY_PROFILES[key].map(z => ({ part: z.part, pts: z.pts.map(p => [+p[0].toFixed(3), +p[1].toFixed(3)]) })));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製輪廓座標')).catch(() => prompt('輪廓座標：', txt));
+  else prompt('輪廓座標：', txt);
 }
 
 function getHeroAffection(hid) { try { return Number(localStorage.getItem('valk_aff_' + UID + '_' + hid)) || 1; } catch (e) { return 1; } }
@@ -2094,72 +2288,6 @@ function spawnIntRipple(x, y, color = '#fde047') {
   INT.ripples.push({ x, y, color, life: 0.36, maxLife: 0.36 });
 }
 
-// 🔥 V6.5 全部位判定框：依原皮／時裝自動切換專屬座標，縮放平移 100% 同步貼合
-function getLiveHitboxes(stageW, stageH) {
-  const out = [];
-  if (INT.hasVideo) {
-    const stage = document.getElementById('intStage');
-    const [vA, vB] = getIntVideos();
-    const v = (INT.mode === 'react' && vB && vB.videoWidth > 0) ? vB : vA;
-    if (!stage || !v) return out;
-    const sr = stage.getBoundingClientRect();
-    const vr = v.getBoundingClientRect();
-    if (vr.width <= 10 || vr.height <= 10) return out;
-    const vw = v.videoWidth > 0 ? v.videoWidth : vr.width;
-    const vh = v.videoHeight > 0 ? v.videoHeight : vr.height;
-    const coverScale = Math.max(vr.width / vw, vr.height / vh);
-    const dispW = vw * coverScale, dispH = vh * coverScale;
-    const imgLeft = (vr.left - sr.left) + (vr.width - dispW) * VID_OBJ_POS_X;
-    const imgTop  = (vr.top  - sr.top)  + (vr.height - dispH) * VID_OBJ_POS_Y;
-    const isSkin = !!getEquippedSkinId(G.interactHeroId);
-    const zones = (INT.mode === 'react')
-      ? HITBOX_PROFILES.videoReact
-      : (isSkin ? HITBOX_PROFILES.skinVideoBase : HITBOX_PROFILES.videoBase);
-    for (const z of zones) {
-      out.push({
-        part: z.part,
-        sx: imgLeft + z.cx * dispW,
-        sy: imgTop + z.cy * dispH,
-        srx: Math.max(6, z.rx * dispW),
-        sry: Math.max(6, z.ry * dispH)
-      });
-    }
-    return out;
-  }
-
-  const cr = INT.charRect;
-  if (cr.w <= 10 || cr.h <= 10) return out;
-  const c = INT.cam, baseX = cr.left + cr.w * 0.5;
-  const cx0 = stageW * 0.5, cy0 = stageH * 0.5;
-  for (const z of HITBOX_PROFILES.staticBox) {
-    const tr = INT.partTrack[z.part] || { dx: 0, dy: 0, sx: 1 };
-    const localX = baseX + (z.cx - 0.5) * cr.w * tr.sx + tr.dx;
-    const localY = cr.top + z.cy * cr.h + tr.dy;
-    out.push({
-      part: z.part,
-      sx: (localX - cx0) * c.zoom + cx0 + c.panX,
-      sy: (localY - cy0) * c.zoom + cy0 + c.panY,
-      srx: Math.max(6, z.rx * cr.w * tr.sx * c.zoom),
-      sry: Math.max(6, z.ry * cr.h * c.zoom)
-    });
-  }
-  return out;
-}
-
-function detectTouchPart(tx, ty, stageW, stageH) {
-  const boxes = getLiveHitboxes(stageW, stageH);
-  let bestPart = null, bestDist = 1.0;
-  for (const b of boxes) {
-    const dx = (tx - b.sx) / b.srx, dy = (ty - b.sy) / b.sry;
-    const d2 = dx * dx + dy * dy;
-    if (d2 <= 1.0 && d2 < bestDist) {
-      bestDist = d2;
-      bestPart = b.part;
-    }
-  }
-  return bestPart;
-}
-
 function bindVideoChainEvents() {
   if (INT.vidBound) return;
   const [vA, vB] = getIntVideos();
@@ -2167,25 +2295,16 @@ function bindVideoChainEvents() {
   INT.vidBound = true;
   vB.addEventListener('timeupdate', () => {
     if (!INT.open || INT.mode !== 'react' || INT.switching) return;
-    if (vB.duration && isFinite(vB.duration) && vB.duration > 0.6 && (vB.duration - vB.currentTime) <= 0.22) {
-      returnToBaseVideo();
-    }
+    if (vB.duration && isFinite(vB.duration) && vB.duration > 0.6 && (vB.duration - vB.currentTime) <= 0.22) returnToBaseVideo();
   });
-  vB.addEventListener('ended', () => {
-    if (!INT.open || INT.mode !== 'react') return;
-    returnToBaseVideo();
-  });
+  vB.addEventListener('ended', () => { if (!INT.open || INT.mode !== 'react') return; returnToBaseVideo(); });
 }
 
 function waitVideoFirstFrame(v, timeoutMs = 800) {
   return new Promise(resolve => {
     let done = false;
     const finish = () => { if (!done) { done = true; resolve(); } };
-    const check = () => {
-      if (done) return;
-      if (v.readyState >= 2 && v.currentTime > 0.015) finish();
-      else requestAnimationFrame(check);
-    };
+    const check = () => { if (done) return; if (v.readyState >= 2 && v.currentTime > 0.015) finish(); else requestAnimationFrame(check); };
     requestAnimationFrame(check);
     setTimeout(finish, timeoutMs);
   });
@@ -2193,55 +2312,34 @@ function waitVideoFirstFrame(v, timeoutMs = 800) {
 
 async function enterReactVideo() {
   if (!INT.open || !INT.reactUrl || INT.mode === 'react' || INT.switching) return;
-  const [vA, vB] = getIntVideos();
-  if (!vA || !vB) return;
-  INT.switching = true;
-  clearTimeout(INT.fadeTimer);
-  const seq = INT.loadSeq;
-
+  const [vA, vB] = getIntVideos(); if (!vA || !vB) return;
+  INT.switching = true; clearTimeout(INT.fadeTimer); const seq = INT.loadSeq;
   try { vB.currentTime = 0; } catch (e) {}
   try { await vB.play(); } catch (e) {}
   await waitVideoFirstFrame(vB, 650);
   if (!INT.open || seq !== INT.loadSeq) { INT.switching = false; return; }
-
-  vB.classList.add('active');
-  INT.mode = 'react';
+  vB.classList.add('active'); INT.mode = 'react';
   const stage = document.getElementById('intStage');
   if (stage) { stage.classList.remove('pose-dance'); stage.classList.add('pose-heart'); }
-
-  INT.fadeTimer = setTimeout(() => {
-    if (seq !== INT.loadSeq) return;
-    if (INT.mode === 'react') { try { vA.pause(); } catch (e) {} }
-    INT.switching = false;
-  }, 200);
+  INT.fadeTimer = setTimeout(() => { if (seq !== INT.loadSeq) return; if (INT.mode === 'react') { try { vA.pause(); } catch (e) {} } INT.switching = false; }, 200);
 }
 
 function returnToBaseVideo() {
   if (!INT.open || INT.mode !== 'react' || INT.switching) return;
-  const [vA, vB] = getIntVideos();
-  if (!vA || !vB) return;
-  INT.switching = true;
-  clearTimeout(INT.fadeTimer);
-  const seq = INT.loadSeq;
-
-  vA.play().catch(() => {});
-  vB.classList.remove('active');
-  INT.mode = 'base';
+  const [vA, vB] = getIntVideos(); if (!vA || !vB) return;
+  INT.switching = true; clearTimeout(INT.fadeTimer); const seq = INT.loadSeq;
+  vA.play().catch(() => {}); vB.classList.remove('active'); INT.mode = 'base';
   const stage = document.getElementById('intStage');
   if (stage) { stage.classList.remove('pose-heart'); stage.classList.add('pose-dance'); }
-
-  INT.fadeTimer = setTimeout(() => {
-    if (seq !== INT.loadSeq) return;
-    try { vB.pause(); vB.currentTime = 0; } catch (e) {}
-    INT.switching = false;
-  }, 200);
+  INT.fadeTimer = setTimeout(() => { if (seq !== INT.loadSeq) return; try { vB.pause(); vB.currentTime = 0; } catch (e) {} INT.switching = false; }, 200);
 }
 
 async function initHeroStageVideos(hid) {
   const seq = ++INT.loadSeq;
   clearTimeout(INT.fadeTimer);
-  INT.baseUrl = ''; INT.reactUrl = ''; INT.hasVideo = false; INT.mode = 'base'; INT.switching = false;
+  INT.baseUrl = ''; INT.reactUrl = ''; INT.hasVideo = false; INT.mode = 'base'; INT.switching = false; INT.vidPaused = false;
   INT.staticBackdropDrawn = false;
+  const pb = document.getElementById('intVidPauseBtn'); if (pb) pb.textContent = '⏸ 暫停';
   const [vA, vB] = getIntVideos(), stage = document.getElementById('intStage');
   [vA, vB].forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
   if (stage) stage.classList.remove('pose-dance', 'pose-heart');
@@ -2250,10 +2348,8 @@ async function initHeroStageVideos(hid) {
   let prefix = hid;
   if (sk) {
     const [skDance, skIdle, skHeart, skShy] = await Promise.all([
-      probeMedia(`video/${sk.videoPrefix}_dance.mp4`),
-      probeMedia(`video/${sk.videoPrefix}_idle.mp4`),
-      probeMedia(`video/${sk.videoPrefix}_heart.mp4`),
-      probeMedia(`video/${sk.videoPrefix}_shy.mp4`)
+      probeMedia(`video/${sk.videoPrefix}_dance.mp4`), probeMedia(`video/${sk.videoPrefix}_idle.mp4`),
+      probeMedia(`video/${sk.videoPrefix}_heart.mp4`), probeMedia(`video/${sk.videoPrefix}_shy.mp4`)
     ]);
     if (!INT.open || seq !== INT.loadSeq) return;
     if (skDance || skIdle || skHeart || skShy) {
@@ -2266,10 +2362,8 @@ async function initHeroStageVideos(hid) {
 
   if (!INT.baseUrl && !INT.reactUrl) {
     const [hasDance, hasIdle, hasHeart, hasShy] = await Promise.all([
-      probeMedia(`video/${prefix}_dance.mp4`),
-      probeMedia(`video/${prefix}_idle.mp4`),
-      probeMedia(`video/${prefix}_heart.mp4`),
-      probeMedia(`video/${prefix}_shy.mp4`)
+      probeMedia(`video/${prefix}_dance.mp4`), probeMedia(`video/${prefix}_idle.mp4`),
+      probeMedia(`video/${prefix}_heart.mp4`), probeMedia(`video/${prefix}_shy.mp4`)
     ]);
     if (!INT.open || seq !== INT.loadSeq) return;
     INT.baseUrl = hasDance ? `video/${prefix}_dance.mp4` : (hasIdle ? `video/${prefix}_idle.mp4` : '');
@@ -2280,39 +2374,27 @@ async function initHeroStageVideos(hid) {
 
   DIAG.mp4Ready = true;
   vA.muted = true; vA.playsInline = true; vA.loop = true;
-  if (vA.getAttribute('data-src') !== INT.baseUrl) {
-    vA.setAttribute('data-src', INT.baseUrl);
-    vA.src = INT.baseUrl;
-    vA.load();
-  }
+  if (vA.getAttribute('data-src') !== INT.baseUrl) { vA.setAttribute('data-src', INT.baseUrl); vA.src = INT.baseUrl; vA.load(); }
   try { vA.currentTime = 0; } catch (e) {}
   try { await vA.play(); } catch (e) {}
   await waitVideoFirstFrame(vA, 850);
   if (!INT.open || seq !== INT.loadSeq) return;
 
-  vA.classList.add('active');
-  INT.hasVideo = true;
-  INT.staticBackdropDrawn = false;
+  vA.classList.add('active'); INT.hasVideo = true; INT.staticBackdropDrawn = false;
   if (stage) stage.classList.add('pose-dance');
 
   if (INT.reactUrl && vB && INT.reactUrl !== INT.baseUrl) {
     vB.muted = true; vB.playsInline = true; vB.loop = false;
-    if (vB.getAttribute('data-src') !== INT.reactUrl) {
-      vB.setAttribute('data-src', INT.reactUrl);
-      vB.src = INT.reactUrl;
-      vB.load();
-    }
+    if (vB.getAttribute('data-src') !== INT.reactUrl) { vB.setAttribute('data-src', INT.reactUrl); vB.src = INT.reactUrl; vB.load(); }
   } else if (vB) {
-    vB.removeAttribute('src');
-    vB.removeAttribute('data-src');
-    try { vB.load(); } catch (e) {}
+    vB.removeAttribute('src'); vB.removeAttribute('data-src'); try { vB.load(); } catch (e) {}
   }
 }
 
 function pickPartLine(hid, part) {
   const sid = getEquippedSkinId(hid), sk = sid ? getSkinInfo(sid) : null;
   const vp = HERO_VOICES[hid] || HERO_VOICES.H1;
-  const list = (sk && sk.parts && sk.parts[part]) || (vp.parts && vp.parts[part]) || [vp.idle];
+  const list = (sk && sk.parts && sk.parts[part]) || (vp.parts && vp.parts[part]) || (vp.parts && vp.parts.waist) || [vp.idle];
   const key = (sid || hid) + '_' + part;
   const idx = INT.partCycles[key] || 0;
   INT.partCycles[key] = (idx + 1) % list.length;
@@ -2330,12 +2412,13 @@ function triggerPartImpulse(part, xRatio, yRatio) {
   } else if (part === 'chest') {
     j.chestBounceV += 9.5; j.headNodV -= 3.2; j.headTiltV -= side * 3.8; j.pokeAmpV += 7.5;
     j.vidScaleV += 0.18; j.blushTimer = 3.0;
+  } else if (part === 'hand') {
+    j.waistXV += side * 5.2; j.headTiltV += side * 4.5; j.pokeAmpV += 6.0;
+    j.vidScaleV += 0.10; j.blushTimer = 2.4;
   } else if (part === 'wing') {
-    j.waistXV -= side * 7.8; j.headTiltV -= side * 5.5; j.pokeAmpV += 6.5;
-    j.vidScaleV += 0.10;
+    j.waistXV -= side * 7.8; j.headTiltV -= side * 5.5; j.pokeAmpV += 6.5; j.vidScaleV += 0.10;
   } else if (part === 'waist') {
-    j.waistXV -= side * 8.6; j.headTiltV += side * 6.2; j.chestBounceV += 4.2; j.pokeAmpV += 7.2;
-    j.blushTimer = 2.0;
+    j.waistXV -= side * 8.6; j.headTiltV += side * 6.2; j.chestBounceV += 4.2; j.pokeAmpV += 7.2; j.blushTimer = 2.0;
   } else {
     j.headNodV += 4.8; j.waistXV += side * 3.5; j.pokeAmpV += 5.0;
   }
@@ -2348,8 +2431,7 @@ function triggerBodyTouch(part, tx, ty, xRatio, yRatio) {
   initAudio();
 
   if (!part) {
-    spawnIntRipple(tx, ty, 'rgba(255,255,255,0.38)');
-    spawnIntSparks(tx, ty, ['✨'], 2);
+    spawnIntRipple(tx, ty, 'rgba(255,255,255,0.32)');
     return;
   }
 
@@ -2378,11 +2460,7 @@ function bindInteractStageEvents() {
   const getPinchMetrics = () => {
     const pts = Array.from(INT.pointers.values());
     const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
-    return {
-      dist: Math.max(10, Math.hypot(dx, dy)),
-      midX: (pts[0].x + pts[1].x) * 0.5,
-      midY: (pts[0].y + pts[1].y) * 0.5
-    };
+    return { dist: Math.max(10, Math.hypot(dx, dy)), midX: (pts[0].x + pts[1].x) * 0.5, midY: (pts[0].y + pts[1].y) * 0.5 };
   };
 
   stage.addEventListener('pointerdown', e => {
@@ -2391,18 +2469,37 @@ function bindInteractStageEvents() {
     INT.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (INT.pointers.size === 2) {
-      INT.pinching = true; INT.moved = true; INT.dragging = false;
+      INT.pinching = true; INT.moved = true; INT.dragging = false; INT.dragVertex = null;
       const m = getPinchMetrics();
       INT.pinchDist = m.dist; INT.pinchMidX = m.midX; INT.pinchMidY = m.midY;
       return;
     }
+
+    const rect = stage.getBoundingClientRect();
+    const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+
+    // ✏️ 調線模式：優先偵測是否抓到多邊形白點
+    if (INT.editMode && G.isAdmin && INT.pointers.size === 1) {
+      const polys = getLivePolygons(rect.width, rect.height, performance.now() / 1000);
+      let best = null, bestD = 20;
+      polys.forEach(poly => {
+        poly.pts.forEach((pt, pi) => {
+          const d = Math.hypot(pt[0] - tx, pt[1] - ty);
+          if (d < bestD) { bestD = d; best = { key: getActivePolyKey(), zi: poly.zi, pi }; }
+        });
+      });
+      if (best) {
+        INT.dragVertex = best; INT.moved = true; INT.dragging = false;
+        return;
+      }
+    }
+
     if (INT.pointers.size === 1) {
       INT.dragging = true; INT.moved = false;
       INT.downX = e.clientX; INT.downY = e.clientY;
       INT.lastClientX = e.clientX; INT.lastClientY = e.clientY;
-      const rect = stage.getBoundingClientRect();
-      INT.lastPx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      INT.px = INT.lastPx; INT.py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      INT.lastPx = Math.max(0, Math.min(1, tx / rect.width));
+      INT.px = INT.lastPx; INT.py = Math.max(0, Math.min(1, ty / rect.height));
     }
   });
 
@@ -2411,77 +2508,72 @@ function bindInteractStageEvents() {
     INT.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const rect = stage.getBoundingClientRect();
 
-    if (INT.pointers.size >= 2) {
-      const m = getPinchMetrics();
-      const oldZ = INT.cam.targetZoom;
-      const factor = m.dist / Math.max(10, INT.pinchDist);
-      const newZ = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, oldZ * factor));
-      const actualRatio = newZ / Math.max(0.1, oldZ);
+    // ✏️ 拖曳輪廓白點
+    if (INT.dragVertex && INT.pointers.size === 1) {
+      const mRect = getActiveMediaRect(rect.width, rect.height);
+      if (mRect) {
+        const np = stageToNormPt(e.clientX - rect.left, e.clientY - rect.top, mRect, rect.width, rect.height);
+        const list = POLY_PROFILES[INT.dragVertex.key];
+        if (list && list[INT.dragVertex.zi] && list[INT.dragVertex.zi].pts[INT.dragVertex.pi]) {
+          list[INT.dragVertex.zi].pts[INT.dragVertex.pi] = np;
+        }
+      }
+      return;
+    }
 
-      const relX = (m.midX - rect.left) - rect.width * 0.5;
-      const relY = (m.midY - rect.top) - rect.height * 0.5;
+    if (INT.pointers.size >= 2) {
+      const m = getPinchMetrics(), oldZ = INT.cam.targetZoom;
+      const newZ = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, oldZ * (m.dist / Math.max(10, INT.pinchDist))));
+      const actualRatio = newZ / Math.max(0.1, oldZ);
+      const relX = (m.midX - rect.left) - rect.width * 0.5, relY = (m.midY - rect.top) - rect.height * 0.5;
       INT.cam.targetPanX = (INT.cam.targetPanX - relX) * actualRatio + relX + (m.midX - INT.pinchMidX);
       INT.cam.targetPanY = (INT.cam.targetPanY - relY) * actualRatio + relY + (m.midY - INT.pinchMidY);
       INT.cam.targetZoom = newZ;
-      clampCamPan(rect.width, rect.height);
-      updateZoomLabel();
-
+      clampCamPan(rect.width, rect.height); updateZoomLabel();
       INT.pinchDist = m.dist; INT.pinchMidX = m.midX; INT.pinchMidY = m.midY;
       return;
     }
 
     if (!INT.dragging) return;
     if (Math.hypot(e.clientX - INT.downX, e.clientY - INT.downY) > 10) INT.moved = true;
-
     const moveDx = e.clientX - INT.lastClientX, moveDy = e.clientY - INT.lastClientY;
     INT.lastClientX = e.clientX; INT.lastClientY = e.clientY;
 
     if (INT.cam.targetZoom > 1.03) {
-      INT.cam.targetPanX += moveDx;
-      INT.cam.targetPanY += moveDy;
+      INT.cam.targetPanX += moveDx; INT.cam.targetPanY += moveDy;
       clampCamPan(rect.width, rect.height);
       return;
     }
 
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const dx = nx - INT.lastPx;
-    INT.swingVel = Math.max(-1.8, Math.min(1.8, dx * 24));
+    INT.swingVel = Math.max(-1.8, Math.min(1.8, (nx - INT.lastPx) * 24));
     INT.lastPx = nx; INT.px = nx; INT.py = ny;
-    if (!INT.propOn && Math.abs(e.clientX - INT.downX) > 52) toggleInteractProp(true);
+    if (!INT.editMode && !INT.propOn && Math.abs(e.clientX - INT.downX) > 52) toggleInteractProp(true);
   });
 
   const endPtr = (e) => {
-    const had = INT.pointers.delete(e.pointerId);
-    if (!had) return;
-
+    if (!INT.pointers.delete(e.pointerId)) return;
+    if (INT.dragVertex) { INT.dragVertex = null; return; }
     if (INT.pointers.size === 1) {
       const rem = Array.from(INT.pointers.values())[0];
-      INT.lastClientX = rem.x; INT.lastClientY = rem.y;
-      INT.dragging = true;
+      INT.lastClientX = rem.x; INT.lastClientY = rem.y; INT.dragging = true;
       return;
     }
-
     if (INT.pointers.size === 0) {
       const wasPinch = INT.pinching, wasMoved = INT.moved;
       INT.dragging = false; INT.pinching = false;
-      if (!wasPinch && !wasMoved && e.type === 'pointerup') {
+      if (!INT.editMode && !wasPinch && !wasMoved && e.type === 'pointerup') {
         const rect = stage.getBoundingClientRect();
         const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
-        const xRatio = Math.max(0, Math.min(1, tx / rect.width));
-        const yRatio = Math.max(0, Math.min(1, ty / rect.height));
         const part = detectTouchPart(tx, ty, rect.width, rect.height);
-        triggerBodyTouch(part, tx, ty, xRatio, yRatio);
+        triggerBodyTouch(part, tx, ty, Math.max(0, Math.min(1, tx / rect.width)), Math.max(0, Math.min(1, ty / rect.height)));
       }
     }
   };
   stage.addEventListener('pointerup', endPtr);
   stage.addEventListener('pointercancel', endPtr);
-
-  stage.addEventListener('wheel', e => {
-    e.preventDefault();
-    stepInteractZoom(e.deltaY < 0 ? 0.2 : -0.2);
-  }, { passive: false });
+  stage.addEventListener('wheel', e => { e.preventDefault(); stepInteractZoom(e.deltaY < 0 ? 0.2 : -0.2); }, { passive: false });
 }
 
 function drawJointedCharacter(w, h, dpr, sec) {
@@ -2495,86 +2587,79 @@ function drawJointedCharacter(w, h, dpr, sec) {
   cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cctx.clearRect(0, 0, w, h);
 
-  // 播放動態影片時直接清空靜態畫布，徹底杜絕底層殘影
-  if (INT.hasVideo) {
-    INT.staticBackdropDrawn = true;
-    return;
-  }
+  if (INT.hasVideo) { INT.staticBackdropDrawn = true; return; }
 
   const img = loadImg(getHeroVisualUrl(G.interactHeroId));
   if (!img) return;
 
   const sw = img.naturalWidth, sh = img.naturalHeight, aspect = sw / sh;
-  let drawH = h * 0.94, drawW = drawH * aspect;
+  let drawH = h * 0.96, drawW = drawH * aspect;
   if (drawW > w * 0.98) { drawW = w * 0.98; drawH = drawW / aspect; }
-  const baseX = w * 0.5, baseTop = h * 0.97 - drawH;
+  const baseX = w * 0.5, baseTop = h * 0.98 - drawH;
   INT.charRect.left = baseX - drawW * 0.5;
   INT.charRect.top = baseTop;
   INT.charRect.w = drawW;
   INT.charRect.h = drawH;
 
-  const j = INT.j, breath = Math.sin(sec * 2.35), idleSway = Math.sin(sec * 1.25);
   const SLICES = 32;
   cctx.save();
-
   for (let i = 0; i < SLICES; i++) {
     const t0 = i / SLICES, tm = (i + 0.5) / SLICES;
-    const u = Math.max(0, 1 - tm);
-    const spineBend = u * u;
-    const headW = Math.max(0, 1 - tm / 0.34);
-    const headCurve = headW * headW;
-    const chestW = Math.exp(-Math.pow((tm - 0.36) / 0.14, 2));
-    const pokeW = Math.exp(-Math.pow((tm - j.pokeY) / 0.16, 2));
-    const flutter = Math.sin(sec * 2.7 - tm * 3.6) * (0.6 + 1.8 * u * (1 - tm * 0.35));
-
-    const sx = 1 + chestW * (breath * 0.017 + j.chestBounce * 0.055) + pokeW * Math.abs(j.pokeAmp) * 0.035;
-    const dx = spineBend * (j.waistX * 15 + idleSway * 2.4) + headCurve * (j.headTilt * 11) + flutter + pokeW * j.pokeX * j.pokeAmp * 13;
-    const dy = -u * (breath * 2.8) + headCurve * (j.headNod * 12) + chestW * (j.chestBounce * 4.5) + pokeW * j.pokeAmp * 6.5;
-
-    if (i === 7)  { INT.partTrack.head.dx = dx;  INT.partTrack.head.dy = dy;  INT.partTrack.head.sx = sx; }
-    if (i === 12) { INT.partTrack.chest.dx = dx; INT.partTrack.chest.dy = dy; INT.partTrack.chest.sx = sx; }
-    if (i === 13) { INT.partTrack.wing.dx = dx;  INT.partTrack.wing.dy = dy;  INT.partTrack.wing.sx = sx; }
-    if (i === 17) { INT.partTrack.waist.dx = dx; INT.partTrack.waist.dy = dy; INT.partTrack.waist.sx = sx; }
-    if (i === 24) { INT.partTrack.legs.dx = dx;  INT.partTrack.legs.dy = dy;  INT.partTrack.legs.sx = sx; }
-
+    const d = getSliceDeformAt(tm, sec);
     const sy = t0 * sh, sSliceH = sh / SLICES;
-    const destY = baseTop + t0 * drawH + dy;
+    const destY = baseTop + t0 * drawH + d.dy;
     const destH = (drawH / SLICES) + 1.6;
-    const sliceW = drawW * sx;
-    cctx.drawImage(img, 0, sy, sw, sSliceH, baseX - sliceW * 0.5 + dx, destY, sliceW, destH);
+    const sliceW = drawW * d.sx;
+    cctx.drawImage(img, 0, sy, sw, sSliceH, baseX - sliceW * 0.5 + d.dx, destY, sliceW, destH);
   }
 
-  if (j.blush > 0.02) {
-    const by = baseTop + drawH * 0.24 + INT.partTrack.head.dy;
-    const bx = baseX + INT.partTrack.head.dx;
-    cctx.globalAlpha = j.blush * 0.58;
+  if (INT.j.blush > 0.02) {
+    const hd = getSliceDeformAt(0.26, sec);
+    const by = baseTop + drawH * 0.26 + hd.dy, bx = baseX + hd.dx;
+    cctx.globalAlpha = INT.j.blush * 0.58;
     [-1, 1].forEach(dir => {
       const cx = bx + dir * drawW * 0.065;
       const rg = cctx.createRadialGradient(cx, by, 1, cx, by, 18);
-      rg.addColorStop(0, 'rgba(244,63,94,0.85)');
-      rg.addColorStop(1, 'transparent');
-      cctx.fillStyle = rg;
-      cctx.beginPath(); cctx.arc(cx, by, 18, 0, Math.PI * 2); cctx.fill();
+      rg.addColorStop(0, 'rgba(244,63,94,0.85)'); rg.addColorStop(1, 'transparent');
+      cctx.fillStyle = rg; cctx.beginPath(); cctx.arc(cx, by, 18, 0, Math.PI * 2); cctx.fill();
     });
   }
   cctx.restore();
 }
 
-function drawDebugHitboxes(ictx, w, h) {
+function drawDebugPolygons(ictx, w, h, sec) {
   if (!INT.debugBoxes || !G.isAdmin) return;
-  const boxes = getLiveHitboxes(w, h);
+  const polys = getLivePolygons(w, h, sec);
   ictx.save();
   ictx.font = '900 10px sans-serif';
   ictx.textAlign = 'center';
   ictx.textBaseline = 'middle';
-  for (const b of boxes) {
-    const col = (PART_META[b.part] && PART_META[b.part].color) || '#fde047';
-    ictx.strokeStyle = col; ictx.fillStyle = col; ictx.lineWidth = 1.8;
-    ictx.globalAlpha = 0.22;
-    ictx.beginPath(); ictx.ellipse(b.sx, b.sy, b.srx, b.sry, 0, 0, Math.PI * 2); ictx.fill();
-    ictx.globalAlpha = 0.90; ictx.stroke();
-    ictx.fillStyle = '#ffffff';
-    ictx.fillText(b.part, b.sx, b.sy);
+  for (const poly of polys) {
+    if (!poly.pts.length) continue;
+    const meta = PART_META[poly.part] || { color: '#fde047', short: poly.part };
+    ictx.beginPath();
+    poly.pts.forEach((p, idx) => { if (idx === 0) ictx.moveTo(p[0], p[1]); else ictx.lineTo(p[0], p[1]); });
+    ictx.closePath();
+    ictx.fillStyle = meta.color; ictx.globalAlpha = 0.20; ictx.fill();
+    ictx.strokeStyle = meta.color; ictx.lineWidth = 1.9; ictx.globalAlpha = 0.92; ictx.stroke();
+
+    // 計算多邊形中心點標示部位名稱
+    let cx = 0, cy = 0;
+    poly.pts.forEach(p => { cx += p[0]; cy += p[1]; });
+    cx /= poly.pts.length; cy /= poly.pts.length;
+    ictx.fillStyle = '#090d18'; ictx.globalAlpha = 0.72;
+    ictx.beginPath(); ictx.arc(cx, cy, 9, 0, Math.PI * 2); ictx.fill();
+    ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.98;
+    ictx.fillText(meta.short, cx, cy);
+
+    // ✏️ 調線模式下繪製可拖曳白點
+    if (INT.editMode) {
+      poly.pts.forEach(p => {
+        ictx.beginPath(); ictx.arc(p[0], p[1], 5, 0, Math.PI * 2);
+        ictx.fillStyle = '#ffffff'; ictx.globalAlpha = 0.95; ictx.fill();
+        ictx.strokeStyle = meta.color; ictx.lineWidth = 2; ictx.stroke();
+      });
+    }
   }
   ictx.restore();
 }
@@ -2595,13 +2680,11 @@ function drawInteractFxLoop(ts) {
   c.panX = damp(c.panX, c.targetPanX, 18, dt);
   c.panY = damp(c.panY, c.targetPanY, 18, dt);
   const zoomLayer = document.getElementById('intZoomLayer');
-  if (zoomLayer) {
-    zoomLayer.style.transform = `translate3d(${c.panX.toFixed(2)}px, ${c.panY.toFixed(2)}px, 0) scale(${c.zoom.toFixed(4)})`;
-  }
+  if (zoomLayer) zoomLayer.style.transform = `translate3d(${c.panX.toFixed(2)}px, ${c.panY.toFixed(2)}px, 0) scale(${c.zoom.toFixed(4)})`;
 
   const j = INT.j;
-  const trackX = (INT.dragging && c.targetZoom <= 1.03) ? (INT.px - 0.5) * 1.15 : 0;
-  const trackY = (INT.dragging && c.targetZoom <= 1.03) ? (INT.py - 0.45) * 0.65 : 0;
+  const trackX = (!INT.editMode && INT.dragging && c.targetZoom <= 1.03) ? (INT.px - 0.5) * 1.15 : 0;
+  const trackY = (!INT.editMode && INT.dragging && c.targetZoom <= 1.03) ? (INT.py - 0.45) * 0.65 : 0;
   stepSpring(j, 'headTilt', trackX * 0.85, 115, 11, dt);
   stepSpring(j, 'headNod',  trackY * 0.70, 125, 12, dt);
   stepSpring(j, 'waistX',   trackX * 0.65, 95,  10, dt);
@@ -2614,9 +2697,9 @@ function drawInteractFxLoop(ts) {
 
   const vidRig = document.getElementById('intVidRig');
   if (vidRig && INT.hasVideo) {
-    const vx = Math.max(-10, Math.min(10, j.waistX * 3.2));
-    const vy = Math.max(-10, Math.min(10, Math.sin(sec * 2.2) * 1.4 + j.headNod * 2.2));
-    const sc = Math.max(0.975, Math.min(1.035, j.vidScale));
+    const vx = INT.editMode ? 0 : Math.max(-10, Math.min(10, j.waistX * 3.2));
+    const vy = INT.editMode ? 0 : Math.max(-10, Math.min(10, Math.sin(sec * 2.2) * 1.4 + j.headNod * 2.2));
+    const sc = INT.editMode ? 1 : Math.max(0.975, Math.min(1.035, j.vidScale));
     vidRig.style.transform = `translate3d(${vx.toFixed(2)}px, ${vy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
   }
 
@@ -2629,7 +2712,7 @@ function drawInteractFxLoop(ts) {
   ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ictx.clearRect(0, 0, w, h);
 
-  drawDebugHitboxes(ictx, w, h);
+  drawDebugPolygons(ictx, w, h, sec);
 
   INT.swingVel *= 0.90;
 
@@ -2686,10 +2769,11 @@ function drawInteractFxLoop(ts) {
 }
 
 function stopInteractAnim() {
-  INT.open = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0;
+  INT.open = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0; INT.editMode = false; INT.dragVertex = null;
   clearTimeout(INT.bubTimer); clearTimeout(INT.fadeTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   getIntVideos().forEach(v => { if (v) { try { v.pause(); } catch (e) {} v.classList.remove('active'); } });
+  updateDebugButtonsUI();
 }
 
 function openInteractModal(heroId) {
@@ -2699,10 +2783,11 @@ function openInteractModal(heroId) {
   G.interactHeroId = (heroId && G.data.heroes[heroId]) ? heroId : (G.data.activeHero || owned[0] || 'H1');
   document.getElementById('interactModal').classList.add('open');
   G.modalOpen = true;
-  const dbg = document.getElementById('intDebugBtn');
-  if (dbg) { dbg.style.display = G.isAdmin ? 'inline-block' : 'none'; dbg.classList.toggle('on', INT.debugBoxes); }
-  bindInteractStageEvents();
-  bindVideoChainEvents();
+  const dbg = document.getElementById('intDebugBtn'), ed = document.getElementById('intEditBtn');
+  if (dbg) dbg.style.display = G.isAdmin ? 'inline-block' : 'none';
+  if (ed) ed.style.display = G.isAdmin ? 'inline-block' : 'none';
+  INT.editMode = false; updateDebugButtonsUI();
+  bindInteractStageEvents(); bindVideoChainEvents();
   INT.open = true; INT.propOn = false; INT.lastTs = 0; INT.staticBackdropDrawn = false;
   INT.trails.length = 0; INT.sparks.length = 0; INT.ripples.length = 0;
   resetJointState();
@@ -2776,7 +2861,6 @@ function updateInteractControls() {
   if (wrap) wrap.classList.toggle('show', INT.propOn);
   if (cb) { cb.style.borderColor = c.hex; cb.textContent = `🎨 ${c.name}`; }
 }
-
 function toggleInteractProp(force) {
   initAudio();
   INT.propOn = (typeof force === 'boolean') ? force : !INT.propOn;
@@ -2785,7 +2869,6 @@ function toggleInteractProp(force) {
   if (INT.propOn) showToast('✨ 應援螢光棒已開啟（右上可換色或收起）');
   else INT.trails.length = 0;
 }
-
 function cycleLightstickColor() {
   initAudio();
   INT.colorIdx = (INT.colorIdx + 1) % STICK_COLORS.length;
@@ -2796,7 +2879,7 @@ function cycleLightstickColor() {
   if (stage) spawnIntSparks(stage.clientWidth * 0.5, stage.clientHeight * 0.45, ['✨', '🌟', '🎵'], 8);
   updateInteractControls();
 }
-
+// ========== 第 5 段請直接接貼在下方 ==========
 // ================= 6. 核心戰鬥公式、寶箱、副本與任務 =================
 function getHeroInfo(id) { return HEROES.find(h => h.id === id) || HEROES[0]; }
 function getPetInfo(id) { return PETS.find(p => p.id === id) || PETS[0]; }
@@ -2997,7 +3080,7 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. V6.5 俐落正規橫向 2D 戰鬥引擎 =================
+// ================= 7. V6.6 俐落正規橫向 2D 戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -3523,7 +3606,7 @@ document.getElementById('stageWrap').addEventListener('pointerdown', e => {
   G.frenzy = Math.min(100, G.frenzy + 18); G.heroAtb += 0.34;
   addParticles(mx, my, '#fde047', 4, 85);
 });
-// ========== 第 3 段請直接接貼在下方 ==========
+// ========== 第 6 段（最終段）請直接接貼在下方 ==========
 // ================= 8. 高效快取 UI 渲染（同步顯示換裝造型） =================
 let renderedStyle = '';
 function buildSkillBarDOM(style) {
@@ -3929,7 +4012,7 @@ async function loadLeaderboard(boardType = 'cp', forceRefresh = false) {
 // ================= 12. 🩺 管理員系統體檢中心 =================
 function setQualityMode(mode) {
   DIAG.quality = mode; DIAG.effQuality = mode === 'eco' ? 'eco' : 'high';
-  try { localStorage.setItem('valk_qual_v65', mode); } catch (e) {}
+  try { localStorage.setItem('valk_qual_v66', mode); } catch (e) {}
   resizeCanvas(); runFullDiagnostics();
   showToast(mode === 'eco' ? '🚀 已切換極速流暢模式' : mode === 'high' ? '✨ 已鎖定極致畫質' : '⚖️ 已開啟智慧自動防掉幀');
 }
@@ -3955,7 +4038,7 @@ function runFullDiagnostics() {
     { name: '畫面流暢度 (FPS)', status: fpsStatus, detail: fpsDetail },
     { name: '後端 API 連線', status: apiStatus, detail: !apiUrlOk ? '未填入 /exec 網址' : (DIAG.apiOk ? `正常｜延遲 ${DIAG.lastPingMs} ms（排行/PK 30s 快取）` : `異常：${DIAG.lastApiErr}`) },
     { name: 'LINE LIFF 登入', status: UID && G.data ? 'ok' : 'err', detail: UID ? `已識別（尾碼 ${UID.slice(-6)}）｜區服 ${G.data ? G.data.serverId : '-'}` : '未偵測到 UID' },
-    { name: '縮放互動與限定時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜短片:${DIAG.mp4Ready ? '時裝專屬框＋雙指縮放' : '5部位切片＋雙指縮放'}` },
+    { name: '多邊形輪廓與時裝', status: DIAG.imgFailed === 0 ? 'ok' : 'warn', detail: `立繪 ${DIAG.imgLoaded}/${imgTotal}｜時裝檔 ${skinLoadedCnt}/${SKINS.length}｜短片:${DIAG.mp4Ready ? '多邊形雙腿分離＋拖點調線' : '32層切片＋多邊形輪廓'}` },
     { name: '音檔 (audio/) 狀態', status: 'ok', detail: `BGM:${DIAG.mp3BgmReady ? 'MP3' : '柔和豎琴'}｜配音:${DIAG.mp3VoiceReady ? '單軌語音鎖 MP3' : '靜音柔鈴'}` },
     { name: '腳本穩定度', status: DIAG.errors.length === 0 ? 'ok' : 'err', detail: DIAG.errors.length === 0 ? '0 筆錯誤' : `攔截 ${DIAG.errors.length} 筆異常` }
   ];
@@ -3963,12 +4046,12 @@ function runFullDiagnostics() {
   const sCol = score >= 90 ? '#4ade80' : score >= 70 ? '#fde047' : '#f87171';
   const sb = document.getElementById('diagScoreBox'), dm = document.getElementById('diagMetrics'), dc = document.getElementById('diagChecklist'), de = document.getElementById('diagErrLog');
   if (sb) sb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">管理員系統評分</div><div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">此面板僅管理員可見，一般玩家已完全隔離</div></div><div style="font-size:28px;font-weight:900;color:${sCol};">${score}</div></div>`;
-  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.5</div><div class="diag-lbl">版本</div></div>`;
+  if (dm) dm.innerHTML = `<div class="diag-stat"><div class="diag-val" style="color:${fpsStatus==='ok'?'#4ade80':'#fbbf24'}">${DIAG.fps}</div><div class="diag-lbl">${DIAG.isPowerSave30?'省電Hz':'FPS'}</div></div><div class="diag-stat"><div class="diag-val" style="color:#38bdf8">${DIAG.lastPingMs || '-'}ms</div><div class="diag-lbl">延遲</div></div><div class="diag-stat"><div class="diag-val">${DIAG.imgLoaded}/${imgTotal}</div><div class="diag-lbl">立繪</div></div><div class="diag-stat"><div class="diag-val" style="color:#f9a8d4">V6.6</div><div class="diag-lbl">版本</div></div>`;
   if (dc) dc.innerHTML = checks.map(c => `<div class="diag-item"><div style="min-width:0;"><b style="color:#f8fafc;">${c.name}</b><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c.detail}</div></div><span class="diag-badge diag-${c.status}">${c.status === 'ok' ? '正常' : c.status === 'warn' ? '注意' : '異常'}</span></div>`).join('');
   if (de) de.innerHTML = DIAG.errors.length ? DIAG.errors.map(e => `<div style="color:#fca5a5;">• ${e}</div>`).join('') : '✅ 運行穩定，零報錯。';
 }
 function copyDiagReport() {
-  const txt = `【V6.5 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
+  const txt = `【V6.6 體檢】FPS:${DIAG.fps}(省電30Hz:${DIAG.isPowerSave30}) | Ping:${DIAG.lastPingMs}ms | IMG:${DIAG.imgLoaded}/${Object.keys(ART_ASSETS).length} | SKINS:${Object.keys(SKIN_RESOLVED_IMG).length}/${SKINS.length} | MP4:${DIAG.mp4Ready} | VOICE:${DIAG.mp3VoiceReady} | ERR:${DIAG.errors.join(' | ') || '無'}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製報告')).catch(() => prompt('報告：', txt));
   else prompt('報告：', txt);
 }
@@ -4577,7 +4660,7 @@ window.onload = async () => {
     if (gmBtn) gmBtn.style.display = 'flex';
     if (fp) fp.style.display = 'flex';
   } else {
-    ['gmBtn', 'gmModal', 'fpsPill', 'diagModal', 'intDebugBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+    ['gmBtn', 'gmModal', 'fpsPill', 'diagModal', 'intDebugBtn', 'intEditBtn', 'intEditBar'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
   }
 
   G.data = res.state;
