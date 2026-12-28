@@ -1,0 +1,90 @@
+name: 🎬 女武神影音素材一鍵流水線
+
+on:
+  workflow_dispatch:
+    inputs:
+      priority:
+        description: '執行批次範圍（建議先跑 P0 主打造型）'
+        type: choice
+        default: 'P0'
+        options: ['P0', 'P1', 'P2', 'ALL']
+      target_id:
+        description: '指定單一角色或時裝 ID（留空則依上方優先級跑，例：H10_jk）'
+        type: string
+        default: ''
+      fish_model:
+        description: 'Fish Audio 模型（測試用 s3-pro-free，正式可改 s3-pro）'
+        type: string
+        default: 's3-pro-free'
+      run_voice:
+        description: '執行 Fish Audio 語音批次生成'
+        type: boolean
+        default: true
+      run_video:
+        description: '壓縮 assets_raw/video/ 內的新影片至 video/'
+        type: boolean
+        default: true
+      force_regen:
+        description: '強制全部重做（忽略防重複快取，一般請維持取消勾選）'
+        type: boolean
+        default: false
+      dry_run:
+        description: '僅做缺檔與大小寫健檢（不呼叫 API、不扣額度）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asset-pipeline
+  cancel-in-progress: false
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 檢出專案檔案
+        uses: actions/checkout@v4
+
+      - name: 2. 安裝 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 確認 FFmpeg（音量正規化與影片壓縮用）
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: 4. 安裝 Fish Audio SDK（僅正式生音時安裝）
+        if: ${{ inputs.run_voice && !inputs.dry_run }}
+        run: npm install --no-save fish-audio
+
+      - name: 5. 執行素材流水線與發佈前健檢
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_MODEL: ${{ inputs.fish_model }}
+          ONLY_PRIORITY: ${{ inputs.priority }}
+          TARGET_ID: ${{ inputs.target_id }}
+          RUN_VOICE: ${{ inputs.run_voice }}
+          RUN_VIDEO: ${{ inputs.run_video }}
+          FORCE_REGEN: ${{ inputs.force_regen }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node tools/pipeline.mjs
+
+      - name: 6. 自動將新素材與快取存回倉庫
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/voice video skins tools/.asset_cache.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "✅ 本次無新增或異動素材，不需 Commit。"
+          else
+            git commit -m "chore(assets): 自動產出與規格化影音素材 (${{ inputs.target_id || inputs.priority }})"
+            git pull --rebase origin main
+            git push origin main
+            echo "🎉 已自動推送上線，約 1 分鐘後 GitHub Pages 生效！"
+          fi
