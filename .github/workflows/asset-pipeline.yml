@@ -74,17 +74,39 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: node tools/pipeline.mjs
 
-      - name: 6. 自動將新素材與快取存回倉庫
+      - - name: 6. 自動將新素材與快取存回倉庫
         if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 先備份本次新快取並還原快取檔，避免 pull --rebase 發生衝突
+          cp tools/.asset_cache.json /tmp/local_cache.json 2>/dev/null || true
+          rm -f tools/.asset_cache.json
+          git checkout HEAD -- tools/.asset_cache.json 2>/dev/null || true
+
+          # 拉取最新 main（保留新生成的音檔與影片）
+          git pull --rebase --autostash origin main
+
+          # 合併遠端與本次的快取指紋（兩邊紀錄皆保留）
+          node -e '
+            const fs = require("fs");
+            const read = p => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return { voices: {}, videos: {} }; } };
+            const remote = read("tools/.asset_cache.json");
+            const local = read("/tmp/local_cache.json");
+            const merged = {
+              voices: { ...(remote.voices || {}), ...(local.voices || {}) },
+              videos: { ...(remote.videos || {}), ...(local.videos || {}) }
+            };
+            fs.mkdirSync("tools", { recursive: true });
+            fs.writeFileSync("tools/.asset_cache.json", JSON.stringify(merged, null, 2) + "\n");
+          '
+
           git add audio/voice video skins tools/.asset_cache.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "✅ 本次無新增或異動素材，不需 Commit。"
           else
             git commit -m "chore(assets): 自動產出與規格化影音素材 (${{ inputs.target_id || inputs.priority }})"
-            git pull --rebase origin main
             git push origin main
             echo "🎉 已自動推送上線，約 1 分鐘後 GitHub Pages 生效！"
           fi
