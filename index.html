@@ -5598,5 +5598,174 @@ window.onload = async () => {
   requestAnimationFrame(loop);
 };
 </script>
+  <!-- ================= V7.1 互動室全屏化 ＋ 唯獨摸頭 ＋ 移除底部角色列與應援棒 ================= -->
+<style>
+  /* 1. 互動室改為滿版全屏（移除外框黑邊與圓角） */
+  #interactModal,
+  .interact-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #07090f !important;
+    z-index: 9999 !important;
+  }
+
+  #interactModal > div,
+  .interact-card,
+  .interact-box {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #07090f !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. 立繪與動態影片全屏鋪底，對齊上半身特寫 */
+  #interactStage,
+  .interact-stage {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    z-index: 1 !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+
+  #interactStage img,
+  #interactStage video,
+  .interact-stage img,
+  .interact-stage video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 15% !important;
+  }
+
+  /* 3. 頂部資訊列與關閉按鈕懸浮於全屏上方 */
+  .interact-header,
+  #interactHeader {
+    position: relative !important;
+    z-index: 10 !important;
+    padding: calc(env(safe-area-inset-top, 12px) + 10px) 16px 14px !important;
+    background: linear-gradient(180deg, rgba(7, 9, 15, 0.85) 0%, rgba(7, 9, 15, 0) 100%) !important;
+    border: none !important;
+  }
+
+  /* 4. 對話框與造型切換列懸浮於全屏底部 */
+  .interact-footer,
+  #interactFooter,
+  .interact-bottom {
+    position: relative !important;
+    z-index: 10 !important;
+    margin-top: auto !important;
+    padding: 20px 14px calc(env(safe-area-inset-bottom, 14px) + 14px) !important;
+    background: linear-gradient(0deg, rgba(7, 9, 15, 0.94) 0%, rgba(7, 9, 15, 0.65) 65%, rgba(7, 9, 15, 0) 100%) !important;
+  }
+
+  /* 5. 徹底隱藏紅圈底部角色頭像列與應援棒功能 */
+  #interactHeroList,
+  .interact-hero-list,
+  .interact-char-bar,
+  .hero-thumb-strip,
+  #btnGlowstick,
+  .glowstick-btn,
+  .cheer-stick-wrap,
+  #glowstickOverlay,
+  [data-action="glowstick"],
+  [data-part]:not([data-part="head"]) {
+    display: none !important;
+    pointer-events: none !important;
+  }
+</style>
+
+<script>
+(function () {
+  // 1. 停用應援棒相關全域函式，避免舊事件報錯
+  window.useGlowstick = function () {};
+  window.toggleGlowstick = function () {};
+  window.triggerCheerStick = function () {};
+
+  // 2. 清理底部紅圈角色頭像列與應援棒 DOM 節點
+  function pruneInteractExtras() {
+    const modal = document.getElementById('interactModal') || document.querySelector('.interact-modal');
+    if (!modal) return;
+
+    modal.querySelectorAll('#interactHeroList, .interact-hero-list, .interact-char-bar, #btnGlowstick, .glowstick-btn, #glowstickOverlay').forEach(el => el.remove());
+
+    // 若底部頭像列無固定 class，比對包含多個角色縮圖的橫向容器並移除
+    modal.querySelectorAll('div').forEach(div => {
+      const imgs = div.querySelectorAll(':scope > button img, :scope > div img');
+      if (imgs.length >= 4 && div.offsetHeight > 0 && div.offsetHeight < 110) {
+        div.remove();
+      }
+    });
+  }
+
+  // 3. 鎖定互動舞台：點擊任何位置一律只觸發「摸頭 (head)」
+  const headLineIndex = {};
+  function bindHeadPatOnly() {
+    const stage = document.getElementById('interactStage') || document.querySelector('.interact-stage');
+    if (!stage || stage.dataset.headPatLocked === '1') return;
+    stage.dataset.headPatLocked = '1';
+
+    // 使用 capture 階段攔截所有點擊，防止舊版依 Y 軸觸發胸/腰/腿/翼熱區
+    stage.addEventListener('click', function (e) {
+      if (e.target.closest('button')) return; // 保留右上角「動態演出」按鈕
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      if (typeof window.triggerHeroInteract === 'function') {
+        window.triggerHeroInteract('head', e);
+        return;
+      }
+
+      // 備援播放邏輯：嚴格對應當前造型或角色，只輪播 head_1 ~ head_3
+      const st = window.gameState || window.state || {};
+      const heroId = st.activeHero || 'H10';
+      const skinId = (st.equippedSkins && st.equippedSkins[heroId]) || '';
+      const prefix = skinId || heroId;
+      const maxLine = skinId ? 3 : 2;
+      const nextLine = ((headLineIndex[prefix] || 0) % maxLine) + 1;
+      headLineIndex[prefix] = nextLine;
+
+      if (window._currentVoiceAudio) {
+        try { window._currentVoiceAudio.pause(); } catch (_) {}
+      }
+      const audio = new Audio(`audio/voice/${prefix}_head_${nextLine}.mp3`);
+      window._currentVoiceAudio = audio;
+      audio.play().catch(() => {});
+    }, true);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    pruneInteractExtras();
+    bindHeadPatOnly();
+    const observer = new MutationObserver(() => {
+      pruneInteractExtras();
+      bindHeadPatOnly();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
