@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>👑 緋紅女武神・獨立 GM 管理後台</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: #0e1424;
+      --card: rgba(16, 23, 42, 0.92);
+      --gold: #f5d076;
+      --line: rgba(245, 208, 118, 0.28);
+      --r-N: #34d399; --r-R: #38bdf8; --r-SR: #c084fc; --r-SSR: #fb923c; --r-UR: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(circle at 50% 0%, #1b132b 0%, #070a14 55%, #04060c 100%);
+      color: #f8fafc; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      padding: 14px 12px 40px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 14px; border-radius: 16px; margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(136, 19, 55, 0.55), rgba(14, 20, 36, 0.95));
+      border: 1px solid var(--line);
+    }
+    .title { font-size: 16px; font-weight: 900; color: #fef3c7; }
+    .sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .card-t { font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 8px; }
+    .lbl { display: block; font-size: 10.5px; color: #94a3b8; font-weight: 700; margin-bottom: 3px; }
+    .inp {
+      width: 100%; background: rgba(6, 9, 18, 0.92); border: 1px solid rgba(148, 163, 184, 0.34);
+      border-radius: 9px; color: #f8fafc; padding: 8px 10px; font-size: 12.5px; outline: none;
+    }
+    .inp:focus { border-color: var(--gold); }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+      background: rgba(8, 11, 22, 0.85); padding: 4px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 10px;
+    }
+    .tab {
+      background: transparent; color: #94a3b8; border: 1px solid transparent; border-radius: 9px;
+      padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #be123c, #7e22ce);
+      color: #fff; border-color: rgba(245, 208, 118, 0.55);
+    }
+    .btn {
+      background: linear-gradient(135deg, #f5d076, #c6923a); color: #181207;
+      border: 1px solid rgba(255, 251, 235, 0.45); border-radius: 9px;
+      padding: 8px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn.green { background: linear-gradient(135deg, #10b981, #047857); color: #ecfdf5; border-color: rgba(167, 243, 208, 0.4); }
+    .btn.blue { background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; border-color: rgba(125, 211, 252, 0.4); }
+    .btn.purple { background: linear-gradient(135deg, #a855f7, #6d28d9); color: #fff; border-color: rgba(233, 213, 255, 0.4); }
+    .btn.danger { background: linear-gradient(135deg, #e11d48, #9f1239); color: #fff; border-color: rgba(253, 164, 175, 0.4); }
+    .btn.ghost { background: rgba(30, 41, 59, 0.88); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.3); }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .chip {
+      flex: 1; min-width: 66px; background: rgba(20, 28, 50, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3); color: var(--gold);
+      border-radius: 8px; padding: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(9, 13, 24, 0.82); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 11.5px;
+    }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+    .b-srv { background: rgba(30, 58, 138, 0.75); color: #93c5fd; }
+    .b-skin { background: linear-gradient(90deg, #9333ea, #db2777); color: #fff; }
+    .note {
+      background: rgba(15, 23, 42, 0.88); border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: #bae6fd; line-height: 1.5; margin-bottom: 8px;
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99;
+      background: rgba(10, 14, 28, 0.95); border: 1px solid var(--gold); color: #fef3c7;
+      padding: 8px 16px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 92vw;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="title">👑 緋紅女武神・獨立 GM 管理後台</div>
+      <div class="sub" id="statusLine">等待管理員驗證登入（此頁已與玩家端完全分離）</div>
+    </div>
+    <button class="btn ghost" id="btnRefreshTop" style="display:none;" onclick="refreshAll()">🔄 同步</button>
+  </div>
+
+  <!-- 驗證登入區 -->
+  <div id="loginBox" class="card" style="border-color:rgba(244,63,94,0.55);">
+    <div class="card-t">🔒 管理員雙重驗證</div>
+    <div class="note">從 LINE 開啟會自動帶入你的 UID；若從電腦瀏覽器開啟，請貼上你的管理員 LINE UID（系統會記在本機方便下次登入）。</div>
+    <div style="margin-bottom:8px;">
+      <label class="lbl">管理員 UID</label>
+      <input class="inp" id="inUid" placeholder="例：Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="lbl">管理密碼（GM_PIN）</label>
+      <input type="password" class="inp" id="inPin" placeholder="輸入 GM_PIN" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn danger" style="width:100%;padding:10px;font-size:13px;" id="btnLogin" onclick="doLogin()">驗證並進入後台</button>
+  </div>
+
+  <!-- 主控制台 -->
+  <div id="mainBox" style="display:none;">
+    <div class="tabs">
+      <button class="tab active" id="t_players" onclick="swTab('players')">👥 玩家</button>
+      <button class="tab" id="t_codes" onclick="swTab('codes')">🎁 序號</button>
+      <button class="tab" id="t_config" onclick="swTab('config')">⚙️ 維護機率</button>
+      <button class="tab" id="t_broad" onclick="swTab('broad')">📢 公告</button>
+      <button class="tab" id="t_diag" onclick="swTab('diag')">🩺 狀態</button>
+    </div>
+
+    <!-- 1. 玩家管控 -->
+    <div id="p_players">
+      <div class="card">
+        <div class="g2">
+          <input class="inp" id="kwSearch" placeholder="🔍 搜尋暱稱 / 區服 / UID 尾碼" oninput="filterPlayers()" />
+          <select class="inp" id="selSort" onchange="filterPlayers()">
+            <option value="cp">排序：戰力</option>
+            <option value="vip">排序：VIP 累儲</option>
+            <option value="lv">排序：等級</option>
+          </select>
+        </div>
+        <select class="inp" id="selPlayer" onchange="renderPlayerInfo()" style="margin-bottom:8px;"></select>
+        <div id="playerInfo" style="font-size:12px;line-height:1.7;color:#cbd5e1;background:rgba(6,9,18,0.72);padding:9px 10px;border-radius:10px;"></div>
+      </div>
+
+      <div class="card" style="border-color:rgba(245,208,118,0.4);">
+        <div class="card-t">⚡ 特權開關與區服調動</div>
+        <div class="g3">
+          <button class="btn" id="btnInf" onclick="togglePower('infRes')">♾️ 無限:關</button>
+          <button class="btn" id="btnGod" onclick="togglePower('godMode')">🛡️ 無敵:關</button>
+          <button class="btn" id="btnHide" onclick="togglePower('hideRank')">🙈 隱榜:關</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select class="inp" id="selPlayerSrv"></select>
+          <button class="btn blue" style="flex-shrink:0;" onclick="execModify({serverId:val('selPlayerSrv')})">🌐 調動區服</button>
+        </div>
+        <button class="chip" style="width:100%;color:#4ade80;border-color:rgba(16,185,129,0.5);" onclick="execModify({fillMaxRes:true})">💰 一鍵塞滿測試資源</button>
+      </div>
+
+      <div class="card">
+        <div class="card-t">💰 物資加減（正數加、負數扣）</div>
+        <div class="chips">
+          <button class="chip" onclick="execModify({diaDelta:1000})">+1K💎</button>
+          <button class="chip" onclick="execModify({diaDelta:5000})">+5K💎</button>
+          <button class="chip" onclick="execModify({chestDelta:500})">+500🔮</button>
+          <button class="chip" onclick="execModify({stoneDelta:50})">+50💠</button>
+        </div>
+        <div class="g2">
+          <div><label class="lbl">💎 鑽石加減</label><input type="number" class="inp" id="dDia" placeholder="5000 或 -500" /></div>
+          <div><label class="lbl">💰 金幣加減</label><input type="number" class="inp" id="dGold" placeholder="100000" /></div>
+          <div><label class="lbl">🔮 裝備箱加減</label><input type="number" class="inp" id="dChest" placeholder="200 或 -50" /></div>
+          <div><label class="lbl">💠 覺醒石加減</label><input type="number" class="inp" id="dStone" placeholder="50" /></div>
+          <div><label class="lbl">💵 VIP 累儲 (NT)</label><input type="number" class="inp" id="dVip" placeholder="290" /></div>
+          <div><label class="lbl">⭐ 指定等級</label><input type="number" class="inp" id="sLv" placeholder="留空不改" /></div>
+          <div><label class="lbl">📍 指定關卡</label><input type="number" class="inp" id="sStage" placeholder="留空不改" /></div>
+          <div><label class="lbl">✏️ 修改暱稱</label><input class="inp" id="sName" placeholder="留空不改" /></div>
+        </div>
+        <div class="g2">
+          <button class="btn green" onclick="applyResources()">✅ 套用數值設定</button>
+          <button class="btn blue" onclick="execModify({refillTickets:true})">🎫 補滿今日門票</button>
+        </div>
+        <div class="g3" style="margin-bottom:0;">
+          <button class="chip" style="color:#7dd3fc;" onclick="execModify({gearUpgradeAll:true})">⚔️全裝+100</button>
+          <button class="chip" style="color:#fda4af;" onclick="execModify({gearAllUr:true})">🔥全套UR裝</button>
+          <button class="chip" style="color:#86efac;" onclick="execModify({petAllMax:true})">🐾滿級全寵</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t" style="color:#c084fc;">👑 女武神與時裝發放</div>
+        <div class="g2">
+          <div><label class="lbl">選擇女武神</label><select class="inp" id="selHero"></select></div>
+          <div><label class="lbl">星級（★）</label><input type="number" class="inp" id="inStar" value="1" min="1" /></div>
+        </div>
+        <div class="g3">
+          <button class="btn" onclick="heroOp('add')">➕ 發放改星</button>
+          <button class="btn purple" onclick="heroOp('main')">⚡ 設為主戰</button>
+          <button class="btn danger" onclick="heroOp('remove')">🗑️ 刪除女角</button>
+        </div>
+        <div style="margin:10px 0 6px;"><label class="lbl">限定時裝</label><select class="inp" id="selSkin"></select></div>
+        <div class="g3" style="margin-bottom:0;">
+          <button class="btn green" onclick="skinOp('add')">🎁 發放時裝</button>
+          <button class="btn purple" onclick="skinOp('equip')">👗 發並穿戴</button>
+          <button class="btn danger" onclick="skinOp('remove')">🗑️ 收回時裝</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(244,63,94,0.45);">
+        <div class="card-t" style="color:#fda4af;">⚠️ 帳號封鎖 / 重置 / 刪號</div>
+        <input class="inp" id="inBanReason" placeholder="封鎖理由（可留空）" style="margin-bottom:8px;" />
+        <div class="g3" style="margin-bottom:0;">
+          <button class="btn" id="btnBan" onclick="toggleBan()">🚫 封鎖帳號</button>
+          <button class="btn danger" onclick="if(confirm('確定重置該玩家進度回 Lv.1？'))execModify({resetAll:true})">♻️ 重置進度</button>
+          <button class="btn danger" style="background:#7f1d1d;" onclick="deletePlayer()">💀 徹底刪號</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(16,185,129,0.45);">
+        <div class="card-t" style="color:#6ee7b7;">🎁 全服一鍵補償</div>
+        <div class="g3">
+          <div><label class="lbl">💎 鑽石</label><input type="number" class="inp" id="allDia" value="500" /></div>
+          <div><label class="lbl">🔮 裝備箱</label><input type="number" class="inp" id="allChest" value="30" /></div>
+          <div><label class="lbl">💠 覺醒石</label><input type="number" class="inp" id="allStone" value="5" /></div>
+        </div>
+        <button class="btn green" style="width:100%;" onclick="giveAll()">🎁 立即發放全服福利並播報</button>
+      </div>
+    </div>
+
+    <!-- 2. 序號管理 -->
+    <div id="p_codes" style="display:none;">
+      <div class="card">
+        <div class="card-t">⚡ 快速帶入檔位並產生序號</div>
+        <div class="chips" id="presetRow"></div>
+        <div class="g2">
+          <div><label class="lbl">序號代碼</label><div style="display:flex;gap:4px;"><input class="inp" id="cId" placeholder="VIP888" style="text-transform:uppercase;" /><button class="btn ghost" onclick="genCode()">🎲</button></div></div>
+          <div><label class="lbl">禮包名稱</label><input class="inp" id="cTitle" placeholder="限定禮包" /></div>
+          <div><label class="lbl">💎 鑽石</label><input type="number" class="inp" id="cDia" value="1500" /></div>
+          <div><label class="lbl">💰 金幣</label><input type="number" class="inp" id="cGold" value="0" /></div>
+          <div><label class="lbl">🔮 裝備箱</label><input type="number" class="inp" id="cChest" value="100" /></div>
+          <div><label class="lbl">💠 覺醒石</label><input type="number" class="inp" id="cStone" value="15" /></div>
+          <div><label class="lbl">附贈女角</label><select class="inp" id="cHero"></select></div>
+          <div><label class="lbl">👗 附贈時裝</label><select class="inp" id="cSkin"></select></div>
+          <div><label class="lbl">可用人數</label><input type="number" class="inp" id="cUses" value="1" min="1" /></div>
+          <div><label class="lbl">💵 VIP 累儲 (NT)</label><input type="number" class="inp" id="cPrice" value="390" min="0" /></div>
+        </div>
+        <button class="btn green" style="width:100%;" onclick="createCode()">✨ 產生並上架序號</button>
+      </div>
+      <div class="card"><div class="card-t">📜 線上序號清單</div><div id="codeList"></div></div>
+    </div>
+
+    <!-- 3. 維護與機率 -->
+    <div id="p_config" style="display:none;">
+      <div class="card" style="border-color:rgba(244,63,94,0.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="card-t" style="margin:0;color:#fda4af;">🛠️ 維護更新鎖定（攔截一般玩家）</span>
+          <input type="checkbox" id="cfgMaint" style="width:18px;height:18px;accent-color:#f43f5e;" />
+        </div>
+        <div class="g2">
+          <div><label class="lbl">版本號</label><input class="inp" id="cfgVer" value="V7.2" /></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn danger" id="btnQuickMaint" style="width:100%;" onclick="quickMaint()">🚨 立即開啟維護</button></div>
+        </div>
+        <label class="lbl">維護通知文案</label>
+        <textarea class="inp" id="cfgMaintMsg" rows="2"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-t">⭐ 全服角色星級上限</div>
+        <div style="display:flex;gap:6px;">
+          <input type="number" class="inp" id="cfgMaxStar" value="999" min="1" />
+          <button class="btn ghost" onclick="setVal('cfgMaxStar',50)">50★</button>
+          <button class="btn ghost" onclick="setVal('cfgMaxStar',200)">200★</button>
+          <button class="btn ghost" onclick="setVal('cfgMaxStar',999)">999★</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(192,132,252,0.45);">
+        <div class="card-t" style="color:#e9d5ff;">🎰 抽卡機率與單角倍率</div>
+        <div class="chips">
+          <button class="chip" onclick="presetRates('std')">標準機率</button>
+          <button class="chip" onclick="presetRates('up')">🔥 雙倍UP</button>
+          <button class="chip" onclick="presetRates('ur')">👑 100% UR</button>
+          <button class="chip" style="color:#6ee7b7;" onclick="normRates()">⚖️ 正規化100%</button>
+        </div>
+        <div class="g5">
+          <div><label class="lbl" style="color:var(--r-UR)">UR%</label><input type="number" step="0.1" class="inp" id="rUR" oninput="evalRates()" /></div>
+          <div><label class="lbl" style="color:var(--r-SSR)">SSR%</label><input type="number" step="0.1" class="inp" id="rSSR" oninput="evalRates()" /></div>
+          <div><label class="lbl" style="color:var(--r-SR)">SR%</label><input type="number" step="0.1" class="inp" id="rSR" oninput="evalRates()" /></div>
+          <div><label class="lbl" style="color:var(--r-R)">R%</label><input type="number" step="0.1" class="inp" id="rR" oninput="evalRates()" /></div>
+          <div><label class="lbl" style="color:var(--r-N)">N%</label><input type="number" step="0.1" class="inp" id="rN" oninput="evalRates()" /></div>
+        </div>
+        <div class="note" id="rateEval"></div>
+        <div class="g2" id="multGrid"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="card-t" style="margin:0;">🌐 區服管理</span>
+          <button class="btn blue" onclick="addSrv()">＋ 加開新服</button>
+        </div>
+        <div id="srvEditor"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="card-t" style="margin:0;">💎 儲值檔位設定</span>
+          <button class="btn green" onclick="addPack()">＋ 新增檔位</button>
+        </div>
+        <div id="packEditor"></div>
+        <label class="lbl">付款方式（逗號分隔）</label>
+        <input class="inp" id="cfgPayMethods" style="margin-bottom:8px;" />
+        <label class="lbl">收款說明</label>
+        <textarea class="inp" id="cfgPayNote" rows="2"></textarea>
+      </div>
+
+      <button class="btn green" style="width:100%;padding:12px;font-size:13.5px;" onclick="saveConfig()">💾 儲存全部設定並即時套用全服</button>
+    </div>
+
+    <!-- 4. 公告與聊天 -->
+    <div id="p_broad" style="display:none;">
+      <div class="card">
+        <div class="card-t">📢 發送全服公告</div>
+        <input class="inp" id="inBroad" placeholder="輸入公告內容..." style="margin-bottom:8px;" />
+        <div class="g2" style="margin-bottom:0;">
+          <button class="btn" onclick="sendBroad(false)">🟡 推播跑馬燈</button>
+          <button class="btn danger" onclick="sendBroad(true)">🚨 緊急置頂橫幅</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-t">📜 線上跑馬燈清單</div><div id="broadList"></div></div>
+      <div class="card" style="border-color:rgba(244,63,94,0.45);">
+        <button class="btn danger" style="width:100%;" onclick="clearChat()">🧹 一鍵清空世界聊天室所有對話</button>
+      </div>
+    </div>
+
+    <!-- 5. 連線與系統體檢 -->
+    <div id="p_diag" style="display:none;">
+      <div class="card">
+        <div class="card-t">🩺 後端連線與資源健康狀態</div>
+        <div id="diagBody"></div>
+        <button class="btn blue" style="width:100%;margin-top:6px;" onclick="runDiag()">🔍 重新檢測 API 與素材</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-WZBQVM7To8tNy5_fEeGk4tDIXMGY7_s0HRqjd-Bsch2_e/exec';
+const LIFF_ID = '2013436528-s6vnakLz';
+
+const HEROES = [
+  { id:'H1', name:'見習女劍士', r:'N' }, { id:'H2', name:'烈火女戰姬', r:'N' },
+  { id:'H3', name:'蒼藍冰騎姬', r:'R' }, { id:'H4', name:'迅雷影女忍', r:'R' },
+  { id:'H5', name:'紫電女刺客', r:'SR' }, { id:'H6', name:'聖光女劍聖', r:'SR' },
+  { id:'H7', name:'煉獄炎姬', r:'SSR' }, { id:'H8', name:'雷鳴女戰神', r:'SSR' },
+  { id:'H9', name:'緋紅血皇姬', r:'UR' }, { id:'H10', name:'緋紅龍女帝', r:'UR' }
+];
+const SKINS = [
+  { id:'H10_jk', heroId:'H10', name:'學院 JK 裙・黑絲', short:'🎀 JK黑絲', price:390, dia:1200, chests:120, stones:15 },
+  { id:'H10_swim', heroId:'H10', name:'盛夏緋紅泳裝', short:'👙 緋紅泳裝', price:490, dia:1800, chests:180, stones:25 }
+];
+const RCOL = { N:'#34d399', R:'#38bdf8', SR:'#c084fc', SSR:'#fb923c', UR:'#f43f5e' };
+
+const A = { uid:'', pin:'', pingMs:0, players:[], codes:[], broadcasts:[], config:{}, editSrvs:[], editPacks:[] };
+
+function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmt(n) {
+  const v = Number(n) || 0, abs = Math.abs(v);
+  if (abs < 1e4) return Math.floor(v).toLocaleString();
+  const u = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
+  let i = 0, x = abs; while (x >= 1000 && i < u.length - 1) { x /= 1000; i++; }
+  return (v < 0 ? '-' : '') + x.toFixed(x >= 100 ? 0 : 1).replace(/\.0$/, '') + u[i];
+}
+function toast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+async function apiCall(api, payload = {}) {
+  const t0 = performance.now();
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api, uid: A.uid, pin: A.pin, ...payload }), redirect: 'follow'
+    });
+    const txt = await res.text();
+    A.pingMs = Math.round(performance.now() - t0);
+    return JSON.parse(txt);
+  } catch (e) {
+    return { ok: false, error: '⚠️ 連線失敗：' + (e.message || '網路異常') };
+  }
+}
+
+async function doLogin() {
+  A.uid = val('inUid').trim();
+  A.pin = val('inPin').trim();
+  if (!A.uid || !A.pin) { toast('⚠️ 請填寫管理員 UID 與 GM_PIN'); return; }
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true; btn.textContent = '驗證中...';
+  const res = await apiCall('gmListAll');
+  btn.disabled = false; btn.textContent = '驗證並進入後台';
+  if (!res || !res.ok) { toast(res ? res.error : '❌ 驗證失敗'); return; }
+
+  try { localStorage.setItem('valk_admin_uid', A.uid); } catch {}
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('mainBox').style.display = 'block';
+  document.getElementById('btnRefreshTop').style.display = 'inline-block';
+  document.getElementById('statusLine').textContent = `已登入管理員（尾碼 ${A.uid.slice(-6)}）｜API 延遲 ${A.pingMs}ms`;
+  initSelects();
+  hydrate(res);
+  toast('👑 GM 獨立後台已解鎖！');
+}
+
+function initSelects() {
+  const hOpts = HEROES.map(h => `<option value="${h.id}">[${h.r}] ${h.id} ${h.name}</option>`).join('');
+  const sOpts = SKINS.map(s => `<option value="${s.id}">${s.short}（${s.name}）</option>`).join('');
+  document.getElementById('selHero').innerHTML = hOpts;
+  document.getElementById('cHero').innerHTML = '<option value="">不附贈女角</option>' + hOpts;
+  document.getElementById('selSkin').innerHTML = sOpts;
+  document.getElementById('cSkin').innerHTML = '<option value="">不附贈時裝</option>' + sOpts;
+}
+
+async function refreshAll() {
+  const res = await apiCall('gmListAll');
+  if (res && res.ok) { hydrate(res); toast(`🔄 同步完成 (${A.pingMs}ms)`); }
+  else toast(res ? res.error : '❌ 同步失敗');
+}
+
+function hydrate(res) {
+  A.players = res.players || []; A.codes = res.codes || [];
+  A.broadcasts = res.broadcasts || []; A.config = res.config || {};
+  document.getElementById('selPlayerSrv').innerHTML = (A.config.servers || [{ id:'S1', name:'緋紅聖域' }])
+    .map(s => `<option value="${esc(s.id)}">[${esc(s.id)}] ${esc(s.name)}</option>`).join('');
+  filterPlayers(); renderPresets(); renderCodes(); renderConfig(); renderBroads();
+}
+
+function swTab(k) {
+  ['players', 'codes', 'config', 'broad', 'diag'].forEach(id => {
+    document.getElementById('t_' + id).classList.toggle('active', id === k);
+    document.getElementById('p_' + id).style.display = id === k ? 'block' : 'none';
+  });
+  if (k === 'diag') runDiag();
+}
+
+function filterPlayers() {
+  const kw = val('kwSearch').trim().toLowerCase(), sb = val('selSort');
+  const arr = A.players.filter(p => !kw || String(p.name).toLowerCase().includes(kw) || String(p.uid).toLowerCase().includes(kw) || String(p.serverId || '').toLowerCase().includes(kw));
+  if (sb === 'vip') arr.sort((a, b) => (b.vipExp - a.vipExp) || (b.cp - a.cp));
+  else if (sb === 'lv') arr.sort((a, b) => b.lv - a.lv);
+  else arr.sort((a, b) => b.cp - a.cp);
+
+  const sel = document.getElementById('selPlayer'), prev = sel.value;
+  sel.innerHTML = arr.length ? arr.map(p => `<option value="${esc(p.uid)}">[${esc(p.serverId || 'S1')}]${p.banned ? '[停]' : ''}${p.godMode ? '🛡️' : ''}${p.infRes ? '♾️' : ''}${esc(p.name)} (Lv.${fmt(p.lv)})</option>`).join('') : '<option value="">查無玩家</option>';
+  if (prev && arr.some(p => p.uid === prev)) sel.value = prev;
+  renderPlayerInfo();
+}
+
+function renderPlayerInfo() {
+  const p = A.players.find(x => x.uid === val('selPlayer'));
+  const box = document.getElementById('playerInfo');
+  if (!p) { box.textContent = '無資料'; return; }
+  const skinTxt = Array.isArray(p.skins) && p.skins.length ? p.skins.map(id => { const s = SKINS.find(x => x.id === id); return s ? s.short : id; }).join('、') : '無';
+  box.innerHTML = `
+    <div><span class="badge b-srv">${esc(p.serverId || 'S1')}</span> <b style="color:var(--gold)">${esc(p.name)}</b> ${p.banned ? '<span style="color:#f43f5e">[停權]</span>' : ''}｜👑VIP${p.vipLv} (NT$${p.vipExp})</div>
+    <div>⚡戰力 ${fmt(p.cp)}｜⭐Lv.${fmt(p.lv)}｜📍關卡 ${p.stage}｜⚔️PK ${p.pvpRating || 1000}分</div>
+    <div>💰${fmt(p.gold)}｜💎${fmt(p.diamonds)}｜🔮${fmt(p.chests)}箱｜💠${fmt(p.stones)}石｜🪙${fmt(p.guildCoins || 0)}幣</div>
+    <div style="color:#f9a8d4;">👗 時裝：${esc(skinTxt)}｜UID 尾碼：${esc(p.uid.slice(-6))}</div>`;
+  setVal('selPlayerSrv', p.serverId || 'S1');
+  const setB = (id, on, t1, t0, cls) => { const b = document.getElementById(id); b.textContent = on ? t1 : t0; b.className = 'btn ' + (on ? cls : ''); };
+  setB('btnInf', p.infRes, '♾️ 無限:開', '♾️ 無限:關', 'green');
+  setB('btnGod', p.godMode, '🛡️ 無敵:開', '🛡️ 無敵:關', 'danger');
+  setB('btnHide', p.hideRank, '🙈 隱榜:開', '🙈 隱榜:關', 'purple');
+  setB('btnBan', p.banned, '🔓 解除封鎖', '🚫 封鎖帳號', 'green');
+}
+
+async function execModify(ops) {
+  const targetUid = val('selPlayer'); if (!targetUid) return;
+  const res = await apiCall('gmModifyPlayer', { targetUid, ops });
+  toast(res ? (res.msg || res.error) : '❌ 操作失敗');
+  if (res && res.ok) refreshAll();
+}
+function togglePower(f) { const p = A.players.find(x => x.uid === val('selPlayer')); if (p) execModify({ [f]: !p[f] }); }
+function applyResources() {
+  const ops = {
+    diaDelta: Number(val('dDia')) || 0, goldDelta: Number(val('dGold')) || 0,
+    chestDelta: Number(val('dChest')) || 0, stoneDelta: Number(val('dStone')) || 0,
+    vipDelta: Number(val('dVip')) || 0, lvSet: Number(val('sLv')) || 0,
+    stageSet: Number(val('sStage')) || 0, rename: val('sName').trim()
+  };
+  ['dDia','dGold','dChest','dStone','dVip','sLv','sStage','sName'].forEach(id => setVal(id, ''));
+  execModify(ops);
+}
+function heroOp(mode) {
+  const hid = val('selHero'), star = Number(val('inStar')) || 1;
+  execModify(mode === 'add' ? { addHeroId: hid, addHeroStar: star } : mode === 'main' ? { addHeroId: hid, addHeroStar: star, setHeroMain: true } : { removeHeroId: hid });
+}
+function skinOp(mode) {
+  const sid = val('selSkin'), sk = SKINS.find(x => x.id === sid); if (!sk) return;
+  if (mode === 'remove') execModify({ removeSkinId: sid, skinHeroId: sk.heroId });
+  else execModify({ addSkinId: sid, skinHeroId: sk.heroId, equipSkin: mode === 'equip' });
+}
+function toggleBan() {
+  const p = A.players.find(x => x.uid === val('selPlayer')); if (!p) return;
+  if (!p.banned && p.uid === A.uid) { toast('⚠️ 無法封鎖自己'); return; }
+  execModify({ banned: !p.banned, banReason: val('inBanReason').trim() || '違反規範，帳號已停權' });
+}
+async function deletePlayer() {
+  const tUid = val('selPlayer'); if (!tUid || tUid === A.uid) { toast('⚠️ 無法刪除自己'); return; }
+  if (!confirm('確定徹底刪除此玩家存檔？')) return;
+  const res = await apiCall('gmDeletePlayer', { targetUid: tUid });
+  toast(res ? (res.msg || res.error) : '❌ 失敗'); if (res && res.ok) refreshAll();
+}
+async function giveAll() {
+  const ops = { dia: Number(val('allDia')) || 0, chests: Number(val('allChest')) || 0, stones: Number(val('allStone')) || 0 };
+  if (!confirm(`確定全服發放 💎+${ops.dia}｜🔮+${ops.chests}箱｜💠+${ops.stones}石？`)) return;
+  const res = await apiCall('gmGiveAll', { ops });
+  toast(res ? (res.msg || res.error) : '❌ 失敗'); if (res && res.ok) refreshAll();
+}
+
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o = 'VIP';
+  for (let i = 0; i < 6; i++) o += chars[Math.floor(Math.random() * chars.length)];
+  setVal('cId', o);
+}
+function renderPresets() {
+  const packs = (A.config.shopPacks || []).map((pk, i) => `<button class="chip" onclick="usePack(${i})">NT$${pk.price}</button>`).join('');
+  const skins = SKINS.map(s => `<button class="chip" style="color:#f9a8d4;" onclick="useSkin('${s.id}')">${s.short}</button>`).join('');
+  document.getElementById('presetRow').innerHTML = skins + packs;
+}
+function usePack(i) {
+  const pk = (A.config.shopPacks || [])[i]; if (!pk) return; genCode();
+  setVal('cTitle', pk.title.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+\s*/, ''));
+  setVal('cDia', pk.dia); setVal('cGold', pk.gold || 0); setVal('cChest', pk.chests);
+  setVal('cStone', pk.stones); setVal('cHero', pk.hero || ''); setVal('cSkin', ''); setVal('cUses', 1); setVal('cPrice', pk.price);
+}
+function useSkin(id) {
+  const s = SKINS.find(x => x.id === id); if (!s) return; genCode();
+  setVal('cTitle', `龍帝・${s.name}`); setVal('cDia', s.dia); setVal('cGold', 0);
+  setVal('cChest', s.chests); setVal('cStone', s.stones); setVal('cHero', s.heroId); setVal('cSkin', s.id); setVal('cUses', 1); setVal('cPrice', s.price);
+}
+async function createCode() {
+  const cfg = {
+    code: val('cId').trim(), title: val('cTitle').trim(), dia: Number(val('cDia')) || 0,
+    gold: Number(val('cGold')) || 0, chests: Number(val('cChest')) || 0, stones: Number(val('cStone')) || 0,
+    heroId: val('cHero'), skinId: val('cSkin'), maxUses: Number(val('cUses')) || 1, priceNt: Number(val('cPrice')) || 0
+  };
+  const res = await apiCall('gmCreateCode', { cfg });
+  toast(res ? (res.msg || res.error) : '❌ 失敗'); if (res && res.ok) { setVal('cId', ''); refreshAll(); }
+}
+function copyCode(code) {
+  const c = A.codes.find(x => x.code === code); if (!c) return;
+  const txt = `🎁【緋紅女武神 專屬兌換序號】\n方案：${c.title}\n序號：${c.code}\n👉 進入遊戲「💎 儲值」輸入序號即可立即入帳！`;
+  navigator.clipboard?.writeText(txt).then(() => toast(`📋 已複製 ${c.code}`)).catch(() => prompt('複製序號：', txt));
+}
+async function delCode(code) { const res = await apiCall('gmDeleteCode', { code }); toast(res ? (res.msg || res.error) : '❌ 失敗'); refreshAll(); }
+function renderCodes() {
+  document.getElementById('codeList').innerHTML = A.codes.length ? A.codes.map(c => {
+    const sk = SKINS.find(x => x.id === c.skinId);
+    return `<div class="row"><div><b style="color:var(--gold)">${esc(c.code)}</b>（${esc(c.title)}）${sk ? `<span class="badge b-skin">${sk.short}</span>` : ''} ${c.priceNt > 0 ? `<span style="color:#34d399">NT$${c.priceNt}</span>` : ''}｜剩 <b>${c.remain}</b> 次</div><div style="display:flex;gap:4px;"><button class="btn blue" onclick="copyCode('${esc(c.code)}')">📋</button><button class="btn danger" onclick="delCode('${esc(c.code)}')">刪</button></div></div>`;
+  }).join('') : '<div style="color:#94a3b8;font-size:12px;">尚無序號</div>';
+}
+
+function readRates() { return { UR:+val('rUR')||0, SSR:+val('rSSR')||0, SR:+val('rSR')||0, R:+val('rR')||0, N:+val('rN')||0 }; }
+function readMults() { const m = {}; HEROES.forEach(h => m[h.id] = Math.max(0, Number(val('m_' + h.id)) || 0)); return m; }
+function presetRates(k) {
+  const m = k === 'up' ? { UR:6, SSR:16, SR:28, R:30, N:20 } : k === 'ur' ? { UR:100, SSR:0, SR:0, R:0, N:0 } : { UR:2.8, SSR:8.2, SR:19, R:30, N:40 };
+  setVal('rUR', m.UR); setVal('rSSR', m.SSR); setVal('rSR', m.SR); setVal('rR', m.R); setVal('rN', m.N); evalRates();
+}
+function normRates() {
+  const r = readRates(), s = r.UR + r.SSR + r.SR + r.R + r.N; if (s <= 0) { presetRates('std'); return; }
+  const ur = +(r.UR/s*100).toFixed(1), ssr = +(r.SSR/s*100).toFixed(1), sr = +(r.SR/s*100).toFixed(1), rr = +(r.R/s*100).toFixed(1);
+  setVal('rUR', ur); setVal('rSSR', ssr); setVal('rSR', sr); setVal('rR', rr); setVal('rN', Math.max(0, +(100-ur-ssr-sr-rr).toFixed(1))); evalRates();
+}
+function evalRates() {
+  const r = readRates(), hm = readMults(), cnt = { UR:2, SSR:2, SR:2, R:2, N:2 };
+  const pool = HEROES.map(h => ({ h, w: (r[h.r] / cnt[h.r]) * hm[h.id] }));
+  const tot = pool.reduce((s, x) => s + x.w, 0) || 1;
+  const eff = { UR:0, SSR:0, SR:0, R:0, N:0 };
+  pool.forEach(x => { eff[x.h.r] += x.w / tot * 100; const el = document.getElementById('mp_' + x.h.id); if (el) el.textContent = (x.w / tot * 100).toFixed(1) + '%'; });
+  document.getElementById('rateEval').innerHTML = `實際生效：<b>UR ${eff.UR.toFixed(1)}%</b>｜<b>SSR ${eff.SSR.toFixed(1)}%</b>｜SR ${eff.SR.toFixed(1)}%｜R ${eff.R.toFixed(1)}%｜N ${eff.N.toFixed(1)}%`;
+}
+function renderConfig() {
+  const c = A.config;
+  document.getElementById('cfgMaint').checked = !!c.maintenance;
+  setVal('cfgVer', c.appVersion || 'V7.2'); setVal('cfgMaintMsg', c.maintMsg || ''); setVal('cfgMaxStar', c.maxHeroStar || 999);
+  const qb = document.getElementById('btnQuickMaint');
+  qb.textContent = c.maintenance ? '✅ 解除維護（開放）' : '🚨 立即開啟維護';
+  qb.className = 'btn ' + (c.maintenance ? 'green' : 'danger');
+  const gr = c.gachaRates || { UR:2.8, SSR:8.2, SR:19, R:30, N:40 };
+  setVal('rUR', gr.UR); setVal('rSSR', gr.SSR); setVal('rSR', gr.SR); setVal('rR', gr.R); setVal('rN', gr.N);
+  const hm = c.heroMultipliers || {};
+  document.getElementById('multGrid').innerHTML = HEROES.map(h => `<div class="row" style="margin:0;padding:6px 8px;"><div><b style="color:${RCOL[h.r]}">${h.id} ${h.name}</b><div id="mp_${h.id}" style="font-size:10px;color:#94a3b8;">0%</div></div><input type="number" step="0.5" min="0" class="inp" id="m_${h.id}" style="width:54px;padding:4px;text-align:center;" value="${hm[h.id] ?? 1}" oninput="evalRates()" /></div>`).join('');
+  evalRates();
+  A.editSrvs = JSON.parse(JSON.stringify(c.servers || [{ id:'S1', name:'緋紅聖域', status:'火熱', open:true }])); drawSrvs();
+  A.editPacks = JSON.parse(JSON.stringify(c.shopPacks || [])); drawPacks();
+  setVal('cfgPayMethods', (c.payMethods || ['LINE Pay','銀行轉帳']).join(', ')); setVal('cfgPayNote', c.payNote || '');
+}
+function drawSrvs() {
+  document.getElementById('srvEditor').innerHTML = A.editSrvs.map((sv, i) => `<div style="display:flex;gap:5px;margin-bottom:6px;"><input class="inp" style="width:60px;" value="${esc(sv.id)}" onchange="A.editSrvs[${i}].id=this.value" /><input class="inp" style="flex:1;" value="${esc(sv.name)}" onchange="A.editSrvs[${i}].name=this.value" /><input class="inp" style="width:64px;" value="${esc(sv.status)}" onchange="A.editSrvs[${i}].status=this.value" /><button class="btn ${sv.open?'green':'danger'}" onclick="A.editSrvs[${i}].open=!A.editSrvs[${i}].open;drawSrvs()">${sv.open?'開':'關'}</button><button class="btn danger" onclick="if(A.editSrvs.length>1){A.editSrvs.splice(${i},1);drawSrvs()}">✕</button></div>`).join('');
+}
+function addSrv() { const n = A.editSrvs.length + 1; A.editSrvs.push({ id:'S'+n, name:`新開第${n}區`, status:'新服', open:true }); drawSrvs(); }
+function drawPacks() {
+  const hOpts = sel => '<option value="">無女角</option>' + HEROES.map(h => `<option value="${h.id}" ${sel===h.id?'selected':''}>${h.id} ${h.name}</option>`).join('');
+  document.getElementById('packEditor').innerHTML = A.editPacks.map((pk, i) => `<div class="card" style="padding:8px;margin-bottom:6px;"><div style="display:flex;gap:5px;margin-bottom:6px;"><input class="inp" value="${esc(pk.title)}" onchange="A.editPacks[${i}].title=this.value" /><input type="number" class="inp" style="width:80px;" value="${pk.price}" onchange="A.editPacks[${i}].price=+this.value||99" /><button class="btn danger" onclick="if(A.editPacks.length>1){A.editPacks.splice(${i},1);drawPacks()}">✕</button></div><div class="g2" style="grid-template-columns:1fr 1fr 1fr 1.3fr;margin:0;"><div><label class="lbl">💎鑽</label><input type="number" class="inp" value="${pk.dia}" onchange="A.editPacks[${i}].dia=+this.value||0" /></div><div><label class="lbl">🔮箱</label><input type="number" class="inp" value="${pk.chests}" onchange="A.editPacks[${i}].chests=+this.value||0" /></div><div><label class="lbl">💠石</label><input type="number" class="inp" value="${pk.stones}" onchange="A.editPacks[${i}].stones=+this.value||0" /></div><div><label class="lbl">👑角</label><select class="inp" onchange="A.editPacks[${i}].hero=this.value">${hOpts(pk.hero)}</select></div></div></div>`).join('');
+}
+function addPack() { if (A.editPacks.length < 8) { A.editPacks.push({ price:490, title:'🎁 特惠禮包', color:'#38bdf8', btn:'blue', dia:9000, gold:0, chests:500, stones:60, hero:'' }); drawPacks(); } }
+function quickMaint() { document.getElementById('cfgMaint').checked = !document.getElementById('cfgMaint').checked; saveConfig(); }
+async function saveConfig() {
+  const config = {
+    maintenance: document.getElementById('cfgMaint').checked,
+    appVersion: val('cfgVer').trim() || 'V7.2', maintMsg: val('cfgMaintMsg').trim(),
+    maxHeroStar: Number(val('cfgMaxStar')) || 999, gachaRates: readRates(), heroMultipliers: readMults(),
+    servers: A.editSrvs, shopPacks: A.editPacks,
+    payMethods: val('cfgPayMethods').split(/[,，、]/).map(s => s.trim()).filter(Boolean),
+    payNote: val('cfgPayNote').trim()
+  };
+  const res = await apiCall('gmSaveConfig', { config });
+  toast(res ? (res.msg || res.error) : '❌ 儲存失敗'); if (res && res.ok) refreshAll();
+}
+
+async function sendBroad(urgent) {
+  const msg = val('inBroad').trim(); if (!msg) return;
+  const res = await apiCall('gmBroadcast', { msg, urgent });
+  toast(res ? (res.msg || res.error) : '❌ 失敗'); if (res && res.ok) { setVal('inBroad', ''); refreshAll(); }
+}
+async function delBroad(index) { const res = await apiCall('gmDeleteBroadcast', { index }); toast(res ? (res.msg || res.error) : '❌ 失敗'); refreshAll(); }
+function renderBroads() {
+  document.getElementById('broadList').innerHTML = A.broadcasts.length ? A.broadcasts.map((b, i) => `<div class="row"><div style="word-break:break-all;">${esc(b)}</div><button class="btn danger" onclick="delBroad(${i})">刪</button></div>`).join('') : '<div style="color:#94a3b8;font-size:12px;">無自訂跑馬燈</div>';
+}
+async function clearChat() { if (!confirm('確定清空世界聊天室？')) return; const res = await apiCall('gmClearChat'); toast(res ? (res.msg || res.error) : '❌ 失敗'); }
+
+async function runDiag() {
+  const box = document.getElementById('diagBody');
+  box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">檢測中...</div>';
+  const assets = ['ui-phase1.js', 'story-engine.js', 'interact-pro.js', 'security-patch.js', 'data/stories.json', 'data/events.json', 'bg/lobby.jpg'];
+  const results = await Promise.all(assets.map(async p => {
+    try { const r = await fetch(p, { method: 'HEAD', cache: 'no-cache' }); return { p, ok: r.ok }; } catch { return { p, ok: false }; }
+  }));
+  box.innerHTML = `<div class="row"><span>後端 GAS API 延遲</span><b style="color:#4ade80;">${A.pingMs} ms（${A.players.length} 位玩家存檔）</b></div>` +
+    results.map(x => `<div class="row"><span>${x.p}</span><b style="color:${x.ok ? '#4ade80' : '#fbbf24'};">${x.ok ? '✅ 已上線' : '⚪ 尚未建立/選用'}</b></div>`).join('');
+}
+
+window.onload = async () => {
+  try { const saved = localStorage.getItem('valk_admin_uid'); if (saved) setVal('inUid', saved); } catch {}
+  if (window.liff) {
+    try {
+      await liff.init({ liffId: LIFF_ID });
+      if (liff.isLoggedIn()) {
+        const prof = await liff.getProfile();
+        if (prof && prof.userId) setVal('inUid', prof.userId);
+      }
+    } catch {}
+  }
+};
+</script>
+</body>
+</html>
