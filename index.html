@@ -2096,17 +2096,8 @@ const VOICE_PRELOADED = {};
 function preloadHeroVoices(prefix) {
   if (!prefix || VOICE_PRELOADED[prefix]) return;
   VOICE_PRELOADED[prefix] = true;
-  const suffixes = [
-    'idle', 'ult', 'greet', 'gift', 'battle',
-    'head_1', 'head_2', 'head_3', 'head',
-    'chest_1', 'chest_2', 'chest_3', 'chest',
-    'hand_1', 'hand_2', 'hand_3', 'hand',
-    'wing_1', 'wing_2', 'wing_3', 'wing',
-    'waist_1', 'waist_2', 'waist_3', 'waist',
-    'legs_1', 'legs_2', 'legs_3', 'legs'
-  ];
-  Promise.all(suffixes.map(s => probeMedia(`audio/voice/${prefix}_${s}.mp3`))).then(arr => {
-    if (arr.some(Boolean)) DIAG.mp3VoiceReady = true;
+  ['idle', 'head_1', 'chest_1', 'hand_1'].forEach(s => {
+    probeMedia(`audio/voice/${prefix}_${s}.mp3`).then(ok => { if (ok) DIAG.mp3VoiceReady = true; });
   });
 }
 
@@ -3557,9 +3548,9 @@ function claimQuest() {
   d.diamonds += q.dia; d.chests += q.chests; d.questIdx += 1; d.questProg = 0; G.dirty = true;
   playSfx('equip'); showToast(`🎉 領取獎勵！💎+${q.dia}｜🔮+${q.chests}箱`); renderAllUI(false);
 }
-function triggerBossWarn(txt) { if (G.modalOpen) return; const el = document.getElementById('bossWarn'); document.getElementById('bossWarnTxt').textContent = txt; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); playSfx('warn'); }
+function triggerBossWarn(txt) { if (G.modalOpen || (document.getElementById('p1Lobby') && !document.getElementById('p1Lobby').classList.contains('hidden'))) return; const el = document.getElementById('bossWarn'); document.getElementById('bossWarnTxt').textContent = txt; el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); playSfx('warn'); }
 function triggerSkillCutin(hero, skill) {
-  if (G.modalOpen) return;
+  if (G.modalOpen || (document.getElementById('p1Lobby') && !document.getElementById('p1Lobby').classList.contains('hidden'))) return;
   const wrap = document.getElementById('cutinWrap'), art = document.getElementById('cutinArt'), imgUrl = getHeroVisualUrl(hero.id);
   wrap.style.setProperty('--ci-col', skill.color || '#e11d48');
   document.getElementById('cutinSub').textContent = `${hero.name}｜ULTIMATE`;
@@ -4076,7 +4067,9 @@ function loop(ts) {
   compactArr(G.particles, p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 170 * dt; p.life -= dt; return p.life > 0; });
   compactArr(G.floats, f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 65 * dt; f.life -= dt; return f.life > 0; });
 
-  if (!G.modalOpen) renderCanvasFrame(nowSec);
+  const lobbyEl = document.getElementById('p1Lobby');
+const lobbyCover = !!(lobbyEl && !lobbyEl.classList.contains('hidden'));
+if (!G.modalOpen && !lobbyCover) renderCanvasFrame(nowSec);
   updateSkillCdUI();
   if ((G.uiDirty || G.gearDirty) && ts - G.lastUiMs >= 120) { G.lastUiMs = ts; renderAllUI(G.gearDirty); G.uiDirty = false; }
   if ((G.dirty || G.pendingBroadcast) && !G.syncing && Date.now() - G.lastSyncMs >= 15000) syncCloud(false);
@@ -5496,9 +5489,9 @@ window.onload = async () => {
 };
 Object.assign(window, { G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS });
 </script>
-<script src="ui-phase1.js"></script>
-<script src="story-engine.js"></script>
-<script src="interact-pro.js"></script>
-<script src="security-patch.js"></script>
+<script src="ui-phase1.js?v=72"></script>
+<script src="story-engine.js?v=72"></script>
+<script src="interact-pro.js?v=72"></script>
+<script src="security-patch.js?v=72"></script>
 </body>
 </html>
