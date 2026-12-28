@@ -1,0 +1,25 @@
+{
+  "voices": {
+    "H10_jk_idle": "369dcf0c5da01b78",
+    "H10_jk_ult": "e4925f6fb8039218",
+    "H10_jk_head_1": "6344f890fb6435b8",
+    "H10_jk_head_2": "010b6bdd3b507d3f",
+    "H10_jk_head_3": "e869375cf548beb8",
+    "H10_jk_chest_1": "25b862c5a057f16a",
+    "H10_jk_chest_2": "ecf8ee63ecfb0a35",
+    "H10_jk_chest_3": "9d34c69ec7d740f6",
+    "H10_jk_hand_1": "ab437c97d7b7cea7",
+    "H10_jk_hand_2": "be237c9500f47493",
+    "H10_jk_hand_3": "2a750c42a0995d21",
+    "H10_jk_wing_1": "fc81eba925cc6cf8",
+    "H10_jk_wing_2": "e3e6da2cc23df05b",
+    "H10_jk_wing_3": "a06accb48424868c",
+    "H10_jk_waist_1": "ca4ad5fae30ff7d4",
+    "H10_jk_waist_2": "719abf4db583dd4e",
+    "H10_jk_waist_3": "f26d2a231da7e330",
+    "H10_jk_legs_1": "64accb261b7fb758",
+    "H10_jk_legs_2": "a65100357a59fedf",
+    "H10_jk_legs_3": "2d986d84eaf6faf7"
+  },
+  "videos": {}
+}
