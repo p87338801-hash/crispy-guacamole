@@ -1392,21 +1392,14 @@ async function callApi(api, payload = {}) {
 }
 
 async function resolveIdentity() {
-  const qs = new URLSearchParams(window.location.search);
-  let uid = qs.get('uid') || '', name = '';
-  if (!uid && qs.get('liff.state')) {
-    let st = qs.get('liff.state');
-    try { st = decodeURIComponent(st); } catch (e) {}
-    const m = st.match(/[?&]?uid=([^&#]+)/);
-    if (m) uid = m[1];
-  }
+  let uid = '', name = '';
   if (window.liff) {
     try {
       await liff.init({ liffId: LIFF_ID });
-      if (!uid && !liff.isLoggedIn() && liff.isInClient()) { liff.login(); return { uid: '', name: '' }; }
+      if (!liff.isLoggedIn() && liff.isInClient()) { liff.login(); return { uid: '', name: '' }; }
       if (liff.isLoggedIn()) {
         const prof = await liff.getProfile();
-        if (prof) { if (!uid && prof.userId) uid = prof.userId; if (prof.displayName) name = prof.displayName; }
+        if (prof) { uid = prof.userId || ''; name = prof.displayName || ''; }
       }
     } catch (e) { recordError('LIFF', e.message || '初始化略過'); }
   }
