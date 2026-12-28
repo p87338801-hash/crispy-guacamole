@@ -1,0 +1,119 @@
+[
+  {
+    "id": "EV_H10_SWIM",
+    "heroId": "H10",
+    "skinId": "H10_swim",
+    "title": "盛夏水珠・近距離照料",
+    "cg": "cg/ev_h10_swim.jpg",
+    "theme": "swim",
+    "reward": { "dia": 200, "chests": 15, "aff": 5 },
+    "steps": [
+      {
+        "mode": "rub",
+        "x": 0.50,
+        "y": 0.25,
+        "hint": "左右滑動，替龍帝擦乾髮梢的水珠",
+        "voiceKind": "head",
+        "voiceNum": 3,
+        "line": "髮梢還滴著水呢，拿毛巾幫吾擦乾再說…嗯，力道剛剛好。"
+      },
+      {
+        "mode": "tap",
+        "x": 0.48,
+        "y": 0.42,
+        "hint": "輕觸鎖骨旁的發光處，替她整理綁帶",
+        "voiceKind": "chest",
+        "voiceNum": 1,
+        "line": "緋紅泳裝的綁帶可是很牢固的…指揮官別用那麼炙熱的眼神盯著看！"
+      },
+      {
+        "mode": "rub",
+        "x": 0.52,
+        "y": 0.55,
+        "hint": "沿著腰側輕緩滑動，塗抹防曬精油",
+        "voiceKind": "waist",
+        "voiceNum": 1,
+        "line": "幫吾塗防曬油？嗯…力道挺舒服的，腰側那裡也別漏掉了。"
+      }
+    ],
+    "finishLine": "哼，表現還算合格。盛夏的這份特別時光，只留給指揮官一人。"
+  },
+  {
+    "id": "EV_H10_JK",
+    "heroId": "H10",
+    "skinId": "H10_jk",
+    "title": "放學天台・制服整理",
+    "cg": "cg/ev_h10_jk.jpg",
+    "theme": "jk",
+    "reward": { "dia": 200, "chests": 15, "aff": 5 },
+    "steps": [
+      {
+        "mode": "tap",
+        "x": 0.50,
+        "y": 0.24,
+        "hint": "輕點髮絲與墨鏡，幫她整理被風吹亂的辮子",
+        "voiceKind": "head",
+        "voiceNum": 1,
+        "line": "墨鏡和髮絲都弄亂啦！指揮官的手指輕一點，別把辮子弄散了。"
+      },
+      {
+        "mode": "rub",
+        "x": 0.50,
+        "y": 0.40,
+        "hint": "滑動整理水手服領結",
+        "voiceKind": "chest",
+        "voiceNum": 2,
+        "line": "近距離聽見龍帝的心跳，指揮官的心率好像比吾還快呢。"
+      },
+      {
+        "mode": "tap",
+        "x": 0.64,
+        "y": 0.48,
+        "hint": "輕觸手腕，牽起她的手",
+        "voiceKind": "hand",
+        "voiceNum": 1,
+        "line": "想在放學後牽吾的手嗎？哼，只准十指緊扣，不准半途鬆開！"
+      }
+    ],
+    "finishLine": "指尖溫度剛剛好，走吧，今天翹掉最後一節自習。"
+  },
+  {
+    "id": "EV_H10_BASE",
+    "heroId": "H10",
+    "skinId": "",
+    "title": "龍帝王座・專屬撫慰",
+    "cg": "cg/ev_h10_base.jpg",
+    "theme": "base",
+    "reward": { "dia": 200, "chests": 15, "aff": 5 },
+    "steps": [
+      {
+        "mode": "rub",
+        "x": 0.50,
+        "y": 0.23,
+        "hint": "輕撫龍角與銀髮，安撫激戰後的龍帝",
+        "voiceKind": "head",
+        "voiceNum": 1,
+        "line": "大膽…竟敢觸碰龍帝之首與龍角？…罷了，唯獨你例外。"
+      },
+      {
+        "mode": "rub",
+        "x": 0.26,
+        "y": 0.42,
+        "hint": "沿著赤紅龍翼滑動，梳理餘燼羽鱗",
+        "voiceKind": "wing",
+        "voiceNum": 2,
+        "line": "輕撫龍翼讓吾頗感愜意…再靠過來一點也無妨。"
+      },
+      {
+        "mode": "tap",
+        "x": 0.50,
+        "y": 0.40,
+        "hint": "輕觸胸前契約徽章，共鳴龍心",
+        "voiceKind": "chest",
+        "voiceNum": 2,
+        "line": "吾之龍心正為你炙熱鼓動…這份寵愛僅屬於指揮官一人。"
+      }
+    ],
+    "finishLine": "唯有指揮官，能讓吾在王座上卸下防備。"
+  }
+]
