@@ -1,6 +1,6 @@
 /* ============================================================================
- * 🛡️ 緋紅女武神 RPG — 安全補丁 V2 (security-patch.js)
- * 修正：管理員本人保留遊戲內 GM／體檢入口；一般玩家徹底移除 GM 與修補聊天 XSS
+ * 🛡️ 緋紅女武神 RPG — 安全補丁 V2.1 (security-patch.js)
+ * 修正：管理員本人保留 GM／體檢；一般玩家徹底移除 GM；全站補齊聊天 XSS 轉義
  * ============================================================================ */
 (function () {
   if (window.__SEC_PATCH_V2__) return;
@@ -11,6 +11,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  window.escHtml = escHtml;
 
   function patchChatXss() {
     if (typeof window.renderChatMessages !== 'function') return;
@@ -42,7 +43,6 @@
     if (!window.G || !G.ready) return;
 
     if (G.isAdmin) {
-      // 管理員本人：確保遊戲內 GM 與體檢按鈕正常顯示
       const gmBtn = document.getElementById('gmBtn');
       const fp = document.getElementById('fpsPill');
       if (gmBtn) gmBtn.style.display = 'flex';
@@ -50,7 +50,6 @@
       return;
     }
 
-    // 一般玩家：徹底移除 GM 與體檢節點與指令
     ['gmBtn', 'gmModal', 'fpsPill', 'diagModal', 'maintAdminBar', 'p1GmBtn'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.remove();
@@ -60,10 +59,12 @@
     });
   }
 
+  let tries = 0;
   const timer = setInterval(() => {
-    if (window.G && G.ready) {
+    tries++;
+    if ((window.G && G.ready) || tries > 200) {
       clearInterval(timer);
-      applyRoleGuard();
+      if (window.G && G.ready) applyRoleGuard();
     }
   }, 150);
 })();
