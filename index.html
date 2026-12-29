@@ -1305,8 +1305,18 @@ function recordError(src, msg) {
   DIAG.errors.unshift(line);
   if (DIAG.errors.length > 15) DIAG.errors.length = 15;
 }
-window.addEventListener('error', e => recordError('JS', e.message || '腳本異常'));
-window.addEventListener('unhandledrejection', e => recordError('Promise', (e.reason && e.reason.message) || e.reason || '非同步錯誤'));
+window.addEventListener('error', e => {
+  const msg = e.message || '腳本異常';
+  recordError('JS', msg);
+  const tk = document.getElementById('tickerText');
+  if ((!window.G || !window.G.ready) && tk) tk.textContent = `❌ 腳本錯誤：${msg}`;
+});
+window.addEventListener('unhandledrejection', e => {
+  const msg = (e.reason && e.reason.message) || e.reason || '非同步錯誤';
+  recordError('Promise', msg);
+  const tk = document.getElementById('tickerText');
+  if ((!window.G || !window.G.ready) && tk) tk.textContent = `❌ 載入異常：${String(msg).slice(0, 60)}`;
+});
 
 async function callApi(api, payload = {}) {
   if (!API_URL || !API_URL.startsWith('https://script.google.com/')) {
@@ -1349,18 +1359,18 @@ async function callApi(api, payload = {}) {
 }
 
 async function resolveIdentity() {
-  let uid = '', name = '';
-  if (window.liff) {
-    try {
-      await liff.init({ liffId: LIFF_ID });
-      if (!liff.isLoggedIn()) { liff.login(); return { uid: '', name: '' }; }
-      if (liff.isLoggedIn()) {
-        const prof = await liff.getProfile();
-        if (prof) { uid = prof.userId || ''; name = prof.displayName || ''; }
-      }
-    } catch (e) { recordError('LIFF', e.message || '初始化略過'); }
+  let uid = '', name = '', err = '';
+  if (!window.liff) return { uid: '', name: '', err: 'LINE LIFF SDK 載入失敗' };
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login(); return { uid: '', name: '', err: '正在導向 LINE 登入...' }; }
+    const prof = await liff.getProfile();
+    if (prof) { uid = prof.userId || ''; name = prof.displayName || ''; }
+  } catch (e) {
+    err = (e && e.message) ? e.message : String(e || '初始化失敗');
+    recordError('LIFF', err);
   }
-  return { uid, name };
+  return { uid, name, err };
 }
 
 // ================= 1. 高清立繪素材庫（移除無效 sprites/ 404 探測） =================
@@ -1845,7 +1855,8 @@ const DAILY_REWARDS = [
   { day:5, dia:800, chests:55, stones:8 }, { day:6, dia:1000, chests:70, stones:10 },
   { day:7, dia:1500, chests:100, stones:15 }
 ];
-  // ================= 3. 音訊設定、防掉檔序號與遊戲運行狀態 =================
+
+// ================= 3. 音訊設定、防掉檔序號與遊戲運行狀態 =================
 const AUDIO = { bgmOn: true, sfxOn: true, voiceOn: true, ultVoice: false, bgmVol: 0.30, sfxVol: 0.50, voiceVol: 0.65, track: 'epic' };
 try { const sa = JSON.parse(localStorage.getItem('valk_audio_v54') || 'null'); if (sa) Object.assign(AUDIO, sa); } catch (e) {}
 function saveAudioPrefs() { try { localStorage.setItem('valk_audio_v54', JSON.stringify(AUDIO)); } catch (e) {} }
@@ -2246,8 +2257,7 @@ function playSfx(type, pitch = 1) {
   else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.28, 'sine', 0.11, i * 0.06));
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
-
-// ================= 5. 💖 典藏級互動室（零 localStorage 讀取＋解碼器釋放防黑屏） =================
+  // ================= 5. 💖 典藏級互動室（零 localStorage 讀取＋解碼器釋放防黑屏） =================
 const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.48;
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
 
@@ -3934,14 +3944,18 @@ function renderAllUI(forceGear = true) {
   renderQuestBar();
 }
 
-// ================= 9. 彈窗開關（自動收斂舊彈窗並停語音） =================
+// ================= 9. 彈窗開關（自動收斂舊彈窗並停語音＋外部模組防呆） =================
 function openModal(id) {
   if ((id === 'gmModal' || id === 'diagModal') && !G.isAdmin) return;
   initAudio(); stopHeroVoice(); closeModals();
-  if (window.P1UI) {
-    if (id === 'heroModal') return P1UI.openHeroGallery();
-    if (id === 'shopModal') return P1UI.openShop('recharge');
-    if (id === 'dailyModal') return P1UI.openSign('active');
+  if (id === 'heroModal' || id === 'shopModal' || id === 'dailyModal') {
+    if (window.P1UI) {
+      if (id === 'heroModal') return P1UI.openHeroGallery();
+      if (id === 'shopModal') return P1UI.openShop('recharge');
+      if (id === 'dailyModal') return P1UI.openSign('active');
+    }
+    showToast('⚠️ 介面模組（ui-phase1.js）尚未載入完成，請稍後再試');
+    return;
   }
   const cw = document.getElementById('cutinWrap'); if (cw) cw.classList.remove('play');
   const el = document.getElementById(id); if (!el) return;
@@ -3972,7 +3986,8 @@ function closeModals() {
   if (G.chatTimer) { clearInterval(G.chatTimer); G.chatTimer = null; }
   G.pvpBusy = false;
 }
-  // ================= 10. ⚔️ 玩家 PK 競技場 =================
+
+// ================= 10. ⚔️ 玩家 PK 競技場 =================
 const CACHE_TTL_MS = 30000;
 function clearSocialCache() { G.cache.rank = {}; G.cache.pvp = {}; }
 
@@ -4130,8 +4145,7 @@ async function startPvpBattle(targetUid, isFriendly) {
     G.pvpBusy = false;
   }
 }
-
-// ================= 11. 🏆 四大排行榜 =================
+  // ================= 11. 🏆 四大排行榜 =================
 function renderRankHideBox() {
   const box = document.getElementById('rankHideBox'); if (!box) return;
   if (canHideRank()) {
@@ -4607,7 +4621,8 @@ function renderTalentModal() {
   }).join('');
 }
 function upgradeTalent(key) { const d = G.data, t = TALENTS.find(x => x.key === key); if (!d.talents) d.talents = {}; const lv = d.talents[key] || 0, cost = 1 + Math.floor(lv / 2); if (!t || lv >= t.max || (!isInf() && (d.awakeningStones || 0) < cost)) return; if (!isInf()) d.awakeningStones -= cost; d.talents[key] = lv + 1; markDirty(true); playSfx('lvup'); renderAllUI(false); renderTalentModal(); }
-// ================= 15. 召喚系統 =================
+
+// ================= 15. 召喚系統（加上 try/finally 防鎖死） =================
 function setGachaMode(mode) { G.gachaMode = mode === 'direct' ? 'direct' : 'normal'; try { localStorage.setItem('valk_gmode_v52', G.gachaMode); } catch (e) {} renderGachaHeader(); showToast(G.gachaMode === 'direct' ? '⚡ 已切換「極速直翻」一鍵全開！' : '🎬 已切換「一般翻牌」！'); }
 function getHeroWeightedPool(guaranteeSR, customRates, customMults) {
   const gr = customRates || G.config.gachaRates || DEFAULT_CONFIG.gachaRates, hm = customMults || G.config.heroMultipliers || DEFAULT_CONFIG.heroMultipliers;
@@ -4651,49 +4666,56 @@ async function doGacha(count) {
   if (G.gachaBusy) return;
   const { c1, c11 } = getGachaCosts(), cost = count === 11 ? c11 : c1, cap = G.config.maxHeroStar || 999;
   if (!isInf() && G.data.diamonds < cost) { showToast('💎 鑽石不足！'); return; }
-  initAudio(); G.gachaBusy = true; if (!isInf()) G.data.diamonds -= cost;
-  G.data.totalPulls += count; markDirty(true); advanceQuest('pull', 1);
+  initAudio(); G.gachaBusy = true;
+  try {
+    if (!isInf()) G.data.diamonds -= cost;
+    G.data.totalPulls += count; markDirty(true); advanceQuest('pull', 1);
 
-  const results = [];
-  for (let i = 0; i < count; i++) {
-    const guar = (count === 11 && i === 10 && !results.some(x => RARITY[x.hero.r].rank >= 3));
-    const hero = rollOneHero(guar), curStar = G.data.heroes[hero.id] || 0, isNew = curStar === 0;
-    let capped = false, bonusStone = 0;
-    if (curStar >= cap) { capped = true; bonusStone = RARITY[hero.r].rank * 3; G.data.awakeningStones = (G.data.awakeningStones || 0) + bonusStone; }
-    else G.data.heroes[hero.id] = curStar + 1;
-    results.push({ hero, isNew, star: G.data.heroes[hero.id], capped, bonusStone });
-    if (hero.r === 'UR') G.pendingBroadcast = `👑 [${G.data.serverId || 'S1'}]【${G.data.name}】抽中 UR 傳說【${hero.name}】！`;
-  }
-  renderAllUI(false); renderGachaHeader();
-
-  const isDirect = G.gachaMode === 'direct';
-  document.getElementById('gachaFlex').innerHTML = results.map((item, idx) => `
-    <div class="g-card ${count === 1 ? 'single' : ''} ${isDirect ? 'instant' : ''}" id="gc_${idx}">
-      <div class="g-face g-back">🔮</div>
-      <div class="g-face g-front r-${item.hero.r}">
-        <span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>
-        <img class="g-art" src="${HERO_IMG_MAP[item.hero.id]}" alt="">
-        <span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span>
-        <span style="font-size:8px;color:var(--gold)">${item.capped ? `滿星💠+${item.bonusStone}` : '★' + fmtStar(item.star)}</span>
-      </div></div>`).join('');
-
-  if (isDirect) {
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    let bestHero = null;
-    results.forEach((it, idx) => { const el = document.getElementById('gc_' + idx); if (el) el.classList.add('flipped'); if (!bestHero || RARITY[it.hero.r].rank > RARITY[bestHero.r].rank) bestHero = it.hero; });
-    const bestRank = bestHero ? RARITY[bestHero.r].rank : 1;
-    playSfx(bestRank >= 4 ? 'legend' : bestRank === 3 ? 'lvup' : 'flip');
-    if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult', 0, '', null); }
-  } else {
-    for (let i = 0; i < results.length; i++) {
-      const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
-      if (rank >= 4) { el.classList.add('tease'); playSfx('tease'); await new Promise(r => setTimeout(r, 380)); el.classList.remove('tease'); await triggerSlashReveal(results[i].hero); el.classList.add('flipped'); }
-      else if (rank === 3) { el.classList.add('tease'); await new Promise(r => setTimeout(r, 180)); el.classList.remove('tease'); el.classList.add('flipped'); playSfx('lvup'); }
-      else { await new Promise(r => setTimeout(r, 55)); el.classList.add('flipped'); playSfx('flip'); }
+    const results = [];
+    for (let i = 0; i < count; i++) {
+      const guar = (count === 11 && i === 10 && !results.some(x => RARITY[x.hero.r].rank >= 3));
+      const hero = rollOneHero(guar), curStar = G.data.heroes[hero.id] || 0, isNew = curStar === 0;
+      let capped = false, bonusStone = 0;
+      if (curStar >= cap) { capped = true; bonusStone = RARITY[hero.r].rank * 3; G.data.awakeningStones = (G.data.awakeningStones || 0) + bonusStone; }
+      else G.data.heroes[hero.id] = curStar + 1;
+      results.push({ hero, isNew, star: G.data.heroes[hero.id], capped, bonusStone });
+      if (hero.r === 'UR') G.pendingBroadcast = `👑 [${G.data.serverId || 'S1'}]【${G.data.name}】抽中 UR 傳說【${hero.name}】！`;
     }
+    renderAllUI(false); renderGachaHeader();
+
+    const isDirect = G.gachaMode === 'direct';
+    document.getElementById('gachaFlex').innerHTML = results.map((item, idx) => `
+      <div class="g-card ${count === 1 ? 'single' : ''} ${isDirect ? 'instant' : ''}" id="gc_${idx}">
+        <div class="g-face g-back">🔮</div>
+        <div class="g-face g-front r-${item.hero.r}">
+          <span style="font-size:8.5px;font-weight:900;color:${RARITY[item.hero.r].color}">${item.hero.r}${item.isNew ? ' NEW' : ''}</span>
+          <img class="g-art" src="${HERO_IMG_MAP[item.hero.id]}" alt="">
+          <span style="font-size:${count===1?11.5:8.5}px;font-weight:800;line-height:1.1">${item.hero.name}</span>
+          <span style="font-size:8px;color:var(--gold)">${item.capped ? `滿星💠+${item.bonusStone}` : '★' + fmtStar(item.star)}</span>
+        </div></div>`).join('');
+
+    if (isDirect) {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      let bestHero = null;
+      results.forEach((it, idx) => { const el = document.getElementById('gc_' + idx); if (el) el.classList.add('flipped'); if (!bestHero || RARITY[it.hero.r].rank > RARITY[bestHero.r].rank) bestHero = it.hero; });
+      const bestRank = bestHero ? RARITY[bestHero.r].rank : 1;
+      playSfx(bestRank >= 4 ? 'legend' : bestRank === 3 ? 'lvup' : 'flip');
+      if (bestRank >= 5) { showToast(`⚡ 直翻中大獎！UR【${bestHero.name}】！`); if (DIAG.mp3VoiceReady) speakHeroLine(bestHero.id, HERO_VOICES[bestHero.id].ult, 'ult', 0, '', null); }
+    } else {
+      for (let i = 0; i < results.length; i++) {
+        const el = document.getElementById('gc_' + i), rank = RARITY[results[i].hero.r].rank;
+        if (!el) continue;
+        if (rank >= 4) { el.classList.add('tease'); playSfx('tease'); await new Promise(r => setTimeout(r, 380)); el.classList.remove('tease'); await triggerSlashReveal(results[i].hero); el.classList.add('flipped'); }
+        else if (rank === 3) { el.classList.add('tease'); await new Promise(r => setTimeout(r, 180)); el.classList.remove('tease'); el.classList.add('flipped'); playSfx('lvup'); }
+        else { await new Promise(r => setTimeout(r, 55)); el.classList.add('flipped'); playSfx('flip'); }
+      }
+    }
+    const ba = document.getElementById('btnAutoHero'); if (ba) ba.style.display = 'block';
+    syncCloud(false);
+  } finally {
+    G.gachaBusy = false;
+    renderGachaHeader();
   }
-  const ba = document.getElementById('btnAutoHero'); if (ba) ba.style.display = 'block';
-  G.gachaBusy = false; renderGachaHeader(); syncCloud(false);
 }
 
 // ================= 16. 👑 GM 全服控制台（僅管理員保留） =================
@@ -4932,7 +4954,7 @@ window.addEventListener('load', async () => {
 
   setTxt('tickerText', '🔑 正在驗證 LINE 身分...');
   const ident = await resolveIdentity(); UID = ident.uid; DISPLAY_NAME = ident.name;
-  if (!UID) { setBootMsg('⚠️ 無法取得 LINE UID（請確認從 LINE LIFF 連結開啟）'); return; }
+  if (!UID) { setBootMsg(`⚠️ LINE 驗證未通過：${ident.err || '請確認從 LINE LIFF 連結開啟'}`); return; }
 
   try {
     G.autoBoss = localStorage.getItem('valk_autoboss_' + UID) === '1';
@@ -5000,8 +5022,13 @@ window.addEventListener('load', async () => {
     showToast(`⚔️ [${G.data.serverId || 'S1'}] 歡迎回到緋紅戰場！`);
   }
   requestAnimationFrame(loop);
-};
-Object.assign(window, { G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS, markDirty, escHtml });
+});
+
+Object.assign(window, {
+  G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS,
+  SKINS, HEROES, RARITY, VIP_TIERS, DAILY_ACT_TASKS, DAILY_ACT_CHESTS,
+  CODEX_MILESTONES, DEFAULT_CONFIG, AUDIO, INT, markDirty, escHtml
+});
 </script>
 <script src="ui-phase1.js?v=79"></script>
 <script src="story-engine.js?v=73"></script>
