@@ -3393,17 +3393,18 @@ function calcDerived() {
   const mult = 1 + (ownBonusPct + skinBonusPct + activePct + subPct + petAtkPct + vip.atk + gAtk + badgeBonusPct + achBonusPct + affBonusPct) / 100;
   const rawAtk = 24 + (d.lv - 1) * 8 + d.upAtk * 7 + gearAtk;
   const skLv4 = (Array.isArray(d.skillLv) && d.skillLv[4]) || 1;
-  const buffMult = (G.buffTimer > 0 ? (1.65 + (skLv4 - 1) * 0.04) : 1) * (d.godMode ? 5 : 1);
-  const atk = Math.round(rawAtk * mult * buffMult);
+    const baseAtk = Math.round(rawAtk * mult * (d.godMode ? 5 : 1));
+  const buffMult = G.buffTimer > 0 ? (1.65 + (skLv4 - 1) * 0.04) : 1;
+  const atk = Math.round(baseAtk * buffMult);
   const maxHp = Math.round((220 + (d.lv - 1) * 45 + d.upHp * 40 + gearHp) * (1 + (ownBonusPct + skinBonusPct + vip.atk + gAtk + gHp + badgeBonusPct + achBonusPct) / 160));
   const critRate = Math.min(0.90, 0.18 + d.upCrit * 0.015 + gearCrit / 100 + (pet.id === 'P2' ? 0.05 : 0));
   const critDmgMult = 1.85 + (tl.critDmg || 0) * 0.12 + vip.critDmg;
   const counterRate = Math.min(0.65, 0.12 + (d.upCounter || 0) * 0.015 + gearCounter / 100);
   const cdrMult = Math.max(0.50, 1 - (tl.cdr || 0) * 0.02 - vip.cdr);
   const goldMult = 1 + (tl.goldRate || 0) * 0.12 + (vip.gold + gGold) / 100;
-  const aspd = 1 + d.upSpd * 0.04 + gearSpd / 100 + (G.buffTimer > 0 ? 0.55 : 0);
-  const cp = Math.round(atk * 6.5 + maxHp * 0.55 + critRate * 1200 + counterRate * 900 + aspd * 220 + (tl.critDmg || 0) * 350);
-  return { atk, maxHp, critRate, critDmgMult, counterRate, cdrMult, goldMult, aspd, cp, vipLv, vip, active, activeStar, subHero, pet, petLv, skinBonusPct, achBonusPct, affBonusPct, badgeBonusPct, gAtk, gHp, gGold };
+  const baseAspd = 1 + d.upSpd * 0.04 + gearSpd / 100;
+  const aspd = baseAspd + (G.buffTimer > 0 ? 0.55 : 0);
+  const cp = Math.round(baseAtk * 6.5 + maxHp * 0.55 + critRate * 1200 + counterRate * 900 + baseAspd * 220 + (tl.critDmg || 0) * 350);  return { atk, maxHp, critRate, critDmgMult, counterRate, cdrMult, goldMult, aspd, cp, vipLv, vip, active, activeStar, subHero, pet, petLv, skinBonusPct, achBonusPct, affBonusPct, badgeBonusPct, gAtk, gHp, gGold };
 }
 
 function checkLevelUp() {
@@ -4261,7 +4262,7 @@ async function loadPvpArena(scope = 'all', forceRefresh = false) {
   if (!forceRefresh && hit && Date.now() - hit.ts < CACHE_TTL_MS) { applyPvpDataToUI(hit.data); return; }
 
   if (listBox) listBox.innerHTML = '<div style="text-align:center;padding:22px;color:#94a3b8;">⏳ 正在配對競技場對手...</div>';
-  if (G.dirty) await syncCloud(false);
+    if (G.dirty) syncCloud(false);
   const res = await callApi('pvpList', { scope });
   if (!res || !res.ok) { if (listBox) listBox.innerHTML = `<div style="text-align:center;color:#f87171;">${res ? res.error : '載入失敗'}</div>`; return; }
 
@@ -4328,7 +4329,7 @@ async function startPvpBattle(targetUid, isFriendly) {
   if (G.pvpBusy) return;
   initAudio(); G.pvpBusy = true;
   showToast(isFriendly ? '⚔️ 正在進入友誼切磋戰場...' : '⚔️ 正在配對排位競技場...');
-  if (G.dirty) await syncCloud(false);
+    if (G.dirty) await syncCloud(false);
 
   const res = await callApi('pvpBattle', { targetUid, friendly: !!isFriendly });
   if (!res || !res.ok) { G.pvpBusy = false; showToast(res ? res.error : '❌ 開戰失敗'); return; }
@@ -4562,7 +4563,7 @@ function switchGuildTab(tab) { G.guildTab = tab; renderGuildBody(); }
 async function loadGuildModal() {
   const box = document.getElementById('guildBody'); if (!box) return;
   box.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">⏳ 載入公會 2.0 資料中...</div>';
-  if (G.dirty) await syncCloud(false);
+  if (G.dirty) syncCloud(false);
   const res = await callApi('guildAction', { op: 'list' });
   if (!res || !res.ok) { box.innerHTML = `<div style="color:#f87171;text-align:center;">${res ? res.error : '載入失敗'}</div>`; return; }
   G.guild = res.myGuild || null;
@@ -4936,7 +4937,9 @@ function renderShopModal() {
 
 function copySkinOrder(skinId) {
   const sk = getSkinInfo(skinId); if (!sk) return;
-  const pay = document.getElementById('payMethodSel') ? document.getElementById('payMethodSel').value : 'LINE Pay';
+  const pay = (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value)
+    || (document.getElementById('payMethodSel') && document.getElementById('payMethodSel').value)
+    || 'LINE Pay';
   const txt = `【緋紅女武神 限定時裝訂單】\n時裝：緋紅龍女帝・${sk.name} (NT$ ${sk.price})\n內含：專屬換裝＋💎${sk.dia}＋🔮${sk.chests}箱＋💠${sk.stones}石\n付款方式：${pay}\n區服：[${G.data.serverId || 'S1'}]\n玩家暱稱：${G.data.name}\n帳號尾碼：${UID.slice(-6)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { playSfx('equip'); showToast(`✅ 已複製【${sk.name}】訂單！請傳至 LINE 給管理員`); }).catch(() => prompt('請複製訂單傳給管理員：', txt));
   else prompt('請複製訂單傳給管理員：', txt);
@@ -4944,7 +4947,9 @@ function copySkinOrder(skinId) {
 
 function copyShopOrder(idx) {
   const pk = (G.config.shopPacks || DEFAULT_CONFIG.shopPacks)[idx]; if (!pk) return;
-  const pay = document.getElementById('payMethodSel') ? document.getElementById('payMethodSel').value : 'LINE Pay';
+  const pay = (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value)
+    || (document.getElementById('payMethodSel') && document.getElementById('payMethodSel').value)
+    || 'LINE Pay';
   const txt = `【緋紅女武神 儲值訂單】\n方案：${pk.title} (NT$ ${pk.price})\n付款方式：${pay}\n區服：[${G.data.serverId || 'S1'}]\n玩家暱稱：${G.data.name}\n帳號尾碼：${UID.slice(-6)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { playSfx('equip'); showToast('✅ 已複製儲值訂單！請貼回 LINE 傳給管理員'); }).catch(() => prompt('請複製訂單傳給管理員：', txt));
   else prompt('請複製訂單傳給管理員：', txt);
@@ -5489,9 +5494,8 @@ window.onload = async () => {
 };
 Object.assign(window, { G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS });
 </script>
-<script src="ui-phase1.js?v=74"></script>
-<script src="story-engine.js?v=72"></script>
+<script src="ui-phase1.js?v=75"></script>
+<script src="story-engine.js?v=73"></script>
 <script src="interact-pro.js?v=72"></script>
-<script src="security-patch.js?v=72"></script>
-</body>
+<script src="security-patch.js?v=75"></script></body>
 </html>
