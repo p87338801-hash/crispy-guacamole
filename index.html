@@ -2262,6 +2262,17 @@ const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.48;
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
 
 const TOUCH_ZONES = {
+  H10: [
+    { part: 'head',  b: [0.26, 0.13, 0.56, 0.30] },
+    { part: 'hand',  b: [0.54, 0.24, 0.69, 0.38] },
+    { part: 'hand',  b: [0.24, 0.40, 0.42, 0.54] },
+    { part: 'chest', b: [0.32, 0.30, 0.56, 0.43] },
+    { part: 'waist', b: [0.38, 0.43, 0.56, 0.54] },
+    { part: 'legs',  b: [0.44, 0.39, 0.86, 0.60] },
+    { part: 'legs',  b: [0.46, 0.58, 0.94, 0.92] },
+    { part: 'wing',  b: [0.02, 0.04, 0.32, 0.34] },
+    { part: 'wing',  b: [0.54, 0.04, 0.90, 0.32] }
+  ],
   H10_swim: [
     { part: 'head',  b: [0.36, 0.14, 0.66, 0.33] }, { part: 'hand',  b: [0.60, 0.27, 0.80, 0.44] },
     { part: 'hand',  b: [0.30, 0.37, 0.46, 0.52] }, { part: 'chest', b: [0.40, 0.33, 0.62, 0.44] },
@@ -2284,7 +2295,7 @@ const TOUCH_ZONES = {
 
 const INT = {
   open: false, bgPaused: false, rafId: 0, lastTs: 0,
-  renderMode: 'live2d',
+  renderMode: 'video',
   px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0, lastClientX: 0, lastClientY: 0,
   pointers: new Map(), pinching: false, pinchDist: 0, pinchMidX: 0, pinchMidY: 0,
   lastTouchMs: 0, lastPart: '', lastPartMs: 0, reactStartTs: 0,
@@ -2297,7 +2308,7 @@ const INT = {
   cam: { zoom: 1, targetZoom: 1, panX: 0, panY: 0, targetPanX: 0, targetPanY: 0 },
   p: { tilt: 0, tiltV: 0, offX: 0, offXV: 0, offY: 0, offYV: 0, scale: 1, scaleV: 0, blush: 0, blushTimer: 0 }
 };
-try { const sm = localStorage.getItem('valk_int_mode_v70') || localStorage.getItem('valk_int_mode_v69'); if (sm === 'live2d' || sm === 'video') INT.renderMode = sm; } catch (e) {}
+try { const sm = localStorage.getItem('valk_int_mode_v74'); if (sm === 'live2d' || sm === 'video') INT.renderMode = sm; } catch (e) {}
 
 // 釋放瀏覽器影片硬體解碼器，防止 iOS/LINE 切畫面黑屏當機
 function releaseVideoEl(v) {
@@ -2324,7 +2335,7 @@ function updateRenderModeUI() {
 function toggleInteractRenderMode() {
   initAudio();
   INT.renderMode = INT.renderMode === 'live2d' ? 'video' : 'live2d';
-  try { localStorage.setItem('valk_int_mode_v70', INT.renderMode); } catch (e) {}
+  try { localStorage.setItem('valk_int_mode_v74', INT.renderMode); } catch (e) {}
   INT.staticBackdropDrawn = false;
   const [vA, vB] = getIntVideos();
   if (INT.renderMode === 'live2d') {
@@ -2369,7 +2380,7 @@ function detectTouchPart(tx, ty, stageW, stageH) {
   }
   if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
   const sid = getEquippedSkinId(G.interactHeroId);
-  const zones = TOUCH_ZONES[sid] || TOUCH_ZONES.default;
+  const zones = TOUCH_ZONES[sid] || TOUCH_ZONES[G.interactHeroId] || TOUCH_ZONES.default;
   for (const z of zones) if (nx >= z.b[0] && nx <= z.b[2] && ny >= z.b[1] && ny <= z.b[3]) return z.part;
   return null;
 }
