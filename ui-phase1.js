@@ -1,7 +1,7 @@
 /* ============================================================================
- * ⚔️ 緋紅女武神 RPG — V3.2 零卡頓・防黑屏・雲端同步旗艦版 (ui-phase1.js)
+ * ⚔️ 緋紅女武神 RPG — V3.3 零卡頓・防黑屏・雲端同步旗艦完全版 (ui-phase1.js)
  * 1. 大廳隱藏即暫停全部 CSS 動畫＋釋放影片硬體解碼器（徹底解決當機/黑屏/發燙）
- * 2. 雙軌人物 MP4 動畫首幀就緒才無縫切換＋卡頓自動復原＋2.5D 立繪呼吸/彈跳
+ * 2. 雙軌人物 MP4 動畫首幀就緒才無縫切換＋iOS/LINE 自動播解鎖＋卡頓復原＋2.5D 立繪
  * 3. 輕量背景自動抓取（時裝→角色→大廳輪播，消除 404 風暴）
  * 4. 完整修正 GM 重置本機殘留復活、dirtySeq 同步、切窗停語音與防連點
  * ============================================================================ */
@@ -31,6 +31,8 @@
 
     // 動畫與背景快取狀態
     animMode: 'video',
+    needPlayUnlock: false,
+    resumeSeq: 0,
     heroMediaKey: '',
     heroMediaSeq: 0,
     hasLobbyVideo: false,
@@ -169,7 +171,7 @@
         else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-      setTimeout(() => fin(v.readyState >= 2), timeoutMs);
+      setTimeout(() => fin(!v.paused && v.readyState >= 2 && v.currentTime > 0.01), timeoutMs);
     });
   }
 
@@ -209,7 +211,6 @@
     };
   }
 
-  // ★ 修正 GM 重置復活 Bug：比對雲端 resetCount，重置過則直接捨棄舊 localStorage
   function getMeta() {
     const uidKey = getUidKey();
     const key = 'valk_v3meta_' + uidKey;
@@ -1069,7 +1070,6 @@
     return [document.getElementById('p1LobbyVidA'), document.getElementById('p1LobbyVidB')];
   }
 
-  // 進戰場或開互動室時徹底釋放解碼器，避免 LINE WebView 硬體解碼爆額黑屏
   function pauseLobbyMedia(releaseDecoders = false) {
     const lobby = document.getElementById('p1Lobby');
     if (lobby) lobby.classList.add('paused-anim');
@@ -1093,19 +1093,30 @@
     if (lobby) lobby.classList.remove('paused-anim');
     const [vA, vB] = getLobbyVideos();
     const bgVid = document.getElementById('p1BgVid');
+    const wrap = document.getElementById('p1LobbyVidWrap');
+    const img = document.getElementById('p1LobbyHeroImg');
+    const seq = ++P1.resumeSeq;
 
     if (P1.hasLobbyVideo && P1.animMode === 'video' && P1.lobbyBaseUrl) {
       if (bgVid) releaseVid(bgVid);
       if (vA) {
+        if (!vA.paused && vA.getAttribute('data-src') === P1.lobbyBaseUrl && wrap && wrap.classList.contains('on')) return;
         if (vA.getAttribute('data-src') !== P1.lobbyBaseUrl) {
           vA.muted = true; vA.playsInline = true; vA.loop = true;
           vA.setAttribute('data-src', P1.lobbyBaseUrl); vA.src = P1.lobbyBaseUrl; vA.load();
         }
         vA.classList.add('active');
-        try { await vA.play(); } catch {}
+        try {
+          await vA.play();
+          P1.needPlayUnlock = false;
+        } catch {
+          P1.needPlayUnlock = true;
+          document.addEventListener('pointerdown', () => { if (P1.needPlayUnlock) resumeLobbyMedia(); }, { once: true });
+          return;
+        }
         const ok = await waitFirstFrame(vA, 1100);
+        if (seq !== P1.resumeSeq) return;
         if (ok && isLobbyVisibleAndActive() && P1.animMode === 'video') {
-          const wrap = document.getElementById('p1LobbyVidWrap'), img = document.getElementById('p1LobbyHeroImg');
           if (wrap) wrap.classList.add('on');
           if (img) img.classList.add('vid-hidden');
         }
@@ -1113,7 +1124,6 @@
       if (vB && P1.lobbyVidState !== 'react') releaseVid(vB);
     } else {
       releaseVid(vA); releaseVid(vB);
-      const wrap = document.getElementById('p1LobbyVidWrap'), img = document.getElementById('p1LobbyHeroImg');
       if (wrap) wrap.classList.remove('on');
       if (img) img.classList.remove('vid-hidden');
       if (P1.bgCurrentIsVideo && P1.bgCurrentUrl && bgVid) {
@@ -1122,7 +1132,10 @@
           bgVid.setAttribute('data-src', P1.bgCurrentUrl); bgVid.src = P1.bgCurrentUrl; bgVid.load();
         }
         bgVid.classList.add('on');
-        bgVid.play().catch(() => {});
+        bgVid.play().catch(() => {
+          P1.needPlayUnlock = true;
+          document.addEventListener('pointerdown', () => { if (P1.needPlayUnlock) resumeLobbyMedia(); }, { once: true });
+        });
       }
     }
   }
@@ -1161,9 +1174,11 @@
   }
 
   async function triggerLobbyReactVideo() {
-    if (!P1.hasLobbyVideo || P1.animMode !== 'video' || !P1.lobbyReactUrl || P1.lobbyVidState === 'react' || P1.lobbyVidSwitching) return;
+    const wrap = document.getElementById('p1LobbyVidWrap');
+    if (!wrap || !wrap.classList.contains('on') || !P1.hasLobbyVideo || P1.animMode !== 'video' || !P1.lobbyReactUrl || P1.lobbyVidState === 'react' || P1.lobbyVidSwitching) return;
     const [vA, vB] = getLobbyVideos();
     if (!vA || !vB) return;
+    const seq = P1.heroMediaSeq;
     P1.lobbyVidSwitching = true;
     vB.muted = true; vB.playsInline = true; vB.loop = false;
     if (vB.getAttribute('data-src') !== P1.lobbyReactUrl) {
@@ -1173,7 +1188,9 @@
     P1.lobbyReactStartTs = performance.now();
     try { await vB.play(); } catch { releaseVid(vB); P1.lobbyVidSwitching = false; return; }
     const ok = await waitFirstFrame(vB, 1050);
-    if (!ok || !isLobbyVisibleAndActive()) { releaseVid(vB); P1.lobbyVidSwitching = false; return; }
+    if (!ok || !isLobbyVisibleAndActive() || P1.animMode !== 'video' || seq !== P1.heroMediaSeq) {
+      releaseVid(vB); P1.lobbyVidSwitching = false; return;
+    }
     vB.classList.add('active');
     P1.lobbyVidState = 'react';
     setTimeout(() => {
@@ -1200,7 +1217,7 @@
 
     let info = P1.vidCache[prefix];
     if (!info) {
-      // 優先探測倉庫已採用的 _dance / _heart，減少多餘 404
+      P1.lobbyBaseUrl = ''; P1.lobbyReactUrl = ''; P1.hasLobbyVideo = false;
       const [vDance, vHeart] = await Promise.all([
         checkMedia(`video/${prefix}_dance.mp4`),
         checkMedia(`video/${prefix}_heart.mp4`)
@@ -1231,7 +1248,6 @@
     applyLobbyAnimVisualState();
   }
 
-  // 輕量掃描 bg/（僅探測常用 jpg/webp/mp4，避免空資料夾 404 風暴）
   async function scanGenericBgPool() {
     if (P1.bgPool !== null) return P1.bgPool;
     const pool = [];
@@ -1417,7 +1433,7 @@
       heroImg.src = heroUrl;
       heroImg.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(heroUrl) || /\.jpe?g(\?|$)/i.test(heroUrl));
     }
-    if (P1.inLobby) {
+    if (isLobbyVisibleAndActive()) {
       syncLobbyHeroAnimation(hid, sid);
       syncLobbyBackground(hid, sid);
     }
@@ -1466,7 +1482,9 @@
       const origClose = window.closeModals;
       window.closeModals = function () {
         const res = origClose.apply(this, arguments);
-        setTimeout(() => { syncLobbyHUD(); resumeLobbyMedia(); }, 80);
+        setTimeout(() => {
+          if (isLobbyVisibleAndActive()) { syncLobbyHUD(); resumeLobbyMedia(); }
+        }, 80);
         return res;
       };
     }
@@ -1632,7 +1650,8 @@
     if (P1.shopTab === 'recharge') {
       const packs = (G.config && G.config.shopPacks) || (typeof DEFAULT_CONFIG !== 'undefined' ? DEFAULT_CONFIG.shopPacks : []);
       const fb = d.firstBuy || {}, methods = (G.config && G.config.payMethods) || ['LINE Pay', '銀行轉帳'];
-      body.innerHTML = vipCard + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><span style="font-size:11px;font-weight:800;color:#f5d076;">🔥 鑽石禮包（點擊複製訂單）</span><select class="f-input" id="p1PaySel" style="width:auto;padding:3px 7px;font-size:10.5px;">${methods.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
+      if (window.G && !G.payMethod && methods.length) G.payMethod = methods[0];
+      body.innerHTML = vipCard + `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><span style="font-size:11px;font-weight:800;color:#f5d076;">🔥 鑽石禮包（點擊複製訂單）</span><select class="f-input" id="p1PaySel" style="width:auto;padding:3px 7px;font-size:10.5px;" onchange="if(window.G)G.payMethod=this.value">${methods.map(x => `<option value="${esc(x)}" ${(window.G && G.payMethod === x) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
         <div class="p1-pack-grid">${packs.map((pk, idx) => `<div class="p1-pack-tile" style="border-color:${pk.color || '#f5d076'};" onclick="P1UI.copyPack(${idx})">${!fb[pk.price] ? '<span class="p1-pack-ribbon">首儲鑽×2</span>' : ''}<div style="font-size:26px;margin-top:6px;">💎</div><div style="font-size:11.5px;font-weight:900;color:${pk.color || '#fef3c7'};">${esc(pk.title)}</div><div style="font-size:10px;color:#cbd5e1;line-height:1.4;">💎${fmt(pk.dia)} ＋ 🔮${fmt(pk.chests)}箱${pk.stones ? `<br>💠${pk.stones}石` : ''}${pk.hero ? ` ＋ 👑${getHeroInfo(pk.hero).name}` : ''}</div><button class="up-btn ${pk.btn || ''}" style="width:100%;padding:6px;min-width:0;">NT$ ${pk.price}</button></div>`).join('')}</div>`;
       return;
     }
@@ -1697,6 +1716,7 @@
       P1.inLobby = false;
       pauseLobbyMedia(true);
       const el = document.getElementById('p1Lobby'); if (el) el.classList.add('hidden');
+      if (typeof resizeCanvas === 'function') resizeCanvas();
     },
     enterLobby() {
       if (typeof initAudio === 'function') initAudio();
@@ -1971,7 +1991,6 @@
       if (document.visibilityState === 'hidden') pauseLobbyMedia(false);
       else resumeLobbyMedia();
     });
-    document.addEventListener('pointerdown', () => resumeLobbyMedia(), { once: true });
 
     const waitTimer = setInterval(() => {
       if (window.G && G.ready && G.data) {
@@ -1989,7 +2008,7 @@
             m.onlineSec = (Number(m.onlineSec) || 0) + 1;
             if (m.onlineSec % 10 === 0) saveMeta(false, false);
           }
-          syncLobbyHUD();
+          if (isLobbyVisibleAndActive()) syncLobbyHUD();
         }, 1000);
 
         P1.bannerTimer = setInterval(() => {
