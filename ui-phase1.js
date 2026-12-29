@@ -1,13 +1,10 @@
 /* ============================================================================
- * ⚔️ 緋紅女武神 RPG — V3.0 商業二遊旗艦完全改版 (ui-phase1.js)
- * 整合參考影片全部核心留存機制 × 100% 對齊真實後端與雲端同步：
- * 1. 極簡大廳＋管理員專屬 👑GM＋即時累積掛機寶箱(AFK Chest)＋在線獎勵
- * 2. 全站通用「✦ 恭喜獲得 ✦」金光頒獎彈窗
- * 3. 全屏女武神殿堂（元素徽章＋定位標籤＋6維屬性＋展開式技能詳情＋圖鑑）
- * 4. 神域饋贈（橫向3視窗滾動輪盤＋神域任務領幣＋跳過動畫）
- * 5. 七日拱門簽到＋5/10/15/20天累簽里程碑＋每日活躍整合
- * 6. 開服慶典 6 宮格海報總覽牆
- * 7. 儲值與補給 5 分頁（鑽石首儲×2／5500%成長基金／限時累儲領UR／日週月免費補給＋時裝／序號）
+ * ⚔️ 緋紅女武神 RPG — V3.1 動態大廳＆背景自動抓取旗艦版 (ui-phase1.js)
+ * 新增：
+ * 1. 大廳雙軌 MP4 人物動畫自動偵測（待機循環＋點擊互動演出）＋ 2.5D 立繪呼吸/彈跳/粒子
+ * 2. 大廳背景 5 層優先自動抓取（時裝專屬 → 角色專屬 → bg/多圖輪播＆MP4 → 關卡主題 → 保底）
+ * 3. 進戰場／開彈窗／切背景自動暫停影片省電，返回大廳自動續播
+ * 完整保留 V3.0 全部系統（GM／掛機箱／在線獎勵／頒獎窗／殿堂／3格輪盤／慶典牆／儲值5分頁）
  * ============================================================================ */
 (function () {
   if (window.__P1_LOBBY_LOADED__) return;
@@ -15,10 +12,10 @@
 
   const P1 = {
     inLobby: true,
-    lobbyBgUrl: '',
     eventEndTs: 0,
     syncTimer: null,
     bannerTimer: null,
+    bgRotateTimer: null,
     bannerIdx: 0,
     bubbleTimer: null,
     signTab: 'sign',
@@ -30,33 +27,56 @@
     wheelSpinning: false,
     wheelSkip: false,
     wheelIdx: 0,
-    initDone: false
-  };
+    initDone: false,
 
-  /* ---------- 10 位女武神元素與定位資料（對齊影片角色頁資訊層級） ---------- */
+    // V3.1 大廳動畫與背景自動抓取狀態
+    animMode: 'video', // 'video' | 'art'
+    heroMediaKey: '',
+    heroMediaSeq: 0,
+    hasLobbyVideo: false,
+    lobbyBaseUrl: '',
+    lobbyReactUrl: '',
+    lobbyVidState: 'base', // 'base' | 'react'
+    lobbyVidSwitching: false,
+    lobbyReactStartTs: 0,
+    vidCache: {},
+
+    bgCache: {},
+    bgPool: null,
+    bgPoolIdx: 0,
+    bgActiveLayer: 'A',
+    bgCurrentUrl: '',
+    bgCurrentIsVideo: false,
+    bgKey: '',
+    bgSeq: 0
+  };
+  try {
+    const savedMode = localStorage.getItem('valk_lobby_anim_v31');
+    if (savedMode === 'video' || savedMode === 'art') P1.animMode = savedMode;
+  } catch {}
+
   const HERO_PROFILE = {
-    H1:  { elem: '⚜️ 聖風', col: '#34d399', tags: ['均衡斬擊', '新手成長'] },
-    H2:  { elem: '🔥 烈焰', col: '#fb923c', tags: ['群體灼燒', '火浪推進'] },
-    H3:  { elem: '❄️ 冰霜', col: '#38bdf8', tags: ['劍氣穿刺', '穩定輸出'] },
-    H4:  { elem: '⚡ 雷霆', col: '#818cf8', tags: ['高速影斬', '連鎖雷擊'] },
-    H5:  { elem: '⚡ 紫電', col: '#c084fc', tags: ['高頻暴擊', '夜影收割'] },
-    H6:  { elem: '⚜️ 聖光', col: '#fde047', tags: ['星辰劍雨', '全隊增幅'] },
-    H7:  { elem: '🔥 煉獄', col: '#f97316', tags: ['熔柱爆發', '滅世隕石'] },
-    H8:  { elem: '⚡ 雷神', col: '#60a5fa', tags: ['九天雷劫', '雷神覺醒'] },
-    H9:  { elem: '🩸 血月', col: '#f43f5e', tags: ['血月狂暴', '極致毀滅'] },
-    H10: { elem: '🔥 龍炎', col: '#f5d076', tags: ['全屏劍雨', '劍神降臨'] }
+    H1:  { elem: '⚜️ 聖風', col: '#34d399', spark: '🍃', tags: ['均衡斬擊', '新手成長'] },
+    H2:  { elem: '🔥 烈焰', col: '#fb923c', spark: '🔥', tags: ['群體灼燒', '火浪推進'] },
+    H3:  { elem: '❄️ 冰霜', col: '#38bdf8', spark: '❄️', tags: ['劍氣穿刺', '穩定輸出'] },
+    H4:  { elem: '⚡ 雷霆', col: '#818cf8', spark: '⚡', tags: ['高速影斬', '連鎖雷擊'] },
+    H5:  { elem: '⚡ 紫電', col: '#c084fc', spark: '⚡', tags: ['高頻暴擊', '夜影收割'] },
+    H6:  { elem: '⚜️ 聖光', col: '#fde047', spark: '✨', tags: ['星辰劍雨', '全隊增幅'] },
+    H7:  { elem: '🔥 煉獄', col: '#f97316', spark: '🔥', tags: ['熔柱爆發', '滅世隕石'] },
+    H8:  { elem: '⚡ 雷神', col: '#60a5fa', spark: '⚡', tags: ['九天雷劫', '雷神覺醒'] },
+    H9:  { elem: '🩸 血月', col: '#f43f5e', spark: '🩸', tags: ['血月狂暴', '極致毀滅'] },
+    H10: { elem: '🔥 龍炎', col: '#f5d076', spark: '✨', tags: ['全屏劍雨', '劍神降臨'] }
   };
 
-  /* ---------- 輪盤、任務、在線、基金、累儲、累簽設定 ---------- */
   const WHEEL_PRIZES = [
-    { id: 'W1', ico: '💎', name: '鑽石 ×1200', type: 'dia',    val: 1200,  r: 'UR',  w: 4  },
-    { id: 'W2', ico: '🔮', name: '裝備箱 ×80', type: 'chests', val: 80,    r: 'SSR', w: 11 },
-    { id: 'W3', ico: '💎', name: '鑽石 ×500',  type: 'dia',    val: 500,   r: 'SSR', w: 13 },
-    { id: 'W4', ico: '💠', name: '覺醒石 ×12', type: 'stones', val: 12,    r: 'SR',  w: 16 },
-    { id: 'W5', ico: '💎', name: '鑽石 ×250',  type: 'dia',    val: 250,   r: 'SR',  w: 18 },
-    { id: 'W6', ico: '🔮', name: '裝備箱 ×35', type: 'chests', val: 35,    r: 'R',   w: 18 },
-    { id: 'W7', ico: '💠', name: '覺醒石 ×6',  type: 'stones', val: 6,     r: 'R',   w: 12 },
-    { id: 'W8', ico: '💰', name: '金幣 ×100K', type: 'gold',   val: 100000, r: 'N',  w: 8  }
+    { id: 'W1', ico: '💎', name: '鑽石 ×1200', type: 'dia',    val: 1200,   r: 'UR',  w: 4  },
+    { id: 'W2', ico: '🔮', name: '裝備箱 ×80', type: 'chests', val: 80,     r: 'SSR', w: 11 },
+    { id: 'W3', ico: '💎', name: '鑽石 ×500',  type: 'dia',    val: 500,    r: 'SSR', w: 13 },
+    { id: 'W4', ico: '💠', name: '覺醒石 ×12', type: 'stones', val: 12,     r: 'SR',  w: 16 },
+    { id: 'W5', ico: '💎', name: '鑽石 ×250',  type: 'dia',    val: 250,    r: 'SR',  w: 18 },
+    { id: 'W6', ico: '🔮', name: '裝備箱 ×35', type: 'chests', val: 35,     r: 'R',   w: 18 },
+    { id: 'W7', ico: '💠', name: '覺醒石 ×6',  type: 'stones', val: 6,      r: 'R',   w: 12 },
+    { id: 'W8', ico: '💰', name: '金幣 ×100K', type: 'gold',   val: 100000, r: 'N',   w: 8  }
   ];
 
   const WHEEL_TASKS = [
@@ -96,10 +116,10 @@
   ];
 
   const CUM_TOPUP_TIERS = [
-    { need: 99,   title: '累儲 NT$99 啟航禮',  dia: 1000,  chests: 80,  stones: 10, heroId: '' },
-    { need: 290,  title: '累儲 NT$290 進階禮', dia: 2500,  chests: 180, stones: 20, heroId: '' },
-    { need: 890,  title: '累儲 NT$890 炎姬禮', dia: 4000,  chests: 300, stones: 35, heroId: 'H7' },
-    { need: 1990, title: '累儲 NT$1990 血皇禮', dia: 8000,  chests: 600, stones: 60, heroId: 'H9' },
+    { need: 99,   title: '累儲 NT$99 啟航禮',  dia: 1000,  chests: 80,   stones: 10,  heroId: '' },
+    { need: 290,  title: '累儲 NT$290 進階禮', dia: 2500,  chests: 180,  stones: 20,  heroId: '' },
+    { need: 890,  title: '累儲 NT$890 炎姬禮', dia: 4000,  chests: 300,  stones: 35,  heroId: 'H7' },
+    { need: 1990, title: '累儲 NT$1990 血皇禮', dia: 8000,  chests: 600,  stones: 60,  heroId: 'H9' },
     { need: 3990, title: '累儲 NT$3990 龍帝禮', dia: 15000, chests: 1000, stones: 100, heroId: 'H10' }
   ];
 
@@ -109,7 +129,27 @@
     { title: '5500% 基金', sub: '等級達標免費＋尊榮領', grad: 'linear-gradient(125deg,#92400e,#be123c 55%,#581c87)', act: () => P1UI.openShop('fund') }
   ];
 
-  /* ---------- 工具與雲端＋本機雙向同步狀態 (v3Meta) ---------- */
+  /* ---------- 工具與媒體探測 ---------- */
+  const LOCAL_PROBE_CACHE = {};
+  async function checkMedia(path) {
+    if (!path) return false;
+    if (typeof probeMedia === 'function') return probeMedia(path);
+    if (LOCAL_PROBE_CACHE[path] !== undefined) return LOCAL_PROBE_CACHE[path];
+    try {
+      const r = await fetch(path, { method: 'HEAD' });
+      LOCAL_PROBE_CACHE[path] = r.ok;
+      return r.ok;
+    } catch {
+      LOCAL_PROBE_CACHE[path] = false;
+      return false;
+    }
+  }
+  async function findFirstMedia(paths) {
+    const checks = await Promise.all(paths.map(p => checkMedia(p).then(ok => (ok ? p : ''))));
+    return checks.find(Boolean) || '';
+  }
+  function isVideoPath(p) { return /\.mp4(\?.*)?$/i.test(String(p || '')); }
+
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -131,7 +171,7 @@
 
   function defaultMeta() {
     return {
-      afkLastClaimMs: Date.now() - 180000, // 首次預載 3 分鐘收益讓玩家立刻體驗領箱爽感
+      afkLastClaimMs: Date.now() - 180000,
       wheelCoins: 1,
       wheelTasks: {},
       signMilestones: {},
@@ -155,7 +195,6 @@
     if (!G.data.v3Meta || typeof G.data.v3Meta !== 'object') {
       G.data.v3Meta = Object.assign(defaultMeta(), localM || {});
     } else if (localM && typeof localM === 'object') {
-      // 合併已領紀錄避免未同步時重複領取
       const m = G.data.v3Meta;
       ['wheelTasks', 'signMilestones', 'fundFree', 'fundVip', 'cumTopup', 'onlineClaimed'].forEach(k => {
         m[k] = Object.assign({}, localM[k] || {}, m[k] || {});
@@ -259,7 +298,7 @@
     return d > 0 ? `${d}d${String(h).padStart(2, '0')}h` : `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}m`;
   }
 
-  /* ==================== 1. 注入樣式 ==================== */
+  /* ==================== 1. 注入樣式（升級雙層背景運鏡＋雙軌影片＋2.5D立繪動畫） ==================== */
   function injectStyles() {
     if (document.getElementById('p1-phase1-style')) return;
     const style = document.createElement('style');
@@ -273,39 +312,135 @@
       }
       #p1Lobby.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
 
-      .p1-bg {
-        position: absolute; inset: -12px; z-index: 0;
+      /* 雙層無縫交叉淡入淡出背景 ＋ 動態 MP4 背景 ＋ Ken Burns 慢運鏡 */
+      .p1-bg-layer {
+        position: absolute; inset: -16px; z-index: 0;
         background-size: cover; background-position: center 35%;
-        filter: brightness(0.62) saturate(1.18) blur(2px); transform: scale(1.06);
-        transition: background-image 0.4s ease;
+        opacity: 0; transition: opacity 0.65s ease;
+        animation: p1BgDrift 22s ease-in-out infinite alternate;
+        will-change: transform, opacity;
       }
+      .p1-bg-layer.on { opacity: 1; }
+      .p1-bg-layer.fallback { filter: brightness(0.62) saturate(1.18) blur(2px); }
+      .p1-bg-layer.custom { filter: brightness(0.86) saturate(1.08); }
+      @keyframes p1BgDrift {
+        0%   { transform: scale(1.04) translate3d(-1.2%, -0.6%, 0); }
+        50%  { transform: scale(1.10) translate3d(1.2%, 0.8%, 0); }
+        100% { transform: scale(1.06) translate3d(-0.6%, 1.2%, 0); }
+      }
+      .p1-bg-vid {
+        position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: center center;
+        opacity: 0; transition: opacity 0.55s ease; pointer-events: none;
+      }
+      .p1-bg-vid.on { opacity: 1; }
+
       .p1-bg-overlay {
         position: absolute; inset: 0; z-index: 1; pointer-events: none;
         background:
-          radial-gradient(circle at 50% 34%, rgba(168, 85, 247, 0.22) 0%, rgba(10, 14, 28, 0.34) 55%, rgba(5, 7, 15, 0.92) 100%),
-          linear-gradient(180deg, rgba(5, 8, 18, 0.84) 0%, rgba(5, 8, 18, 0.05) 25%, rgba(5, 8, 18, 0.08) 68%, rgba(5, 8, 18, 0.96) 100%);
+          radial-gradient(circle at 50% 34%, var(--p1-tint, rgba(168, 85, 247, 0.22)) 0%, rgba(10, 14, 28, 0.28) 56%, rgba(5, 7, 15, 0.90) 100%),
+          linear-gradient(180deg, rgba(5, 8, 18, 0.82) 0%, rgba(5, 8, 18, 0.04) 24%, rgba(5, 8, 18, 0.06) 68%, rgba(5, 8, 18, 0.95) 100%);
+        transition: background 0.5s ease;
       }
+
+      /* 大廳飄浮氛圍光點 */
+      .p1-motes { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+      .p1-mote {
+        position: absolute; bottom: -14px; border-radius: 50%;
+        background: radial-gradient(circle, #fffbeb 0%, var(--p1-mote-col, #f5d076) 55%, transparent 100%);
+        opacity: 0; animation: p1MoteRise linear infinite;
+      }
+      @keyframes p1MoteRise {
+        0%   { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+        18%  { opacity: 0.72; }
+        82%  { opacity: 0.45; }
+        100% { transform: translate3d(var(--dx, 18px), -86vh, 0) scale(1.15); opacity: 0; }
+      }
+
+      /* 人物舞台：支援 2.5D 立繪動畫 ＆ 雙軌 MP4 無縫切換 */
       .p1-hero-stage {
-        position: absolute; inset: 0; z-index: 2;
+        position: absolute; inset: 0; z-index: 3;
         display: flex; align-items: flex-end; justify-content: center;
         padding-bottom: 66px; overflow: hidden; cursor: pointer;
       }
       .p1-hero-aura {
-        position: absolute; width: 320px; height: 320px; bottom: 90px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(245, 208, 118, 0.28), rgba(244, 114, 182, 0.16) 48%, transparent 72%);
-        animation: p1AuraBreath 3.6s ease-in-out infinite; pointer-events: none;
+        position: absolute; width: 320px; height: 320px; bottom: 88px; border-radius: 50%;
+        background: radial-gradient(circle, var(--p1-aura-col, rgba(245, 208, 118, 0.30)), rgba(244, 114, 182, 0.16) 48%, transparent 72%);
+        animation: p1AuraBreath 3.4s ease-in-out infinite; pointer-events: none;
+        transition: transform 0.25s ease, opacity 0.25s ease;
       }
-      @keyframes p1AuraBreath { 0%,100%{transform:scale(0.94);opacity:0.65} 50%{transform:scale(1.1);opacity:1} }
+      .p1-hero-stage.speaking .p1-hero-aura { animation-duration: 1.3s; opacity: 1; }
+      @keyframes p1AuraBreath { 0%,100%{transform:scale(0.92);opacity:0.60} 50%{transform:scale(1.12);opacity:0.96} }
+
       .p1-hero-img {
-        position: relative; z-index: 2; height: 75%; max-height: 540px; max-width: 96%;
+        position: relative; z-index: 2; height: 76%; max-height: 550px; max-width: 96%;
         object-fit: contain; object-position: center bottom;
         filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.78));
-        transform-origin: center bottom; animation: p1HeroFloat 3.8s ease-in-out infinite;
-        transition: transform 0.2s ease, opacity 0.25s ease;
+        transform-origin: center 84%;
+        animation: p1HeroLive2D 4.4s ease-in-out infinite;
+        transition: opacity 0.32s ease;
       }
-      .p1-hero-img.fullbleed { width: 100%; height: 100%; max-height: none; max-width: none; object-fit: cover; object-position: center 18%; animation: none; }
-      .p1-hero-img.bounce { animation: none; transform: scale(1.04) translateY(-6px); }
-      @keyframes p1HeroFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-6px) scale(1.012)} }
+      .p1-hero-img.fullbleed { width: 100%; height: 100%; max-height: none; max-width: none; object-fit: cover; object-position: center 20%; animation: p1FullBleedBreath 5.2s ease-in-out infinite; }
+      .p1-hero-img.vid-hidden { opacity: 0; pointer-events: none; }
+      .p1-hero-img.spring-hit { animation: p1HeroSpring 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) forwards; }
+      @keyframes p1HeroLive2D {
+        0%   { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+        25%  { transform: translate3d(2px, -5px, 0) scale(1.012, 1.016) rotate(0.55deg); }
+        50%  { transform: translate3d(0, -8px, 0) scale(1.018, 1.022) rotate(0deg); }
+        75%  { transform: translate3d(-2px, -4px, 0) scale(1.010, 1.014) rotate(-0.55deg); }
+        100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+      }
+      @keyframes p1FullBleedBreath {
+        0%,100% { transform: scale(1.02) translateY(0); }
+        50%     { transform: scale(1.045) translateY(-4px); }
+      }
+      @keyframes p1HeroSpring {
+        0%   { transform: scale(1, 1) translateY(0); }
+        28%  { transform: scale(1.055, 0.96) translateY(-10px) rotate(1.2deg); }
+        62%  { transform: scale(0.985, 1.025) translateY(-4px) rotate(-0.7deg); }
+        100% { transform: scale(1, 1) translateY(0) rotate(0deg); }
+      }
+
+      /* 雙軌大廳角色動畫影片 */
+      .p1-lobby-vid-wrap {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none;
+        opacity: 0; transition: opacity 0.35s ease;
+      }
+      .p1-lobby-vid-wrap.on { opacity: 1; }
+      .p1-lobby-vid {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: center 22%;
+        opacity: 0; transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .p1-lobby-vid.active { opacity: 1; }
+      #p1LobbyVidA { z-index: 1; }
+      #p1LobbyVidB { z-index: 2; }
+
+      /* 點擊粒子火花 */
+      .p1-spark {
+        position: absolute; z-index: 15; pointer-events: none; font-size: 16px;
+        animation: p1SparkFly 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      }
+      @keyframes p1SparkFly {
+        0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+        100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.25); }
+      }
+
+      /* 舞台微調膠囊（動態/立繪切換 ＋ 換景鈕，僅在偵測到素材時顯示） */
+      .p1-stage-pills {
+        position: absolute; right: 10px; bottom: 82px; z-index: 12;
+        display: flex; gap: 5px; pointer-events: auto;
+      }
+      .p1-stage-pill {
+        display: none; align-items: center; gap: 3px;
+        background: rgba(10, 15, 30, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(245, 208, 118, 0.45); color: #fef3c7;
+        border-radius: 99px; padding: 3px 8px; font-size: 9px; font-weight: 800; cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      }
+      .p1-stage-pill.show { display: inline-flex; }
+      .p1-stage-pill.active { background: linear-gradient(135deg, rgba(190, 24, 93, 0.85), rgba(107, 33, 168, 0.85)); border-color: #f5d076; }
 
       /* 頂部 HUD */
       .p1-top { position: relative; z-index: 12; padding: calc(env(safe-area-inset-top, 6px) + 8px) 10px 6px; display: flex; flex-direction: column; gap: 6px; }
@@ -401,7 +536,7 @@
       .p1-rbtn.pink { border-color: rgba(244, 114, 182, 0.65); background: linear-gradient(160deg, rgba(131, 24, 67, 0.86), rgba(18, 14, 34, 0.92)); }
 
       .p1-hero-bubble {
-        position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 11; pointer-events: none;
+        position: absolute; left: 16px; right: 16px; bottom: 112px; z-index: 11; pointer-events: none;
         background: rgba(10, 14, 28, 0.88); backdrop-filter: blur(10px);
         border: 1px solid rgba(245, 208, 118, 0.52); border-radius: 12px;
         padding: 7px 12px; font-size: 11.5px; font-weight: 700; color: #fef3c7; text-align: center;
@@ -409,7 +544,7 @@
       }
       .p1-hero-bubble.show { opacity: 1; transform: translateY(0); }
 
-      /* 底部導覽 ＋ 即時掛機寶箱 ＋ 進入戰場（對齊影片 01:32 右下結構） */
+      /* 底部導覽 ＋ 即時掛機寶箱 ＋ 進入戰場 */
       .p1-bottom {
         position: relative; z-index: 12;
         padding: 8px 8px calc(env(safe-area-inset-bottom, 8px) + 10px);
@@ -508,7 +643,7 @@
         color: #fffbeb; border-color: rgba(245, 208, 118, 0.65);
       }
 
-      /* ✦ 恭喜獲得 ✦ 金光頒獎彈窗（複製影片 01:52） */
+      /* ✦ 恭喜獲得 ✦ 金光頒獎彈窗 */
       #p1RewardOverlay {
         position: fixed; inset: 0; z-index: 185; display: none; align-items: center; justify-content: center;
         background: radial-gradient(circle at 50% 42%, rgba(245, 208, 118, 0.26) 0%, rgba(5, 8, 18, 0.92) 62%);
@@ -564,7 +699,7 @@
       .p1-ms-btn.ready { border-color: #f5d076; background: linear-gradient(180deg, rgba(146, 64, 14, 0.85), rgba(69, 26, 3, 0.95)); color: #fef3c7; animation: pulse 1.2s infinite; }
       .p1-ms-btn.done { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; opacity: 0.65; }
 
-      /* B. 全屏女武神鑑賞室（升級元素＋定位標籤＋技能說明卡） */
+      /* B. 全屏女武神鑑賞室 */
       .p1-hero-panel { height: 91dvh; background: radial-gradient(circle at 50% 26%, #2a1746 0%, #0d1326 55%, #050811 100%); padding: 11px 11px 9px; }
       .p1-hg-stage {
         position: relative; flex: 1; min-height: 205px; border-radius: 16px; overflow: hidden;
@@ -610,7 +745,7 @@
       .p1-hg-av img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
       .p1-hg-av-tag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(6, 9, 18, 0.85); color: #f5d076; font-size: 7.5px; font-weight: 900; text-align: center; }
 
-      /* C. 神域饋贈・橫向 3 視窗輪盤（複製影片 01:40-01:50） */
+      /* C. 神域饋贈・橫向 3 視窗輪盤 */
       .p1-wheel-panel { background: radial-gradient(circle at 50% 10%, #1c3163 0%, #0d152c 52%, #070b17 100%); border-color: rgba(125, 211, 252, 0.65); padding: 14px 12px 15px; }
       .p1-slot-stage {
         position: relative; display: grid; grid-template-columns: 1fr 1.24fr 1fr; gap: 8px; align-items: center;
@@ -681,20 +816,38 @@
     document.head.appendChild(style);
   }
 
-  /* ==================== 2. 注入精簡大廳與核心彈窗 ==================== */
+  /* ==================== 2. 注入大廳與核心彈窗 ==================== */
   function injectDOM() {
     const app = document.querySelector('.app');
     if (!app || document.getElementById('p1Lobby')) return;
 
+    const motesHtml = Array.from({ length: 14 }, (_, i) => {
+      const left = (i * 7.3 + 4) % 94;
+      const sz = 2.5 + (i % 4) * 1.3;
+      const dur = 6 + (i % 5) * 1.9;
+      const delay = -(i * 0.85);
+      const dx = (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 8);
+      return `<i class="p1-mote" style="left:${left}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}px;"></i>`;
+    }).join('');
+
     const lobby = document.createElement('div');
     lobby.id = 'p1Lobby';
     lobby.innerHTML = `
-      <div class="p1-bg" id="p1LobbyBg"></div>
-      <div class="p1-bg-overlay"></div>
+      <!-- 雙層靜態交叉淡出背景 ＋ 動態背景影片 -->
+      <div class="p1-bg-layer" id="p1BgA"></div>
+      <div class="p1-bg-layer" id="p1BgB"></div>
+      <video class="p1-bg-vid" id="p1BgVid" playsinline webkit-playsinline muted loop preload="auto"></video>
+      <div class="p1-bg-overlay" id="p1BgOverlay"></div>
+      <div class="p1-motes" id="p1Motes">${motesHtml}</div>
 
+      <!-- 人物舞台：雙軌 MP4 動畫 ＋ 2.5D 高清立繪 -->
       <div class="p1-hero-stage" id="p1HeroStage">
-        <div class="p1-hero-aura"></div>
+        <div class="p1-hero-aura" id="p1HeroAura"></div>
         <img class="p1-hero-img" id="p1LobbyHeroImg" src="" alt="" />
+        <div class="p1-lobby-vid-wrap" id="p1LobbyVidWrap">
+          <video class="p1-lobby-vid" id="p1LobbyVidA" playsinline webkit-playsinline muted loop preload="auto"></video>
+          <video class="p1-lobby-vid" id="p1LobbyVidB" playsinline webkit-playsinline muted preload="auto"></video>
+        </div>
       </div>
 
       <div class="p1-top">
@@ -729,7 +882,6 @@
       </div>
 
       <div class="p1-mid">
-        <!-- 左側：1 活動/在線輪播卡 ＋ 2×2 核心高頻活動 -->
         <div class="p1-left-col">
           <div class="p1-banner-mini" id="p1MiniBanner" onclick="P1UI.clickMiniBanner()">
             <img id="p1MiniGachaImg" src="" alt="" />
@@ -762,7 +914,6 @@
           </div>
         </div>
 
-        <!-- 右側 5 鈕（story-engine.js 自動在互動前掛入 📖 劇情） -->
         <div class="p1-right-col">
           <button class="p1-rbtn" onclick="P1UI.openShop('recharge')"><span class="ri">💎</span><span class="rl">儲值</span><span class="red-dot" id="p1DotShop"></span></button>
           <button class="p1-rbtn" onclick="openModal('rankModal')"><span class="ri">🏆</span><span class="rl">排行</span></button>
@@ -770,6 +921,12 @@
           <button class="p1-rbtn" onclick="openModal('guildModal')"><span class="ri">🛡️</span><span class="rl">公會</span><span class="red-dot" id="p1DotGuild"></span></button>
           <button class="p1-rbtn pink" onclick="openInteractModal()"><span class="ri">💖</span><span class="rl">互動</span></button>
         </div>
+      </div>
+
+      <!-- 動態/立繪 ＆ 換景微調膠囊（偵測到素材自動顯示） -->
+      <div class="p1-stage-pills">
+        <button class="p1-stage-pill" id="p1BgSwitchBtn" onclick="event.stopPropagation();P1UI.cycleLobbyBg()">🌄 切景</button>
+        <button class="p1-stage-pill active" id="p1AnimToggleBtn" onclick="event.stopPropagation();P1UI.toggleLobbyAnim()">🎬 動態</button>
       </div>
 
       <div class="p1-hero-bubble" id="p1HeroBubble"></div>
@@ -781,7 +938,6 @@
           <button class="p1-nav-tab" onclick="openModal('petModal')"><span class="ni">🐾</span><span>寵物</span><span class="red-dot" id="p1DotPet"></span></button>
           <button class="p1-nav-tab" onclick="openModal('gachaModal')"><span class="ni">✨</span><span>召喚</span></button>
         </div>
-        <!-- 影片同款即時掛機寶箱 -->
         <button class="p1-afk-btn" id="p1AfkBtn" onclick="P1UI.openAfk()">
           <span class="p1-afk-ico">🎁</span>
           <span class="p1-afk-time" id="p1AfkTime">00:00:00</span>
@@ -809,7 +965,6 @@
 
     const modalsWrap = document.createElement('div');
     modalsWrap.innerHTML = `
-      <!-- ✦ 恭喜獲得 ✦ 通用頒獎視窗 -->
       <div id="p1RewardOverlay" onclick="P1UI.closeReward()">
         <div class="p1-rew-box">
           <div class="p1-rew-head" id="p1RewTitle">✦ 恭喜獲得 ✦</div>
@@ -818,7 +973,6 @@
         </div>
       </div>
 
-      <!-- 掛機寶箱預覽與領取 -->
       <div class="modal p1-modal" id="p1AfkModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-sign-panel" style="max-width:390px;">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -831,7 +985,6 @@
         </div>
       </div>
 
-      <!-- 在線獎勵視窗 -->
       <div class="modal p1-modal" id="p1OnlineModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-wheel-panel">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -843,7 +996,6 @@
         </div>
       </div>
 
-      <!-- A. 七日簽到 ＋ 累簽里程碑 ＋ 每日活躍 -->
       <div class="modal p1-modal" id="p1SignModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-sign-panel">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -859,7 +1011,6 @@
         </div>
       </div>
 
-      <!-- B. 全屏女武神鑑賞室 -->
       <div class="modal p1-modal" id="p1HeroModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-hero-panel">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -883,7 +1034,6 @@
         </div>
       </div>
 
-      <!-- C. 神域饋贈・橫向 3 視窗輪盤 -->
       <div class="modal p1-modal" id="p1WheelModal" onclick="if(event.target===this)P1UI.closeWheel()">
         <div class="p1-panel p1-wheel-panel">
           <button class="p1-x" onclick="P1UI.closeWheel()">✕</button>
@@ -899,7 +1049,6 @@
         </div>
       </div>
 
-      <!-- D. 開服慶典 6 宮格總覽牆 -->
       <div class="modal p1-modal" id="p1LaunchModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-hub-panel">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -911,7 +1060,6 @@
         </div>
       </div>
 
-      <!-- E. 儲值／基金／累儲／免費補給／序號 5 分頁殿堂 -->
       <div class="modal p1-modal" id="p1ShopModal" onclick="if(event.target===this)closeModals()">
         <div class="p1-panel p1-shop-panel">
           <button class="p1-x" onclick="closeModals()">✕</button>
@@ -931,44 +1079,357 @@
     `;
     document.body.appendChild(modalsWrap);
 
+    bindLobbyVideoEvents();
+    bindLobbyStageTap();
+  }
+
+  /* ==================== 3. V3.1 人物動畫 ＆ 背景自動抓取替換引擎 ==================== */
+  function isLobbyVisibleAndActive() {
+    return P1.inLobby && !(window.G && G.modalOpen) && document.visibilityState === 'visible';
+  }
+
+  function getLobbyVideos() {
+    return [document.getElementById('p1LobbyVidA'), document.getElementById('p1LobbyVidB')];
+  }
+
+  function pauseLobbyMedia() {
+    const [vA, vB] = getLobbyVideos();
+    [vA, vB, document.getElementById('p1BgVid')].forEach(v => {
+      if (v) { try { v.pause(); } catch {} }
+    });
+  }
+
+  function resumeLobbyMedia() {
+    if (!isLobbyVisibleAndActive()) { pauseLobbyMedia(); return; }
+    const [vA, vB] = getLobbyVideos();
+    const bgVid = document.getElementById('p1BgVid');
+
+    if (P1.hasLobbyVideo && P1.animMode === 'video') {
+      const actV = (P1.lobbyVidState === 'react' && vB && P1.lobbyReactUrl) ? vB : vA;
+      if (actV && actV.getAttribute('src')) actV.play().catch(() => {});
+      if (bgVid) { try { bgVid.pause(); } catch {} }
+    } else if (P1.bgCurrentIsVideo && bgVid && bgVid.getAttribute('src')) {
+      bgVid.play().catch(() => {});
+    }
+  }
+
+  function applyLobbyAnimVisualState() {
+    const wrap = document.getElementById('p1LobbyVidWrap');
+    const img = document.getElementById('p1LobbyHeroImg');
+    const toggleBtn = document.getElementById('p1AnimToggleBtn');
+    const useVid = P1.hasLobbyVideo && P1.animMode === 'video';
+
+    if (wrap) wrap.classList.toggle('on', useVid);
+    if (img) img.classList.toggle('vid-hidden', useVid);
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('show', P1.hasLobbyVideo);
+      toggleBtn.classList.toggle('active', useVid);
+      toggleBtn.textContent = useVid ? '🎬 動態' : '🖼️ 立繪';
+    }
+    if (useVid) resumeLobbyMedia();
+    else {
+      const [vA, vB] = getLobbyVideos();
+      [vA, vB].forEach(v => { if (v) { try { v.pause(); } catch {} } });
+      resumeLobbyMedia(); // 若背景本身是動態 MP4，立繪模式下恢復播背景影片
+    }
+  }
+
+  function bindLobbyVideoEvents() {
+    const [vA, vB] = getLobbyVideos();
+    if (!vB || vB.__p1Bound) return;
+    vB.__p1Bound = true;
+    const backToBase = () => {
+      if (P1.lobbyVidState !== 'react' || P1.lobbyVidSwitching) return;
+      P1.lobbyVidSwitching = true;
+      if (vA && isLobbyVisibleAndActive()) vA.play().catch(() => {});
+      vB.classList.remove('active');
+      if (vA) vA.classList.add('active');
+      P1.lobbyVidState = 'base';
+      setTimeout(() => {
+        try { vB.pause(); vB.currentTime = 0; } catch {}
+        P1.lobbyVidSwitching = false;
+      }, 340);
+    };
+    vB.addEventListener('timeupdate', () => {
+      if (P1.lobbyVidState !== 'react' || P1.lobbyVidSwitching) return;
+      if (performance.now() - P1.lobbyReactStartTs < 700 || vB.currentTime < 0.4) return;
+      if (vB.duration && isFinite(vB.duration) && vB.duration > 0.7 && (vB.duration - vB.currentTime) <= 0.25) backToBase();
+    });
+    vB.addEventListener('ended', backToBase);
+  }
+
+  async function triggerLobbyReactVideo() {
+    if (!P1.hasLobbyVideo || P1.animMode !== 'video' || !P1.lobbyReactUrl || P1.lobbyVidState === 'react' || P1.lobbyVidSwitching) return;
+    const [vA, vB] = getLobbyVideos();
+    if (!vA || !vB) return;
+    P1.lobbyVidSwitching = true;
+    try { vB.pause(); vB.currentTime = 0; } catch {}
+    P1.lobbyReactStartTs = performance.now();
+    try { await vB.play(); } catch { P1.lobbyVidSwitching = false; return; }
+    vB.classList.add('active');
+    P1.lobbyVidState = 'react';
+    setTimeout(() => {
+      if (P1.lobbyVidState === 'react') { try { vA.pause(); } catch {} }
+      P1.lobbyVidSwitching = false;
+    }, 340);
+  }
+
+  async function syncLobbyHeroAnimation(hid, sid) {
+    const prefix = sid || hid;
+    if (!prefix || P1.heroMediaKey === prefix) return;
+    P1.heroMediaKey = prefix;
+    const seq = ++P1.heroMediaSeq;
+
+    // 同步角色氛圍色與光點顏色
+    const prof = HERO_PROFILE[hid] || { col: '#f5d076', spark: '✨' };
+    const sk = sid && typeof getSkinInfo === 'function' ? getSkinInfo(sid) : null;
+    const auraCol = (sk && sk.aura) || prof.col;
+    const lobbyEl = document.getElementById('p1Lobby');
+    if (lobbyEl) {
+      lobbyEl.style.setProperty('--p1-mote-col', auraCol);
+      lobbyEl.style.setProperty('--p1-aura-col', `${auraCol}55`);
+      lobbyEl.style.setProperty('--p1-tint', `${auraCol}33`);
+    }
+
+    let info = P1.vidCache[prefix];
+    if (!info) {
+      const [vLobby, vIdle, vDance, vHeart, vShy] = await Promise.all([
+        checkMedia(`video/${prefix}_lobby.mp4`),
+        checkMedia(`video/${prefix}_idle.mp4`),
+        checkMedia(`video/${prefix}_dance.mp4`),
+        checkMedia(`video/${prefix}_heart.mp4`),
+        checkMedia(`video/${prefix}_shy.mp4`)
+      ]);
+      const base = vLobby ? `video/${prefix}_lobby.mp4`
+        : (vIdle ? `video/${prefix}_idle.mp4`
+        : (vDance ? `video/${prefix}_dance.mp4` : ''));
+      let react = vHeart ? `video/${prefix}_heart.mp4`
+        : (vShy ? `video/${prefix}_shy.mp4`
+        : ((vLobby || vIdle) && vDance ? `video/${prefix}_dance.mp4` : ''));
+      if (react === base) react = '';
+      info = { base, react };
+      P1.vidCache[prefix] = info;
+    }
+
+    if (seq !== P1.heroMediaSeq) return;
+    const [vA, vB] = getLobbyVideos();
+    P1.lobbyBaseUrl = info.base;
+    P1.lobbyReactUrl = info.react;
+    P1.hasLobbyVideo = !!info.base;
+    P1.lobbyVidState = 'base';
+    P1.lobbyVidSwitching = false;
+
+    if (!info.base) {
+      [vA, vB].forEach(v => { if (v) { try { v.pause(); } catch {} v.classList.remove('active'); } });
+      applyLobbyAnimVisualState();
+      return;
+    }
+
+    if (vA) {
+      vA.muted = true; vA.playsInline = true; vA.loop = true;
+      if (vA.getAttribute('data-src') !== info.base) {
+        vA.setAttribute('data-src', info.base);
+        vA.src = info.base;
+        vA.load();
+      }
+      vA.classList.add('active');
+    }
+    if (vB) {
+      vB.muted = true; vB.playsInline = true; vB.loop = false;
+      vB.classList.remove('active');
+      if (info.react) {
+        if (vB.getAttribute('data-src') !== info.react) {
+          vB.setAttribute('data-src', info.react);
+          vB.src = info.react;
+          vB.load();
+        }
+      } else {
+        vB.removeAttribute('src'); vB.removeAttribute('data-src');
+      }
+    }
+    applyLobbyAnimVisualState();
+  }
+
+  async function scanGenericBgPool() {
+    if (P1.bgPool !== null) return P1.bgPool;
+    const pool = [];
+    const main = await findFirstMedia(['bg/lobby.mp4', 'bg/lobby.webp', 'bg/lobby.jpg', 'bg/lobby.png']);
+    if (main) pool.push(main);
+
+    // 依序探測 bg/lobby_1 ~ bg/lobby_6（遇到空號即止，避免無效請求）
+    for (let i = 1; i <= 6; i++) {
+      const f = await findFirstMedia([`bg/lobby_${i}.webp`, `bg/lobby_${i}.jpg`, `bg/lobby_${i}.png`, `bg/lobby_${i}.mp4`]);
+      if (f) pool.push(f);
+      else break;
+    }
+    // 相容 bg/bg1 ~ bg/bg6 命名
+    if (pool.length <= 1) {
+      for (let i = 1; i <= 6; i++) {
+        const f = await findFirstMedia([`bg/bg${i}.webp`, `bg/bg${i}.jpg`, `bg/bg${i}.png`]);
+        if (f) pool.push(f);
+        else break;
+      }
+    }
+    P1.bgPool = pool;
+    return pool;
+  }
+
+  function applyLobbyBgAsset(url, isCustom) {
+    if (!url || P1.bgCurrentUrl === url) return;
+    P1.bgCurrentUrl = url;
+    const isVid = isVideoPath(url);
+    P1.bgCurrentIsVideo = isVid;
+    const bgA = document.getElementById('p1BgA');
+    const bgB = document.getElementById('p1BgB');
+    const bgVid = document.getElementById('p1BgVid');
+
+    if (isVid && bgVid) {
+      bgVid.muted = true; bgVid.playsInline = true; bgVid.loop = true;
+      if (bgVid.getAttribute('data-src') !== url) {
+        bgVid.setAttribute('data-src', url);
+        bgVid.src = url;
+        bgVid.load();
+      }
+      bgVid.classList.add('on');
+      if (bgA) bgA.classList.remove('on');
+      if (bgB) bgB.classList.remove('on');
+      resumeLobbyMedia();
+      return;
+    }
+
+    if (bgVid) { try { bgVid.pause(); } catch {} bgVid.classList.remove('on'); }
+    const nextLayer = P1.bgActiveLayer === 'A' ? bgB : bgA;
+    const prevLayer = P1.bgActiveLayer === 'A' ? bgA : bgB;
+    P1.bgActiveLayer = P1.bgActiveLayer === 'A' ? 'B' : 'A';
+    if (nextLayer) {
+      nextLayer.style.backgroundImage = `url('${url}')`;
+      nextLayer.classList.toggle('custom', !!isCustom);
+      nextLayer.classList.toggle('fallback', !isCustom);
+      // 預載完成後再淡入避免閃屏
+      const pre = new Image();
+      pre.onload = () => {
+        nextLayer.classList.add('on');
+        if (prevLayer) prevLayer.classList.remove('on');
+      };
+      pre.onerror = () => {
+        nextLayer.classList.add('on');
+        if (prevLayer) prevLayer.classList.remove('on');
+      };
+      pre.src = url;
+    }
+  }
+
+  async function syncLobbyBackground(hid, sid, stage) {
+    const themeIdx = (((Number(stage) || 1) - 1) % 4) + 1;
+    const key = `${hid}_${sid || ''}_t${themeIdx}_${P1.bgPoolIdx}`;
+    if (P1.bgKey === key) return;
+    P1.bgKey = key;
+    const seq = ++P1.bgSeq;
+
+    // 1. 時裝專屬背景
+    let chosen = '';
+    let fromPool = false;
+    if (sid) {
+      if (P1.bgCache[sid] === undefined) {
+        P1.bgCache[sid] = await findFirstMedia([`bg/${sid}.mp4`, `bg/${sid}.webp`, `bg/${sid}.jpg`, `bg/${sid}.png`]);
+      }
+      chosen = P1.bgCache[sid];
+    }
+    // 2. 角色專屬背景
+    if (!chosen && hid) {
+      if (P1.bgCache[hid] === undefined) {
+        P1.bgCache[hid] = await findFirstMedia([`bg/${hid}.mp4`, `bg/${hid}.webp`, `bg/${hid}.jpg`, `bg/${hid}.png`]);
+      }
+      chosen = P1.bgCache[hid];
+    }
+    // 3. 大廳通用背景池（支援多張自動輪播）
+    const pool = await scanGenericBgPool();
+    if (!chosen && pool.length > 0) {
+      chosen = pool[P1.bgPoolIdx % pool.length];
+      fromPool = true;
+    }
+    // 4. 關卡區域主題背景
+    if (!chosen) {
+      const sKey = 'stage_' + themeIdx;
+      if (P1.bgCache[sKey] === undefined) {
+        P1.bgCache[sKey] = await findFirstMedia([`bg/${sKey}.webp`, `bg/${sKey}.jpg`, `bg/${sKey}.png`]);
+      }
+      chosen = P1.bgCache[sKey];
+    }
+
+    if (seq !== P1.bgSeq) return;
+    const switchBtn = document.getElementById('p1BgSwitchBtn');
+    if (switchBtn) switchBtn.classList.toggle('show', fromPool && pool.length > 1);
+
+    if (chosen) applyLobbyBgAsset(chosen, true);
+    else {
+      const fb = (window.ART_ASSETS && ART_ASSETS.bgLava) || '';
+      if (fb) applyLobbyBgAsset(fb, false);
+    }
+  }
+
+  function spawnLobbySparks(clientX, clientY, hid) {
+    const stage = document.getElementById('p1HeroStage');
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const x = clientX - rect.left, y = clientY - rect.top;
+    const prof = HERO_PROFILE[hid] || { spark: '✨' };
+    const syms = ['💖', prof.spark, '✨', '💕'];
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'p1-spark';
+      sp.textContent = syms[i % syms.length];
+      const ang = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.5;
+      const dist = 36 + Math.random() * 44;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+      sp.style.setProperty('--sy', `${(Math.sin(ang) * dist - 34).toFixed(1)}px`);
+      stage.appendChild(sp);
+      setTimeout(() => sp.remove(), 800);
+    }
+  }
+
+  function bindLobbyStageTap() {
     const heroStage = document.getElementById('p1HeroStage');
-    if (heroStage) {
-      heroStage.addEventListener('click', () => {
-        if (!window.G || !G.ready || !G.data) return;
-        if (typeof initAudio === 'function') initAudio();
+    if (!heroStage) return;
+    heroStage.addEventListener('click', (e) => {
+      if (!window.G || !G.ready || !G.data) return;
+      if (typeof initAudio === 'function') initAudio();
+      const hid = G.data.activeHero || 'H1';
+      const sid = typeof getEquippedSkinId === 'function' ? getEquippedSkinId(hid) : '';
+      spawnLobbySparks(e.clientX, e.clientY, hid);
+
+      if (P1.hasLobbyVideo && P1.animMode === 'video') {
+        triggerLobbyReactVideo();
+      } else {
         const img = document.getElementById('p1LobbyHeroImg');
         if (img && !img.classList.contains('fullbleed')) {
-          img.classList.add('bounce'); setTimeout(() => img.classList.remove('bounce'), 260);
+          img.classList.remove('spring-hit');
+          void img.offsetWidth;
+          img.classList.add('spring-hit');
+          setTimeout(() => img.classList.remove('spring-hit'), 540);
         }
-        const hid = G.data.activeHero || 'H1';
-        const sid = typeof getEquippedSkinId === 'function' ? getEquippedSkinId(hid) : '';
-        const sk = sid && typeof getSkinInfo === 'function' ? getSkinInfo(sid) : null;
-        const vp = (window.HERO_VOICES && HERO_VOICES[hid]) || { idle: '指揮官，隨時準備出發！' };
-        const line = (sk && sk.idle) || vp.idle;
-        const bub = document.getElementById('p1HeroBubble');
-        if (bub) {
-          bub.textContent = `「${line}」`; bub.classList.add('show');
-          clearTimeout(P1.bubbleTimer); P1.bubbleTimer = setTimeout(() => bub.classList.remove('show'), 3600);
-        }
-        if (typeof speakHeroLine === 'function') speakHeroLine(hid, line, 'idle', 0, sid, null);
-      });
-    }
+      }
+
+      const sk = sid && typeof getSkinInfo === 'function' ? getSkinInfo(sid) : null;
+      const vp = (window.HERO_VOICES && HERO_VOICES[hid]) || { idle: '指揮官，隨時準備出發！' };
+      const line = (sk && sk.idle) || vp.idle;
+      const bub = document.getElementById('p1HeroBubble');
+      if (bub) {
+        bub.textContent = `「${line}」`; bub.classList.add('show');
+        clearTimeout(P1.bubbleTimer); P1.bubbleTimer = setTimeout(() => bub.classList.remove('show'), 3600);
+      }
+      heroStage.classList.add('speaking');
+      if (typeof speakHeroLine === 'function') {
+        speakHeroLine(hid, line, 'idle', 0, sid, () => heroStage.classList.remove('speaking'));
+      } else {
+        setTimeout(() => heroStage.classList.remove('speaking'), 2400);
+      }
+    });
   }
 
-  /* ==================== 3. 大廳同步、掛機計時與舊彈窗接管 ==================== */
-  async function detectLobbyBg() {
-    const candidates = ['bg/lobby.jpg', 'bg/lobby.png', 'bg/lobby.webp'];
-    if (typeof probeMedia === 'function') {
-      for (const p of candidates) { if (await probeMedia(p)) { P1.lobbyBgUrl = p; break; } }
-    }
-    const bgEl = document.getElementById('p1LobbyBg');
-    if (bgEl) {
-      const url = P1.lobbyBgUrl || (window.ART_ASSETS && ART_ASSETS.bgLava) || '';
-      if (url) bgEl.style.backgroundImage = `url('${url}')`;
-      if (P1.lobbyBgUrl) bgEl.style.filter = 'brightness(0.84) saturate(1.08)';
-    }
-  }
-
+  /* ==================== 4. 大廳同步與舊彈窗接管 ==================== */
   function renderMiniBanner() {
     const b = MINI_BANNERS[P1.bannerIdx % MINI_BANNERS.length];
     const box = document.getElementById('p1MiniBanner');
@@ -1020,7 +1481,9 @@
     const totalTk = (tk.gold || 0) + (tk.dia || 0) + (tk.chest || 0);
     set('p1DungTk', inf ? '🎫∞' : `🎫剩${totalTk}張`);
 
+    // 自動同步角色立繪、人物動態動畫與背景替換
     const hid = d.activeHero || 'H1';
+    const sid = typeof getEquippedSkinId === 'function' ? getEquippedSkinId(hid) : '';
     const heroUrl = typeof getHeroVisualUrl === 'function' ? getHeroVisualUrl(hid) : ((window.HERO_IMG_MAP && HERO_IMG_MAP[hid]) || '');
     const heroImg = document.getElementById('p1LobbyHeroImg');
     if (heroImg && heroUrl && heroImg.getAttribute('data-url') !== heroUrl) {
@@ -1028,6 +1491,9 @@
       heroImg.src = heroUrl;
       heroImg.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(heroUrl) || /\.jpe?g(\?|$)/i.test(heroUrl));
     }
+    syncLobbyHeroAnimation(hid, sid);
+    syncLobbyBackground(hid, sid, d.stage);
+
     const gachaMini = document.getElementById('p1MiniGachaImg');
     const gUrl = (window.HERO_IMG_MAP && (HERO_IMG_MAP.H10 || HERO_IMG_MAP.H9)) || '';
     if (gachaMini && gUrl && !gachaMini.getAttribute('src')) gachaMini.src = gUrl;
@@ -1048,16 +1514,35 @@
   function hookLegacyModals() {
     if (typeof window.openModal !== 'function' || window.__P1_MODAL_HOOKED__) return;
     window.__P1_MODAL_HOOKED__ = true;
+
     const origOpen = window.openModal;
     window.openModal = function (id) {
+      pauseLobbyMedia();
       if (id === 'heroModal') return P1UI.openHeroGallery();
       if (id === 'shopModal') return P1UI.openShop('recharge');
       if (id === 'dailyModal') return P1UI.openSign('active');
       return origOpen.apply(this, arguments);
     };
+
+    if (typeof window.openInteractModal === 'function') {
+      const origInt = window.openInteractModal;
+      window.openInteractModal = function () {
+        pauseLobbyMedia();
+        return origInt.apply(this, arguments);
+      };
+    }
+
+    if (typeof window.closeModals === 'function') {
+      const origClose = window.closeModals;
+      window.closeModals = function () {
+        const res = origClose.apply(this, arguments);
+        setTimeout(() => { syncLobbyHUD(); resumeLobbyMedia(); }, 60);
+        return res;
+      };
+    }
   }
 
-  /* ==================== 4. 渲染各系統視窗 ==================== */
+  /* ==================== 5. 渲染各系統視窗 ==================== */
   function showRewardPopup(title, items) {
     const ov = document.getElementById('p1RewardOverlay');
     const tEl = document.getElementById('p1RewTitle');
@@ -1527,33 +2012,52 @@
       <div class="pay-note-box">${esc(note)}</div>`;
   }
 
-  /* ==================== 5. 對外 API ==================== */
+  /* ==================== 6. 對外 API ==================== */
   window.P1UI = {
     closeReward() {
       const ov = document.getElementById('p1RewardOverlay');
       if (ov) ov.classList.remove('open');
     },
+    toggleLobbyAnim() {
+      if (!P1.hasLobbyVideo) return;
+      if (typeof initAudio === 'function') initAudio();
+      P1.animMode = P1.animMode === 'video' ? 'art' : 'video';
+      try { localStorage.setItem('valk_lobby_anim_v31', P1.animMode); } catch {}
+      applyLobbyAnimVisualState();
+      if (typeof showToast === 'function') showToast(P1.animMode === 'video' ? '🎬 已切換大廳動態演出' : '🖼️ 已切換高清 2.5D 立繪');
+    },
+    cycleLobbyBg() {
+      if (!P1.bgPool || P1.bgPool.length < 2) return;
+      if (typeof initAudio === 'function') initAudio();
+      if (typeof playSfx === 'function') playSfx('flip');
+      P1.bgPoolIdx = (P1.bgPoolIdx + 1) % P1.bgPool.length;
+      P1.bgKey = '';
+      syncLobbyHUD();
+    },
     enterBattle() {
       if (typeof initAudio === 'function') initAudio();
       if (typeof playSfx === 'function') playSfx('equip');
       P1.inLobby = false;
+      pauseLobbyMedia();
       const el = document.getElementById('p1Lobby'); if (el) el.classList.add('hidden');
     },
     enterLobby() {
       if (typeof initAudio === 'function') initAudio();
       if (typeof playSfx === 'function') playSfx('flip');
-      P1.inLobby = true; syncLobbyHUD();
+      P1.inLobby = true;
       const el = document.getElementById('p1Lobby'); if (el) el.classList.remove('hidden');
+      syncLobbyHUD();
+      resumeLobbyMedia();
     },
     clickMiniBanner() {
       const b = MINI_BANNERS[P1.bannerIdx % MINI_BANNERS.length];
       if (b && typeof b.act === 'function') b.act();
     },
 
-    // 掛機寶箱
     openAfk() {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       renderAfkModal();
       const m = document.getElementById('p1AfkModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
@@ -1577,10 +2081,10 @@
       syncLobbyHUD();
     },
 
-    // 在線獎勵
     openOnline() {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       renderOnlineModal();
       const m = document.getElementById('p1OnlineModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
@@ -1603,10 +2107,10 @@
       ]);
     },
 
-    // 簽到與累簽
     openSign(tab = 'sign') {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       P1.signTab = tab; renderSignBody();
       const m = document.getElementById('p1SignModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
@@ -1646,10 +2150,10 @@
       renderSignBody(); syncLobbyHUD();
     },
 
-    // 女武神殿堂
     openHeroGallery(hid) {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       P1.heroTab = 'gallery'; P1.heroSkillIdx = 0;
       P1.heroViewId = hid || (window.G && G.data && G.data.activeHero) || 'H10';
       renderHeroGallery();
@@ -1666,10 +2170,10 @@
     },
     claimCodex(cnt) { if (typeof claimCodex === 'function') claimCodex(cnt); renderHeroGallery(); syncLobbyHUD(); },
 
-    // 神域輪盤
     openWheel(tab = 'spin') {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       P1.wheelTab = tab; renderWheelBody();
       const m = document.getElementById('p1WheelModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
@@ -1728,19 +2232,19 @@
       tick();
     },
 
-    // 開服慶典牆
     openLaunch() {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       renderHubModal();
       const m = document.getElementById('p1LaunchModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
     },
 
-    // 儲值／基金／累儲／免費補給
     openShop(tab = 'recharge') {
       if (typeof initAudio === 'function') initAudio();
       if (typeof closeModals === 'function') closeModals();
+      pauseLobbyMedia();
       P1.shopTab = tab; renderShopBody();
       const m = document.getElementById('p1ShopModal');
       if (m) { m.classList.add('open'); if (window.G) G.modalOpen = true; }
@@ -1842,7 +2346,7 @@
     }
   };
 
-  /* ==================== 6. 啟動與每秒計時 ==================== */
+  /* ==================== 7. 啟動、背景生命週期與自動輪播 ==================== */
   function bootWhenReady() {
     P1.eventEndTs = getEventEndTs();
     injectStyles();
@@ -1850,15 +2354,22 @@
     renderMiniBanner();
     hookLegacyModals();
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') pauseLobbyMedia();
+      else resumeLobbyMedia();
+    });
+    // iOS/LINE 首次點擊解鎖自動播放
+    document.addEventListener('pointerdown', () => resumeLobbyMedia(), { once: true });
+
     const waitTimer = setInterval(() => {
       if (window.G && G.ready && G.data) {
         clearInterval(waitTimer);
         if (P1.initDone) return;
         P1.initDone = true;
         hookLegacyModals();
-        detectLobbyBg();
         getMeta();
         syncLobbyHUD();
+
         P1.syncTimer = setInterval(() => {
           if (document.visibilityState === 'visible' && window.G && G.ready && G.data) {
             const m = getMeta();
@@ -1867,10 +2378,20 @@
           }
           syncLobbyHUD();
         }, 1000);
+
         P1.bannerTimer = setInterval(() => {
           P1.bannerIdx = (P1.bannerIdx + 1) % MINI_BANNERS.length;
           renderMiniBanner();
         }, 4200);
+
+        // 若 bg/ 放了多張大廳圖，每 18 秒自動淡入淡出輪播
+        P1.bgRotateTimer = setInterval(() => {
+          if (isLobbyVisibleAndActive() && P1.bgPool && P1.bgPool.length > 1) {
+            P1.bgPoolIdx = (P1.bgPoolIdx + 1) % P1.bgPool.length;
+            P1.bgKey = '';
+            syncLobbyHUD();
+          }
+        }, 18000);
       }
     }, 150);
   }
