@@ -2660,7 +2660,7 @@ function waitVideoFirstFrame(v, timeoutMs = 950, requireNearStart = false) {
       else requestAnimationFrame(check);
     };
     requestAnimationFrame(check);
-    setTimeout(() => finish(v.readyState >= 2), timeoutMs);
+    setTimeout(() => finish(!v.paused && v.readyState >= 2 && v.currentTime > 0.01), timeoutMs);
   });
 }
 
@@ -3185,7 +3185,7 @@ function checkLevelUp() {
   while (d.exp >= expNeeded(d.lv) && guard < 20) { d.exp -= expNeeded(d.lv); d.lv += 1; d.chests += 1; if (d.lv % 5 === 0) { d.awakeningStones = (d.awakeningStones || 0) + 1; gainStones++; } up = true; guard++; }
   if (up) {
     G.statsDirty = true; G.heroHp = calcDerived().maxHp; const now = Date.now();
-    if (now - G.lastLvUpFxMs >= 2600) { G.lastLvUpFxMs = now; playSfx('lvup'); addFloat(G.hx, G.hy - 30, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#f5d076', 12.5, true); }
+    if (now - G.lastLvUpFxMs >= 2600) { G.lastLvUpFxMs = now; if (!INT.open) playSfx('lvup'); addFloat(G.hx, G.hy - 30, `⬆ Lv.${fmt(d.lv)}` + (gainStones ? ` 💠+${gainStones}` : ''), '#f5d076', 12.5, true); }
   }
 }
 
@@ -4511,14 +4511,14 @@ function claimDailyActChest(pts) {
 }
 function copySkinOrder(skinId) {
   const sk = getSkinInfo(skinId); if (!sk) return;
-  const pay = (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value) || 'LINE Pay';
+  const pay = G.payMethod || (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value) || 'LINE Pay';
   const txt = `【緋紅女武神 限定時裝訂單】\n時裝：緋紅龍女帝・${sk.name} (NT$ ${sk.price})\n內含：專屬換裝＋💎${sk.dia}＋🔮${sk.chests}箱＋💠${sk.stones}石\n付款方式：${pay}\n區服：[${G.data.serverId || 'S1'}]\n玩家暱稱：${G.data.name}\n帳號尾碼：${UID.slice(-6)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { playSfx('equip'); showToast(`✅ 已複製【${sk.name}】訂單！請傳至 LINE 給管理員`); }).catch(() => prompt('請複製訂單傳給管理員：', txt));
   else prompt('請複製訂單傳給管理員：', txt);
 }
 function copyShopOrder(idx) {
   const pk = (G.config.shopPacks || DEFAULT_CONFIG.shopPacks)[idx]; if (!pk) return;
-  const pay = (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value) || 'LINE Pay';
+  const pay = G.payMethod || (document.getElementById('p1PaySel') && document.getElementById('p1PaySel').value) || 'LINE Pay';
   const txt = `【緋紅女武神 儲值訂單】\n方案：${pk.title} (NT$ ${pk.price})\n付款方式：${pay}\n區服：[${G.data.serverId || 'S1'}]\n玩家暱稱：${G.data.name}\n帳號尾碼：${UID.slice(-6)}`;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { playSfx('equip'); showToast('✅ 已複製儲值訂單！請貼回 LINE 傳給管理員'); }).catch(() => prompt('請複製訂單傳給管理員：', txt));
   else prompt('請複製訂單傳給管理員：', txt);
@@ -4958,9 +4958,10 @@ window.onload = async () => {
     if (fp) fp.style.display = 'flex';
     updateMaintAdminBar();
   } else {
-    ['gmBtn', 'gmModal', 'fpsPill', 'diagModal', 'maintAdminBar'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
-  }
-
+   ['gmBtn', 'gmModal', 'fpsPill', 'diagModal', 'maintAdminBar', 'p1GmBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+    ['initGmModal', 'gmLogin', 'gmRefreshData', 'gmExecModify', 'gmSaveConfig', 'runFullDiagnostics'].forEach(fn => { window[fn] = () => {}; });
+    }
+    
   G.data = res.state;
   ensureSkinStruct(G.data);
   migrateLocalAffection();
@@ -4998,9 +4999,8 @@ window.onload = async () => {
 };
 Object.assign(window, { G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS, markDirty, escHtml });
 </script>
-<script src="ui-phase1.js?v=78"></script>
+<script src="ui-phase1.js?v=79"></script>
 <script src="story-engine.js?v=73"></script>
 <script src="interact-pro.js?v=72"></script>
-<script src="security-patch.js?v=78"></script>
 </body>
 </html>
