@@ -397,7 +397,7 @@
     .chip-btn.active { background: linear-gradient(135deg, #1d4ed8, #4338ca); border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-   /* 💖 典藏級真滿屏互動舞台 */
+    /* 💖 典藏級真滿屏互動舞台 */
     #interactModal { padding: 0; align-items: stretch; }
     #interactModal .sheet {
       position: relative; width: 100%; max-width: 480px;
@@ -951,7 +951,7 @@
     </div>
   </div>
 </div>
-  
+
 <!-- 🔊 音樂與音效設定 -->
 <div class="modal center" id="audioModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
@@ -1326,6 +1326,54 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyeOdxOjy10Q4IhOJj6r9-W
 const LIFF_ID = '2013436528-s6vnakLz';
 let UID = '', DISPLAY_NAME = '';
 
+const URL_PARAMS = new URLSearchParams(location.search);
+const IS_DEV_MODE = URL_PARAMS.get('dev') === '1' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:');
+window.DEV_DEBUG_ZONES = IS_DEV_MODE && URL_PARAMS.get('debug') === '1';
+window.ASSET_MANIFEST = null;
+
+async function loadAssetManifest() {
+  try {
+    const r = await fetch('assets-manifest.json?t=' + Date.now());
+    if (!r.ok) return;
+    const m = await r.json();
+    window.ASSET_MANIFEST = m;
+    const v = m.ver || 'v75';
+    if (m.thumbs) {
+      Object.keys(m.thumbs).forEach(k => {
+        const path = `${m.thumbs[k]}?v=${v}`;
+        if (HERO_IMG_MAP[k] !== undefined) { HERO_IMG_MAP[k] = path; loadImg(path); }
+        if (SKINS.some(s => s.id === k)) { SKIN_RESOLVED_IMG[k] = path; loadImg(path); }
+      });
+    }
+    if (m.skins) {
+      Object.keys(m.skins).forEach(k => {
+        if (!SKIN_RESOLVED_IMG[k]) {
+          SKIN_RESOLVED_IMG[k] = `${m.skins[k]}?v=${v}`;
+          loadImg(SKIN_RESOLVED_IMG[k]);
+        }
+      });
+    }
+  } catch (e) {}
+}
+
+function buildDevMockState() {
+  const heroes = {}, gears = {};
+  HEROES.forEach(h => { heroes[h.id] = 5; });
+  GEAR_SLOTS.forEach(s => { gears[s.key] = { lv: 50, r: 'UR', power: 500, subType: 'crit', subVal: 10 }; });
+  return {
+    name: '本機測試指揮官', serverId: 'S1', lv: 50, exp: 0, stage: 10, wave: 1, kills: 100,
+    gold: 999999, diamonds: 99999, chests: 200, chestLv: 10, chestOpened: 50, awakeningStones: 99,
+    vipExp: 6990, infRes: true, godMode: false, activeHero: 'H10', subHero: 'H9', activePet: 'P4',
+    heroes, pets: { P1: 10, P2: 10, P3: 10, P4: 10 }, gears,
+    skins: { H10_jk: true, H10_swim: true }, equippedSkins: {},
+    affection: { H10: 50 }, skillLv: [10, 10, 10, 10, 10],
+    upAtk: 20, upHp: 20, upCrit: 10, upCounter: 10, upSpd: 10,
+    talents: { critDmg: 5, cdr: 5, goldRate: 5, luck: 5 },
+    tickets: { gold: 4, dia: 4, chest: 4 }, pvpTickets: 8, pvpRating: 1500, pvpWins: 10, pvpLosses: 0,
+    questIdx: 0, questProg: 0, totalPulls: 50, dailySigned: true, dailyDate: '2026-12-30'
+  };
+}
+
 function escHtml(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1361,6 +1409,11 @@ window.addEventListener('unhandledrejection', e => {
 });
 
 async function callApi(api, payload = {}) {
+  if (IS_DEV_MODE) {
+    DIAG.apiOk = true; DIAG.lastPingMs = 1;
+    if (api === 'getGameV4') return { ok: true, isAdmin: true, state: buildDevMockState(), config: DEFAULT_CONFIG, broadcasts: ['🧪 本機預覽與視覺反思模式運行中'] };
+    return { ok: true };
+  }
   if (!API_URL || !API_URL.startsWith('https://script.google.com/')) {
     DIAG.apiOk = false; DIAG.lastApiErr = '尚未設定後端網址';
     return { ok: false, error: '⚠️ 系統連線設定尚未完成' };
@@ -1401,6 +1454,7 @@ async function callApi(api, payload = {}) {
 }
 
 async function resolveIdentity() {
+  if (IS_DEV_MODE) return { uid: 'DEV_LOCAL_ADMIN', name: '本機測試指揮官', err: '' };
   let uid = '', name = '', err = '';
   if (!window.liff) return { uid: '', name: '', err: 'LINE LIFF SDK 載入失敗' };
   try {
@@ -1415,7 +1469,7 @@ async function resolveIdentity() {
   return { uid, name, err };
 }
 
-// ================= 1. 高清立繪素材庫（移除無效 sprites/ 404 探測） =================
+// ================= 1. 高清立繪素材庫（支援 Manifest 同臉縮圖與版本參數） =================
 const ART_ASSETS = {
   bgLava:       'https://i.ibb.co/ymVwyzFS/4103-EE8-B-BD04-461-D-8-F2-B-55955-CB00667.jpg',
   heroDragon:   'https://i.ibb.co/bMJ2SvFD/70-F73-DBD-48-DC-4-BF4-9910-22348-FC47723.png',
@@ -1570,6 +1624,7 @@ function getHeroVisualUrl(hid, explicitSkinId) {
 
 async function detectSkinAssets() {
   for (const sk of SKINS) {
+    if (SKIN_RESOLVED_IMG[sk.id]) { loadImg(SKIN_RESOLVED_IMG[sk.id]); continue; }
     for (const p of (sk.imgPaths || [])) {
       if (await probeMedia(p)) { SKIN_RESOLVED_IMG[sk.id] = p; loadImg(p); break; }
     }
@@ -1586,7 +1641,9 @@ const PET_SVGS = {
 function isValidImgUrl(url) {
   if (!url) return false;
   const u = url.trim();
-  return /^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(u) || /^skins\/.+\.(png|jpe?g|webp|gif)$/i.test(u) || /^data:image\/(png|jpe?g|webp);base64,/i.test(u);
+  return /^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(u) ||
+         /^(skins|thumbs)\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(u) ||
+         /^data:image\/(png|jpe?g|webp);base64,/i.test(u);
 }
 const IMG_CACHE = {};
 function loadImg(url) {
@@ -2299,8 +2356,8 @@ function playSfx(type, pitch = 1) {
   else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.28, 'sine', 0.11, i * 0.06));
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
-// ================= 5. 💖 典藏級滿屏互動室（滿屏對齊＋破快取自動抓片＋防閃舊圖） =================
-const MEDIA_VER = 'v75';          // 每次覆蓋新影片把數字 +1，LINE 就會強制抓最新檔
+  // ================= 5. 💖 典藏級滿屏互動室（滿屏對齊＋Manifest破快取＋紅框除錯＋防閃舊圖） =================
+const MEDIA_VER = 'v75';          // 無 Manifest 時的備援版本號
 const ENABLE_REACT_VIDEO = false; // 舊 *_heart.mp4 刪完並換成同臉新片後，再改 true
 const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.12; // 必須與 CSS object-position: 50% 12% 一致
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
@@ -2349,7 +2406,7 @@ const TOUCH_ZONES = {
     { part: 'legs',  b: [0.16, 0.56, 0.74, 0.95] },
     { part: 'wing',  b: [0.58, 0.06, 0.96, 0.38] }
   ],
-  // 全角色 9:16 滿屏立姿通用（H1 / H2 / H3 / H5 / H7 / H8 / H9）
+  // 全角色 9:16 滿屏立姿通用（H1 / H2 / H3 / H5 / H6 / H7 / H8 / H9）
   default: [
     { part: 'head',  b: [0.34, 0.02, 0.66, 0.20] },
     { part: 'chest', b: [0.34, 0.20, 0.66, 0.36] },
@@ -2795,24 +2852,32 @@ async function initHeroStageVideos(hid) {
 
   const sid = getEquippedSkinId(hid), sk = sid ? getSkinInfo(sid) : null;
   const prefix = (sk && sk.videoPrefix) ? sk.videoPrefix : hid;
-  const lowerPrefix = prefix.toLowerCase();
-  const baseCandidates = [
-    `video/${prefix}_dance.mp4`,
-    `video/${prefix}_idle.mp4`,
-    ...(lowerPrefix !== prefix ? [`video/${lowerPrefix}_dance.mp4`, `video/${lowerPrefix}_idle.mp4`] : [])
-  ];
-  const baseChecks = await Promise.all(baseCandidates.map(p => probeMedia(`${p}?v=${MEDIA_VER}`)));
-  let base = '';
-  for (let i = 0; i < baseCandidates.length; i++) {
-    if (baseChecks[i]) { base = `${baseCandidates[i]}?v=${MEDIA_VER}`; break; }
-  }
+  const mv = (window.ASSET_MANIFEST && window.ASSET_MANIFEST.ver) || MEDIA_VER;
+  const mvEntry = window.ASSET_MANIFEST && window.ASSET_MANIFEST.videos && window.ASSET_MANIFEST.videos[prefix];
+  let base = '', react = '';
 
-  let react = '';
-  if (ENABLE_REACT_VIDEO) {
-    const reactCandidates = [`video/${prefix}_heart.mp4`, `video/${prefix}_shy.mp4`];
-    const reactChecks = await Promise.all(reactCandidates.map(p => probeMedia(`${p}?v=${MEDIA_VER}`)));
-    for (let i = 0; i < reactCandidates.length; i++) {
-      if (reactChecks[i]) { react = `${reactCandidates[i]}?v=${MEDIA_VER}`; break; }
+  if (mvEntry) {
+    const bPath = mvEntry.dance || mvEntry.idle || '';
+    const rPath = mvEntry.heart || mvEntry.shy || '';
+    if (bPath) base = `${bPath}?v=${mv}`;
+    if (ENABLE_REACT_VIDEO && rPath) react = `${rPath}?v=${mv}`;
+  } else {
+    const lowerPrefix = prefix.toLowerCase();
+    const baseCandidates = [
+      `video/${prefix}_dance.mp4`,
+      `video/${prefix}_idle.mp4`,
+      ...(lowerPrefix !== prefix ? [`video/${lowerPrefix}_dance.mp4`, `video/${lowerPrefix}_idle.mp4`] : [])
+    ];
+    const baseChecks = await Promise.all(baseCandidates.map(p => probeMedia(`${p}?v=${mv}`)));
+    for (let i = 0; i < baseCandidates.length; i++) {
+      if (baseChecks[i]) { base = `${baseCandidates[i]}?v=${mv}`; break; }
+    }
+    if (ENABLE_REACT_VIDEO) {
+      const reactCandidates = [`video/${prefix}_heart.mp4`, `video/${prefix}_shy.mp4`];
+      const reactChecks = await Promise.all(reactCandidates.map(p => probeMedia(`${p}?v=${mv}`)));
+      for (let i = 0; i < reactCandidates.length; i++) {
+        if (reactChecks[i]) { react = `${reactCandidates[i]}?v=${mv}`; break; }
+      }
     }
   }
   if (!INT.open || seq !== INT.loadSeq) return;
@@ -2985,7 +3050,7 @@ function drawFlatPortrait(w, h, dpr, sec, vLvl) {
   const url = getHeroVisualUrl(G.interactHeroId), img = loadImg(url);
   if (!img) return;
   const sw = img.naturalWidth, sh = img.naturalHeight, aspect = sw / sh;
-  const isFullBleed = /^data:image\/jpeg/i.test(url) || /\.jpe?g(\?|$)/i.test(url);
+  const isFullBleed = /^data:image\/jpeg/i.test(url) || /\.(jpe?g|webp)(\?|$)/i.test(url) && /^thumbs\//i.test(url) || /\.jpe?g(\?|$)/i.test(url);
 
   let drawW, drawH, baseX, baseTop;
   if (isFullBleed) {
@@ -3070,6 +3135,29 @@ function drawInteractFxLoop(ts) {
     ictx.fillText(sp.sym, sp.x, sp.y); ictx.restore();
     return true;
   });
+
+  if (window.DEV_DEBUG_ZONES) {
+    const rect = getActiveMediaRect(w, h);
+    if (rect) {
+      const sid = getEquippedSkinId(G.interactHeroId);
+      const zones = TOUCH_ZONES[sid] || TOUCH_ZONES[G.interactHeroId] || TOUCH_ZONES.default;
+      ictx.save();
+      zones.forEach(z => {
+        const col = (PART_META[z.part] && PART_META[z.part].color) || '#f43f5e';
+        const x = rect.left + z.b[0] * rect.w, y = rect.top + z.b[1] * rect.h;
+        const zw = (z.b[2] - z.b[0]) * rect.w, zh = (z.b[3] - z.b[1]) * rect.h;
+        ictx.fillStyle = col + '33';
+        ictx.strokeStyle = col;
+        ictx.lineWidth = 2;
+        ictx.fillRect(x, y, zw, zh);
+        ictx.strokeRect(x, y, zw, zh);
+        ictx.fillStyle = '#ffffff';
+        ictx.font = 'bold 11px sans-serif';
+        ictx.fillText(z.part, x + 4, y + 13);
+      });
+      ictx.restore();
+    }
+  }
 }
 
 function pauseInteractForBg() {
@@ -3438,7 +3526,7 @@ function triggerSkillCutin(hero, skill) {
   }
 }
 
-// ================= 7. 2D 橫向戰鬥引擎（移除無效序列幀探測與死碼） =================
+// ================= 7. 2D 橫向戰鬥引擎 =================
 function getTargetDpr() { return DIAG.effQuality === 'eco' ? 1 : Math.min(2, window.devicePixelRatio || 1); }
 function resizeCanvas() {
   const wrap = document.getElementById('stageWrap'), dpr = getTargetDpr();
@@ -5034,7 +5122,9 @@ document.addEventListener('pointerdown', () => { initAudio(); }, { once: true })
 window.addEventListener('load', async () => {
   const setBootMsg = (m) => { setTxt('tickerText', m); showToast(m); };
   DIAG.effQuality = DIAG.quality === 'eco' ? 'eco' : 'high';
-  resizeCanvas(); updateAudioIcon(); detectAudioAssets();
+  resizeCanvas(); updateAudioIcon();
+  await loadAssetManifest();
+  detectAudioAssets();
   Object.values(ART_ASSETS).forEach(url => loadImg(url));
 
   setTxt('tickerText', '🔑 正在驗證 LINE 身分...');
@@ -5112,7 +5202,8 @@ window.addEventListener('load', async () => {
 Object.assign(window, {
   G, ART_ASSETS, HERO_IMG_MAP, HERO_VOICES, DAILY_REWARDS,
   SKINS, HEROES, RARITY, VIP_TIERS, DAILY_ACT_TASKS, DAILY_ACT_CHESTS,
-  CODEX_MILESTONES, DEFAULT_CONFIG, AUDIO, INT, markDirty, escHtml
+  CODEX_MILESTONES, DEFAULT_CONFIG, AUDIO, INT, TOUCH_ZONES, PART_META,
+  markDirty, escHtml
 });
 </script>
 <script src="ui-phase1.js?v=79"></script>
