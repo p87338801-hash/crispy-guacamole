@@ -1356,6 +1356,37 @@ async function loadAssetManifest() {
     }
   } catch (e) {}
 }
+  window.GAME_CONTENT = { heroes: {}, stories: [] };
+async function loadGameContent() {
+  try {
+    const r = await fetch('data/game-content.json?t=' + Date.now());
+    if (!r.ok) return;
+    const gc = await r.json();
+    window.GAME_CONTENT = gc;
+    const heroesCfg = gc.heroes || {};
+    Object.keys(heroesCfg).forEach(key => {
+      const cfg = heroesCfg[key];
+      if (!cfg || typeof cfg !== 'object') return;
+      if (Array.isArray(cfg.touchZones) && cfg.touchZones.length) {
+        TOUCH_ZONES[key] = cfg.touchZones;
+      }
+      const lines = cfg.lines;
+      if (lines && typeof lines === 'object') {
+        const sk = SKINS.find(s => s.id === key);
+        if (sk) {
+          if (lines.idle) sk.idle = lines.idle;
+          sk.parts = sk.parts || {};
+          Object.keys(lines).forEach(p => { if (p !== 'idle' && Array.isArray(lines[p])) sk.parts[p] = lines[p]; });
+        } else {
+          HERO_VOICES[key] = HERO_VOICES[key] || { tag: '女武神', note: 523, idle: '', ult: '', parts: {} };
+          if (lines.idle) HERO_VOICES[key].idle = lines.idle;
+          HERO_VOICES[key].parts = HERO_VOICES[key].parts || {};
+          Object.keys(lines).forEach(p => { if (p !== 'idle' && Array.isArray(lines[p])) HERO_VOICES[key].parts[p] = lines[p]; });
+        }
+      }
+    });
+  } catch (e) {}
+}
 
 function buildDevMockState() {
   const heroes = {}, gears = {};
@@ -5132,6 +5163,7 @@ window.addEventListener('load', async () => {
   DIAG.effQuality = DIAG.quality === 'eco' ? 'eco' : 'high';
   resizeCanvas(); updateAudioIcon();
   await loadAssetManifest();
+  await loadGameContent();
   detectAudioAssets();
   Object.values(ART_ASSETS).forEach(url => loadImg(url));
 
