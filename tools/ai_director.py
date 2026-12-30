@@ -61,12 +61,55 @@ def extract_keyframe(video_path: Path, out_jpg: Path) -> bool:
     return False
 
 
-def call_gemini_director(prompt_text: str, image_paths: list[Path], trending: list[str]) -> dict:
-    """呼叫 Gemini API 進行遊戲設計評估、視覺熱區定位與劇本台詞規劃"""
-    from google import genai  # type: ignore
-    from google.genai import types  # type: ignore
+def _parse_json_reply(raw: str) -> dict:
+    raw = (raw or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.S)
+    return json.loads(raw)
 
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: list[Path]) -> dict:
+    """使用 GitHub Actions 內建免費 GitHub Models（免綁卡、支援讀圖與 JSON 輸出）"""
+    import base64
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("缺少 GITHUB_TOKEN，無法呼叫 GitHub Models")
+
+    user_content: list[dict] = [{"type": "text", "text": f"使用者指令：{prompt_text}"}]
+    for img in image_paths:
+        b64 = base64.b64encode(img.read_bytes()).decode("ascii")
+        user_content.append({
+            "type": "image_url",
+            "image_url": {"url": f"data:image/jpeg;base64,{b64}"}
+        })
+
+    payload = {
+        "model": "openai/gpt-4o-mini",
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": sys_prompt},
+            {"role": "user", "content": user_content if image_paths else f"使用者指令：{prompt_text}"}
+        ]
+    }
+    req = urllib.request.Request(
+        "[https://models.github.ai/inference/chat/completions](https://models.github.ai/inference/chat/completions)",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return _parse_json_reply(data["choices"][0]["message"]["content"])
+
+
+def call_gemini_director(prompt_text: str, image_paths: list[Path], trending: list[str]) -> dict:
+    """優先呼叫 Gemini API，若免費層受限（403/429）自動切換至 GitHub Models 免費引擎"""
     sys_prompt = f"""你是商業二次元放置 RPG《緋紅女武神》的首席遊戲總監。
 請根據使用者指令、當前最熱門手遊趨勢與附圖（若有），輸出嚴格 JSON 格式提案：
 {{
@@ -107,16 +150,27 @@ def call_gemini_director(prompt_text: str, image_paths: list[Path], trending: li
 【近期熱門手遊趨勢參考】：
 {chr(10).join('- ' + x for x in trending)}
 """
-    contents = [sys_prompt, f"使用者指令：{prompt_text}"]
-    for img in image_paths:
-        contents.append(types.Part.from_bytes(data=img.read_bytes(), mime_type="image/jpeg"))
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if api_key:
+        try:
+            from google import genai  # type: ignore
+            from google.genai import types  # type: ignore
 
-    resp = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=contents,
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
-    )
-    return json.loads(resp.text)
+            client = genai.Client(api_key=api_key)
+            contents = [sys_prompt, f"使用者指令：{prompt_text}"]
+            for img in image_paths:
+                contents.append(types.Part.from_bytes(data=img.read_bytes(), mime_type="image/jpeg"))
+
+            resp = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=contents,
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            return _parse_json_reply(resp.text)
+        except Exception as e:
+            print(f"⚠️ Gemini API 暫時無法使用（{e}），自動切換至 GitHub Models 免費引擎...")
+
+    return call_github_models_director(sys_prompt, prompt_text, image_paths)
 
 
 def push_line_message(text: str):
