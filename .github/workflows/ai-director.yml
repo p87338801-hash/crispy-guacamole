@@ -1,0 +1,100 @@
+name: AI Game Director (Propose & Execute)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'video/inbox/**'
+  issues:
+    types: [ opened ]
+  issue_comment:
+    types: [ created ]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  # 階段 1：收到新影片或 Issue 一句話指令 → AI 思考、抓熱門情報、回傳提案等你同意
+  propose:
+    if: >
+      (github.event_name == 'push') ||
+      (github.event_name == 'issues' && startsWith(github.event.issue.title, '[AI]'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install google-genai opencv-python-headless
+      - name: Run AI Director Proposal
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          USER_PROMPT: ${{ github.event.issue.body || github.event.issue.title || '自動評估 video/inbox 新影片與熱門手遊優化' }}
+          PROP_ID: ${{ github.event.issue.number || github.run_number }}
+        run: python tools/ai_director.py --mode propose --id "$PROP_ID" --prompt "$USER_PROMPT"
+
+      - name: Commit proposal & post comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROP_ID: ${{ github.event.issue.number || github.run_number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/proposals/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(director): 新增 AI 提案 #$PROP_ID"
+            git pull --rebase origin main
+            git push origin main
+          fi
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            gh issue comment "$PROP_ID" --body-file "data/proposals/${PROP_ID}.md"
+          else
+            gh issue create --title "[AI提案] #$PROP_ID 新動畫評估與配音安排" --body-file "data/proposals/${PROP_ID}.md"
+          fi
+
+  # 階段 2：你在提案下留言 /approve → 自動合成語音、處理動畫、寫入設定、跑體檢並上架
+  execute:
+    if: >
+      github.event_name == 'issue_comment' &&
+      contains(github.event.comment.body, '/approve') &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools (TTS, FFmpeg, Playwright)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts opencv-python-headless playwright
+          playwright install --with-deps chromium
+      - name: Execute approved proposal
+        env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          PROP_ID: ${{ github.event.issue.number }}
+        run: |
+          # 若是由影片 inbox 自動開的 Issue，從標題取出原提案編號
+          TITLE_ID=$(echo "${{ github.event.issue.title }}" | grep -oE '#[0-9]+' | tr -d '#' | head -n1)
+          ID="${TITLE_ID:-$PROP_ID}"
+          python tools/ai_director.py --mode execute --id "$ID"
+          python tools/sync_assets.py
+          python tools/visual_audit.py
+      - name: Commit & Deploy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/game-content.json audio/ video/ thumbs/ assets-manifest.json audit_shots/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "feat(director): 核准執行提案並自動生成語音與動畫上架"
+            git pull --rebase origin main
+            git push origin main
+          fi
