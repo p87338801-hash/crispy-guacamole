@@ -93,8 +93,8 @@
     "404 http://127.0.0.1:8765/video/H8_heart.mp4",
     "404 http://127.0.0.1:8765/video/H8_shy.mp4",
     "404 http://127.0.0.1:8765/video/H9_idle.mp4",
-    "404 http://127.0.0.1:8765/video/H9_shy.mp4",
-    "404 http://127.0.0.1:8765/video/H9_heart.mp4"
+    "404 http://127.0.0.1:8765/video/H9_heart.mp4",
+    "404 http://127.0.0.1:8765/video/H9_shy.mp4"
   ],
   "heroes": [
     {
