@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 遊戲總監管線：
+AI 遊戲總監管線（雙引擎防呆版）：
 - propose 模式：抓熱門遊戲參考 + 抽 video/inbox/ 影格做視覺評估 + 產生提案 JSON & LINE 通知
+  （優先 Gemini API，免費額度受限時自動無縫切換 GitHub Models 免費引擎）
 - execute 模式：收到 /approve 後，自動跑 edge-tts 合成語音 + FFmpeg 優化循環影片 + 寫入 data/game-content.json
-環境變數需求：GEMINI_API_KEY（必要）、LINE_CHANNEL_TOKEN / LINE_USER_ID（選配，用於 LINE 推播）
 """
 import argparse
 import asyncio
+import base64
 import json
 import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -24,27 +26,27 @@ VOICE_DIR = ROOT / "audio" / "voice"
 CONTENT_PATH = ROOT / "data" / "game-content.json"
 PROPOSAL_DIR = ROOT / "data" / "proposals"
 
+RSS_URL = "https://" + "gnn.gamer.com.tw/rss.xml"
+GH_MODELS_URL = "https://" + "models.github.ai/inference/chat/completions"
+LINE_PUSH_URL = "https://" + "api.line.me/v2/bot/message/push"
+
 
 def fetch_trending_games(limit: int = 8) -> list[str]:
     """抓取巴哈姆特手機遊戲熱門新聞／話題（RSS 穩定免爬蟲封鎖）"""
-    feeds = [
-        "https://gnn.gamer.com.tw/rss.xml",
-    ]
     items = []
-    for url in feeds:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                xml_data = resp.read()
-            root = ET.fromstring(xml_data)
-            for item in root.findall(".//item"):
-                title = (item.findtext("title") or "").strip()
-                if any(k in title for k in ("手遊", "RPG", "放置", "二次元", "少女", "抽卡", "聯動", "造型", "實裝")):
-                    items.append(title)
-                if len(items) >= limit:
-                    break
-        except Exception as e:
-            items.append(f"(情報抓取略過: {e})")
+    try:
+        req = urllib.request.Request(RSS_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            xml_data = resp.read()
+        root = ET.fromstring(xml_data)
+        for item in root.findall(".//item"):
+            title = (item.findtext("title") or "").strip()
+            if any(k in title for k in ("手遊", "RPG", "放置", "二次元", "少女", "抽卡", "聯動", "造型", "實裝")):
+                items.append(title)
+            if len(items) >= limit:
+                break
+    except Exception as e:
+        items.append(f"(情報抓取略過: {e})")
     return items[:limit]
 
 
@@ -70,8 +72,6 @@ def _parse_json_reply(raw: str) -> dict:
 
 def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: list[Path]) -> dict:
     """使用 GitHub Actions 內建免費 GitHub Models（免綁卡、支援讀圖與 JSON 輸出）"""
-    import base64
-
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise RuntimeError("缺少 GITHUB_TOKEN，無法呼叫 GitHub Models")
@@ -93,7 +93,7 @@ def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: 
         ]
     }
     req = urllib.request.Request(
-        "[https://models.github.ai/inference/chat/completions](https://models.github.ai/inference/chat/completions)",
+        GH_MODELS_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Accept": "application/vnd.github+json",
@@ -103,9 +103,13 @@ def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: 
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    return _parse_json_reply(data["choices"][0]["message"]["content"])
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return _parse_json_reply(data["choices"][0]["message"]["content"])
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"GitHub Models HTTP {e.code}: {err_body}") from e
 
 
 def call_gemini_director(prompt_text: str, image_paths: list[Path], trending: list[str]) -> dict:
@@ -183,7 +187,7 @@ def push_line_message(text: str):
         "messages": [{"type": "text", "text": text[:4500]}]
     }).encode("utf-8")
     req = urllib.request.Request(
-        "https://api.line.me/v2/bot/message/push",
+        LINE_PUSH_URL,
         data=body,
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
         method="POST",
