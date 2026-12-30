@@ -4,7 +4,8 @@
 自動掃描 video/、skins/、bg/、audio/：
 1. 自動清理異常檔名（移除空白、h編號轉大寫 H、副檔名轉小寫）
 2. 自動從每個角色的主循環影片擷取第 0.3 秒畫面 -> thumbs/{id}.webp（確保卡面與影片同臉）
-3. 自動產生 assets-manifest.json（含版本號、影片、縮圖、時裝、背景、全檔案白名單）
+3. 自動清除已刪除影片所遺留的孤兒縮圖
+4. 自動產生 assets-manifest.json（含版本號、影片、縮圖、時裝、背景、全檔案白名單）
 """
 import json
 import re
@@ -108,6 +109,11 @@ def main():
                 if extract_thumb(ROOT / base_rel, thumb_file):
                     thumbs[key] = f"thumbs/{key}.webp"
 
+    if THUMB_DIR.exists():
+        for tf in THUMB_DIR.glob("*.webp"):
+            if tf.stem not in thumbs:
+                tf.unlink()
+
     skins = {}
     if SKIN_DIR.exists():
         for p in sorted(SKIN_DIR.iterdir()):
@@ -131,6 +137,8 @@ def main():
         if not folder.exists():
             continue
         for p in sorted(folder.rglob("*")):
+            if "inbox" in p.parts:
+                continue
             if p.is_file() and p.suffix.lower() in MEDIA_EXTS:
                 all_files.append(p.relative_to(ROOT).as_posix())
 
