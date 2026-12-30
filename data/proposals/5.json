@@ -1,0 +1,27 @@
+{
+  "hero_updates": {
+    "H6": {
+      "name": "聖光女劍聖",
+      "voiceActor": "zh-TW-HsiaoChenNeural",
+      "voicePitch": "+2Hz",
+      "lines": {
+        "idle": "願聖光照耀你，指揮官，今天的戰場也交給我吧。",
+        "head": [
+          "被指揮官輕輕摸頭，感覺比聖光祈禱還要安心呢。",
+          "臉頰有點發燙…指揮官的手掌真的好溫暖。"
+        ]
+      }
+    }
+  },
+  "story_additions": [
+    {
+      "id": "CH_H6_01",
+      "title": "聖光下的誓約",
+      "heroId": "H6",
+      "scenes": [
+        { "speaker": "聖光女劍聖", "text": "夜色已深，指揮官還不休息嗎？我替你泡了熱茶。" },
+        { "speaker": "聖光女劍聖", "text": "無論前方有多少魔物，我的聖劍永遠只為你而揮。" }
+      ]
+    }
+  ]
+}
