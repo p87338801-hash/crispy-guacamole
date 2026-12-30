@@ -1,0 +1,60 @@
+{
+  "ver": "v1798610300",
+  "generatedAt": "2026-12-30 05:58:21",
+  "videos": {
+    "H10": {
+      "dance": "video/H10_dance.mp4"
+    },
+    "H10_jk": {
+      "dance": "video/H10_jk_dance.mp4"
+    },
+    "H10_swim": {
+      "dance": "video/H10_swim_dance.mp4"
+    },
+    "H1": {
+      "dance": "video/H1_dance.mp4"
+    },
+    "H2": {
+      "dance": "video/H2_dance.mp4"
+    },
+    "H3": {
+      "dance": "video/H3_dance.mp4"
+    },
+    "H4": {
+      "dance": "video/H4_dance.mp4"
+    },
+    "H5": {
+      "dance": "video/H5_dance.mp4"
+    },
+    "H6": {
+      "dance": "video/H6_dance.mp4"
+    },
+    "H7": {
+      "dance": "video/H7_dance.mp4"
+    },
+    "H8": {
+      "dance": "video/H8_dance.mp4"
+    },
+    "H9": {
+      "dance": "video/H9_dance.mp4"
+    }
+  },
+  "thumbs": {
+    "H10": "thumbs/H10.webp",
+    "H10_jk": "thumbs/H10_jk.webp",
+    "H10_swim": "thumbs/H10_swim.webp",
+    "H1": "thumbs/H1.webp",
+    "H2": "thumbs/H2.webp",
+    "H3": "thumbs/H3.webp",
+    "H4": "thumbs/H4.webp",
+    "H5": "thumbs/H5.webp",
+    "H6": "thumbs/H6.webp",
+    "H7": "thumbs/H7.webp",
+    "H8": "thumbs/H8.webp",
+    "H9": "thumbs/H9.webp"
+  },
+  "skins": {
+    "H10_jk": "skins/H10_jk.jpg",
+    "H10_swim": "skins/H10_swim.jpg"
+  }
+}
