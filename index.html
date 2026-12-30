@@ -1337,6 +1337,7 @@ async function loadAssetManifest() {
     if (!r.ok) return;
     const m = await r.json();
     window.ASSET_MANIFEST = m;
+    m.filesSet = new Set(Array.isArray(m.files) ? m.files : []);
     const v = m.ver || 'v75';
     if (m.thumbs) {
       Object.keys(m.thumbs).forEach(k => {
@@ -1583,6 +1584,13 @@ const SKIN_RESOLVED_IMG = {};
 async function probeMedia(path) {
   if (!path) return false;
   if (MEDIA_EXISTS[path] !== undefined) return MEDIA_EXISTS[path];
+  const m = window.ASSET_MANIFEST;
+  if (m && m.filesSet) {
+    const clean = path.split('?')[0].replace(/^\.\//, '');
+    const ok = m.filesSet.has(clean);
+    MEDIA_EXISTS[path] = ok;
+    return ok;
+  }
   if (MEDIA_PENDING[path]) return MEDIA_PENDING[path];
   MEDIA_PENDING[path] = fetch(path, { method: 'HEAD' })
     .then(r => { MEDIA_EXISTS[path] = r.ok; delete MEDIA_PENDING[path]; return r.ok; })
@@ -5206,7 +5214,7 @@ Object.assign(window, {
   markDirty, escHtml
 });
 </script>
-<script src="ui-phase1.js?v=79"></script>
+<script src="ui-phase1.js?v=80"></script>
 <script src="story-engine.js?v=73"></script>
 <script src="interact-pro.js?v=72"></script>
 </body>
