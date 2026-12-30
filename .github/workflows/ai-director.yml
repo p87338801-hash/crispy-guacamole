@@ -13,9 +13,9 @@ on:
 permissions:
   contents: write
   issues: write
+  models: read
 
 jobs:
-  # 階段 1：收到新影片或 Issue 一句話指令 → AI 思考、抓熱門情報、回傳提案等你同意
   propose:
     if: >
       (github.event_name == 'push') ||
@@ -32,6 +32,7 @@ jobs:
       - name: Run AI Director Proposal
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
           USER_PROMPT: ${{ github.event.issue.body || github.event.issue.title || '自動評估 video/inbox 新影片與熱門手遊優化' }}
@@ -57,7 +58,6 @@ jobs:
             gh issue create --title "[AI提案] #$PROP_ID 新動畫評估與配音安排" --body-file "data/proposals/${PROP_ID}.md"
           fi
 
-  # 階段 2：你在提案下留言 /approve → 自動合成語音、處理動畫、寫入設定、跑體檢並上架
   execute:
     if: >
       github.event_name == 'issue_comment' &&
@@ -82,7 +82,6 @@ jobs:
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
           PROP_ID: ${{ github.event.issue.number }}
         run: |
-          # 若是由影片 inbox 自動開的 Issue，從標題取出原提案編號
           TITLE_ID=$(echo "${{ github.event.issue.title }}" | grep -oE '#[0-9]+' | tr -d '#' | head -n1)
           ID="${TITLE_ID:-$PROP_ID}"
           python tools/ai_director.py --mode execute --id "$ID"
