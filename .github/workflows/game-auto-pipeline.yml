@@ -1,0 +1,112 @@
+name: Game Assets Sync & Visual Audit
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'video/**'
+      - 'skins/**'
+      - 'index.html'
+      - 'ui-phase1.js'
+      - 'interact-pro.js'
+      - 'tools/**'
+  workflow_dispatch: # 支援在手機 GitHub 頁面手動點按鈕執行
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-auto-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-and-audit:
+    runs-on: ubuntu-latest
+    # 避免機器人自己提交後重複觸發
+    if: github.actor != 'github-actions[bot]'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # 若日後有在 Secrets 設定 PAT_TOKEN，機器人提交後會自動觸發 GitHub Pages 重建
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies (OpenCV Headless & Playwright)
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless playwright
+          playwright install --with-deps chromium
+
+      - name: 1. Sync assets & generate thumbnails / manifest
+        run: python tools/sync_assets.py
+
+      - name: 2. Run mobile visual audit (390x844)
+        run: python tools/visual_audit.py
+
+      - name: 3. Write audit summary (手機可直接檢視)
+        if: always()
+        run: |
+          python - << 'EOF'
+          import json, os
+          from pathlib import Path
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          report_path = Path("audit_shots/report.json")
+          if not summary_path or not report_path.exists():
+              raise SystemExit(0)
+
+          r = json.loads(report_path.read_text(encoding="utf-8"))
+          lines = [
+              "## 📱 緋紅女武神 自動視覺體檢報告",
+              f"- **總狀態**：{'✅ 全部通過' if r.get('pass') else '⚠️ 發現需修正項目'}",
+              f"- **JS 錯誤數**：`{len(r.get('js_errors', []))}` ｜ **本機 404 數**：`{len(r.get('failed_local_404', []))}`",
+              "",
+              "| 角色/時裝 | 播放狀態 | 影片解析度 | 舞台尺寸 |",
+              "| :--- | :---: | :---: | :---: |"
+          ]
+          for h in r.get("heroes", []):
+              st = "✅ 正常" if h.get("video_playing") else "❌ 異常"
+              lines.append(f"| `{h['key']}` | {st} | {h['video_size']} | {h['stage_size']} |")
+
+          if r.get("failed_local_404"):
+              lines.append("\n### 🔍 前 5 筆 404 明細")
+              for item in r["failed_local_404"][:5]:
+                  lines.append(f"- `{item}`")
+
+          Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+
+      - name: 4. Upload audit screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-shots-${{ github.run_number }}
+          path: audit_shots/
+          retention-days: 7
+
+      - name: 5. Auto-commit thumbnails, manifest & report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add assets-manifest.json
+          [ -d thumbs ] && git add thumbs/
+          [ -d video ] && git add -A video/
+          [ -d skins ] && git add -A skins/
+          [ -f audit_shots/report.json ] && git add audit_shots/report.json
+
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(assets): 自動同步同臉縮圖、清單與體檢報告"
+          git pull --rebase origin main
+          git push origin main
