@@ -1,8 +1,8 @@
 /* ============================================================================
- * ⚔️ 緋紅女武神 RPG — V3.3 零卡頓・防黑屏・雲端同步旗艦完全版 (ui-phase1.js)
+ * ⚔️ 緋紅女武神 RPG — V3.4 零卡頓・防黑屏・Manifest 零404 旗艦完全版 (ui-phase1.js)
  * 1. 大廳隱藏即暫停全部 CSS 動畫＋釋放影片硬體解碼器（徹底解決當機/黑屏/發燙）
  * 2. 雙軌人物 MP4 動畫首幀就緒才無縫切換＋iOS/LINE 自動播解鎖＋卡頓復原＋2.5D 立繪
- * 3. 輕量背景自動抓取（時裝→角色→大廳輪播，消除 404 風暴）
+ * 3. 直讀 assets-manifest.json 載入影片、同臉縮圖與背景（徹底消除 404 風暴與 LINE 快取）
  * 4. 完整修正 GM 重置本機殘留復活、dirtySeq 同步、切窗停語音與防連點
  * ============================================================================ */
 (function () {
@@ -52,6 +52,7 @@
     bgKey: '',
     bgSeq: 0
   };
+  const ENABLE_LOBBY_REACT_VIDEO = false; // 舊 *_heart.mp4 全部換成同臉新片後再改 true
   try {
     const savedMode = localStorage.getItem('valk_lobby_anim_v31');
     if (savedMode === 'video' || savedMode === 'art') P1.animMode = savedMode;
@@ -410,7 +411,7 @@
         animation: p1HeroLive2D 4.4s ease-in-out infinite;
         transition: opacity 0.32s ease;
       }
-      .p1-hero-img.fullbleed { width: 100%; height: 100%; max-height: none; max-width: none; object-fit: cover; object-position: center 20%; animation: p1FullBleedBreath 5.2s ease-in-out infinite; }
+      .p1-hero-img.fullbleed { width: 100%; height: 100%; max-height: none; max-width: none; object-fit: cover; object-position: 50% 12%; animation: p1FullBleedBreath 5.2s ease-in-out infinite; }
       .p1-hero-img.vid-hidden { opacity: 0; pointer-events: none; }
       .p1-hero-img.spring-hit { animation: p1HeroSpring 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) forwards; }
       @keyframes p1HeroLive2D {
@@ -438,7 +439,7 @@
       .p1-lobby-vid-wrap.on { opacity: 1; }
       .p1-lobby-vid {
         position: absolute; inset: 0; width: 100%; height: 100%;
-        object-fit: cover; object-position: center 22%;
+        object-fit: cover; object-position: 50% 12%;
         opacity: 0; transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .p1-lobby-vid.active { opacity: 1; }
@@ -729,7 +730,7 @@
       }
       .p1-hg-art { height: 94%; max-width: 92%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.85)); }
       .p1-hg-art.locked { filter: grayscale(0.92) brightness(0.55) drop-shadow(0 10px 20px #000); }
-      .p1-hg-art.fullbleed { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 18%; }
+      .p1-hg-art.fullbleed { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 12%; }
       .p1-hg-tl { position: absolute; top: 8px; left: 9px; z-index: 4; display: flex; flex-direction: column; gap: 3px; }
       .p1-hg-rrow { display: flex; align-items: center; gap: 5px; }
       .p1-hg-rbadge { display: inline-block; font-size: 13px; font-weight: 900; font-style: italic; padding: 1px 9px; border-radius: 7px; color: #090d16; letter-spacing: 1px; }
@@ -1061,8 +1062,7 @@
     bindLobbyVideoEvents();
     bindLobbyStageTap();
   }
-
-  /* ==================== 3. 零黑屏影片引擎 ＆ 輕量背景自動抓取 ==================== */
+  /* ==================== 3. 零黑屏影片引擎 ＆ Manifest 零 404 背景抓取 ==================== */
   function isLobbyVisibleAndActive() {
     return P1.inLobby && !(window.G && G.modalOpen) && document.visibilityState === 'visible';
   }
@@ -1218,22 +1218,32 @@
     let info = P1.vidCache[prefix];
     if (!info) {
       P1.lobbyBaseUrl = ''; P1.lobbyReactUrl = ''; P1.hasLobbyVideo = false;
-      const [vDance, vHeart] = await Promise.all([
-        checkMedia(`video/${prefix}_dance.mp4`),
-        checkMedia(`video/${prefix}_heart.mp4`)
-      ]);
-      let base = vDance ? `video/${prefix}_dance.mp4` : '';
-      let react = vHeart ? `video/${prefix}_heart.mp4` : '';
-      if (!base) {
-        const [vLobby, vIdle] = await Promise.all([
-          checkMedia(`video/${prefix}_lobby.mp4`),
-          checkMedia(`video/${prefix}_idle.mp4`)
-        ]);
-        base = vLobby ? `video/${prefix}_lobby.mp4` : (vIdle ? `video/${prefix}_idle.mp4` : '');
+      const m = window.ASSET_MANIFEST;
+      const mv = (m && m.ver) || 'v80';
+      let base = '', react = '';
+
+      if (m && m.videos) {
+        const entry = m.videos[prefix];
+        if (entry) {
+          const bPath = entry.dance || entry.lobby || entry.idle || '';
+          const rPath = entry.heart || entry.shy || '';
+          if (bPath) base = `${bPath}?v=${mv}`;
+          if (ENABLE_LOBBY_REACT_VIDEO && rPath) react = `${rPath}?v=${mv}`;
+        }
+      } else {
+        const baseCandidates = [
+          `video/${prefix}_dance.mp4`,
+          `video/${prefix}_lobby.mp4`,
+          `video/${prefix}_idle.mp4`
+        ];
+        const foundBase = await findFirstMedia(baseCandidates);
+        if (foundBase) base = `${foundBase}?v=${mv}`;
+        if (ENABLE_LOBBY_REACT_VIDEO && base) {
+          const foundReact = await findFirstMedia([`video/${prefix}_heart.mp4`, `video/${prefix}_shy.mp4`]);
+          if (foundReact) react = `${foundReact}?v=${mv}`;
+        }
       }
-      if (!react && base) {
-        if (await checkMedia(`video/${prefix}_shy.mp4`)) react = `video/${prefix}_shy.mp4`;
-      }
+
       if (react === base) react = '';
       info = { base, react };
       P1.vidCache[prefix] = info;
@@ -1250,12 +1260,18 @@
 
   async function scanGenericBgPool() {
     if (P1.bgPool !== null) return P1.bgPool;
+    const m = window.ASSET_MANIFEST;
+    const mv = (m && m.ver) || 'v80';
+    if (m && m.bg) {
+      P1.bgPool = (m.bg.lobbyPool || []).map(p => `${p}?v=${mv}`);
+      return P1.bgPool;
+    }
     const pool = [];
     const main = await findFirstMedia(['bg/lobby.jpg', 'bg/lobby.webp', 'bg/lobby.png', 'bg/lobby.mp4']);
-    if (main) pool.push(main);
+    if (main) pool.push(`${main}?v=${mv}`);
     for (let i = 1; i <= 6; i++) {
       const f = await findFirstMedia([`bg/lobby_${i}.jpg`, `bg/lobby_${i}.webp`]);
-      if (f) pool.push(f);
+      if (f) pool.push(`${f}?v=${mv}`);
       else break;
     }
     P1.bgPool = pool;
@@ -1296,15 +1312,25 @@
     P1.bgKey = key;
     const seq = ++P1.bgSeq;
 
+    const m = window.ASSET_MANIFEST;
+    const mv = (m && m.ver) || 'v80';
     let chosen = '', fromPool = false;
-    if (sid) {
-      if (P1.bgCache[sid] === undefined) P1.bgCache[sid] = await findFirstMedia([`bg/${sid}.jpg`, `bg/${sid}.webp`, `bg/${sid}.png`]);
-      chosen = P1.bgCache[sid];
+
+    if (m && m.bg) {
+      const byKey = m.bg.byKey || {};
+      const raw = (sid && byKey[sid]) || (hid && byKey[hid]) || '';
+      if (raw) chosen = `${raw}?v=${mv}`;
+    } else {
+      if (sid) {
+        if (P1.bgCache[sid] === undefined) P1.bgCache[sid] = await findFirstMedia([`bg/${sid}.jpg`, `bg/${sid}.webp`, `bg/${sid}.png`]);
+        if (P1.bgCache[sid]) chosen = `${P1.bgCache[sid]}?v=${mv}`;
+      }
+      if (!chosen && hid) {
+        if (P1.bgCache[hid] === undefined) P1.bgCache[hid] = await findFirstMedia([`bg/${hid}.jpg`, `bg/${hid}.webp`]);
+        if (P1.bgCache[hid]) chosen = `${P1.bgCache[hid]}?v=${mv}`;
+      }
     }
-    if (!chosen && hid) {
-      if (P1.bgCache[hid] === undefined) P1.bgCache[hid] = await findFirstMedia([`bg/${hid}.jpg`, `bg/${hid}.webp`]);
-      chosen = P1.bgCache[hid];
-    }
+
     const pool = await scanGenericBgPool();
     if (!chosen && pool.length > 0) {
       chosen = pool[P1.bgPoolIdx % pool.length];
@@ -1431,7 +1457,7 @@
     if (heroImg && heroUrl && heroImg.getAttribute('data-url') !== heroUrl) {
       heroImg.setAttribute('data-url', heroUrl);
       heroImg.src = heroUrl;
-      heroImg.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(heroUrl) || /\.jpe?g(\?|$)/i.test(heroUrl));
+      heroImg.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(heroUrl) || /^thumbs\//i.test(heroUrl) || /\.jpe?g(\?|$)/i.test(heroUrl));
     }
     if (isLobbyVisibleAndActive()) {
       syncLobbyHeroAnimation(hid, sid);
@@ -1578,7 +1604,7 @@
     const eqAtkEff = Math.round(h.eqAtk * (1 + (Math.max(1, star) - 1) * 0.28)), ownAtkEff = Math.round(h.ownAtk * (1 + (Math.max(1, star) - 1) * 0.35));
 
     const artEl = document.getElementById('p1HgArt');
-    if (artEl) { artEl.src = visUrl; artEl.classList.toggle('locked', !owned); artEl.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(visUrl) || /\.jpe?g(\?|$)/i.test(visUrl)); }
+    if (artEl) { artEl.src = visUrl; artEl.classList.toggle('locked', !owned); artEl.classList.toggle('fullbleed', /^data:image\/jpeg/i.test(visUrl) || /^thumbs\//i.test(visUrl) || /\.jpe?g(\?|$)/i.test(visUrl)); }
 
     document.getElementById('p1HgTL').innerHTML = `<div class="p1-hg-rrow"><span class="p1-hg-rbadge" style="background:${rMeta.color}">${h.r}</span><span class="p1-hg-elem" style="border-color:${prof.col}">${prof.elem}</span></div><div class="p1-hg-name">${esc(h.name)}</div><div class="p1-hg-tags"><span class="p1-hg-tag">${prof.tags[0]}</span><span class="p1-hg-tag">${prof.tags[1]}</span></div>`;
     document.getElementById('p1HgTR').innerHTML = owned ? `<button class="p1-hg-pill" onclick="openInteractModal('${h.id}')">💖 互動／換裝</button>` : `<button class="p1-hg-pill" style="background:linear-gradient(135deg,#0284c7,#4338ca);" onclick="closeModals();openModal('gachaModal')">✨ 前往召喚</button>`;
