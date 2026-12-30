@@ -397,64 +397,80 @@
     .chip-btn.active { background: linear-gradient(135deg, #1d4ed8, #4338ca); border-color: #93c5fd; color: #fff; }
     .chip-btn:active { transform: scale(0.95); }
 
-    /* 💖 典藏級互動舞台 */
+   /* 💖 典藏級真滿屏互動舞台 */
+    #interactModal { padding: 0; align-items: stretch; }
+    #interactModal .sheet {
+      position: relative; width: 100%; max-width: 480px;
+      height: 100vh; height: 100dvh; max-height: 100dvh;
+      padding: 0; border-radius: 0; border: none; overflow: hidden;
+      background: #04060b; display: block;
+    }
+    #interactModal .sheet-head {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 14;
+      margin: 0; border-bottom: none;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 14px;
+      background: linear-gradient(180deg, rgba(4, 6, 12, 0.78) 0%, rgba(4, 6, 12, 0) 100%);
+      pointer-events: none; transition: opacity 0.22s;
+    }
+    #interactModal .sheet-head button { pointer-events: auto; }
+    .int-head-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
     .int-stage {
-      position: relative; height: 61vh; min-height: 380px; max-height: 515px; border-radius: 16px;
-      overflow: hidden; touch-action: none; margin-bottom: 7px;
-      background: radial-gradient(circle at 50% 42%, #2a103c 0%, #101629 58%, #060811 100%);
-      border: 1px solid rgba(245, 208, 118, 0.45);
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65), 0 8px 28px rgba(0, 0, 0, 0.55);
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      min-height: 0; max-height: none; border-radius: 0; border: none; margin: 0;
+      overflow: hidden; touch-action: none;
+      background: radial-gradient(circle at 50% 42%, #2a103c 0%, #101629 58%, #04060b 100%);
       display: flex; align-items: flex-end; justify-content: center;
-      transition: border-color 0.28s, box-shadow 0.28s;
+      transition: box-shadow 0.28s;
     }
     .int-stage.pose-heart { box-shadow: inset 0 0 55px rgba(244, 114, 182, 0.38); }
-    .int-stage.pose-dance { box-shadow: inset 0 0 50px rgba(245, 208, 118, 0.25); }
-    .int-stage.speaking { border-color: rgba(244, 114, 182, 0.75); box-shadow: inset 0 0 58px rgba(244, 114, 182, 0.36); }
-    .int-aura { position: absolute; width: 280px; height: 280px; border-radius: 50%; bottom: 26px; background: radial-gradient(circle, rgba(244,114,182,0.42), transparent 70%); animation: intAuraPulse 2.8s ease-in-out infinite; pointer-events: none; z-index: 1; transition: transform 0.12s linear; }
-    @keyframes intAuraPulse { 0%,100%{transform:scale(0.94);opacity:0.55} 50%{transform:scale(1.12);opacity:0.90} }
+    .int-stage.pose-dance { box-shadow: inset 0 0 42px rgba(245, 208, 118, 0.18); }
+    .int-stage.speaking { box-shadow: inset 0 0 58px rgba(244, 114, 182, 0.36); }
+    .int-aura { position: absolute; width: 280px; height: 280px; border-radius: 50%; bottom: 18%; background: radial-gradient(circle, rgba(244,114,182,0.36), transparent 70%); animation: intAuraPulse 2.8s ease-in-out infinite; pointer-events: none; z-index: 1; transition: transform 0.12s linear; }
+    @keyframes intAuraPulse { 0%,100%{transform:scale(0.94);opacity:0.5} 50%{transform:scale(1.12);opacity:0.85} }
 
     .int-zoom-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
     canvas#intCharCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-    .int-vid-rig { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 50% 60%; will-change: transform; }
+    .int-vid-rig { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
     .int-video {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: center 48%;
-      transform: scale(1.03); transform-origin: 50% 50%;
-      opacity: 0; pointer-events: none; transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      object-fit: cover; object-position: 50% 12%;
+      transform: scale(1); transform-origin: 50% 50%;
+      opacity: 0; pointer-events: none; transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #intVideoA { z-index: 2; }
     #intVideoB { z-index: 3; }
     .int-video.active { opacity: 1; }
-    .int-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(180deg, rgba(6,8,15,0.16) 0%, transparent 18%, transparent 82%, rgba(6,8,15,0.74) 100%); }
+    .int-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(180deg, rgba(4,6,12,0.35) 0%, transparent 16%, transparent 72%, rgba(4,6,12,0.82) 100%); }
     canvas#intFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
-    .int-top-left { position: absolute; top: 9px; left: 9px; z-index: 6; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+    .int-top-left { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 10px; z-index: 6; display: flex; flex-direction: column; gap: 4px; pointer-events: none; transition: opacity 0.22s; }
     .int-skin-badge {
-      display: none; background: rgba(12, 17, 30, 0.82); backdrop-filter: blur(8px);
+      display: none; background: rgba(12, 17, 30, 0.72); backdrop-filter: blur(8px);
       border: 1px solid rgba(245, 208, 118, 0.55); color: #fef3c7;
       font-size: 9.5px; font-weight: 800; padding: 2px 9px; border-radius: 99px; width: fit-content;
     }
     .int-aff-badge {
-      background: rgba(88, 28, 135, 0.65); backdrop-filter: blur(8px);
+      background: rgba(88, 28, 135, 0.58); backdrop-filter: blur(8px);
       border: 1px solid rgba(244, 114, 182, 0.55); color: #fbcfe8;
       font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 99px; width: fit-content;
     }
 
-    .int-top-right { position: absolute; top: 9px; right: 9px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .int-top-right { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 46px); right: 10px; z-index: 15; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .int-mode-pill {
-      background: rgba(12, 17, 30, 0.84); backdrop-filter: blur(8px);
+      background: rgba(12, 17, 30, 0.76); backdrop-filter: blur(8px);
       border: 1px solid rgba(245, 208, 118, 0.55); color: #fef3c7; border-radius: 99px;
       padding: 4px 10px; font-weight: 800; font-size: 10px; cursor: pointer; white-space: nowrap;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
-    .int-mode-pill.live2d { background: linear-gradient(135deg, rgba(157, 23, 77, 0.88), rgba(88, 28, 135, 0.88)); border-color: rgba(245, 208, 118, 0.75); }
+    .int-mode-pill.live2d { background: linear-gradient(135deg, rgba(157, 23, 77, 0.85), rgba(88, 28, 135, 0.85)); border-color: rgba(245, 208, 118, 0.75); }
 
     .int-bubble {
-      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6; pointer-events: none;
-      background: rgba(10, 14, 26, 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 114px); left: 12px; right: 12px; z-index: 10; pointer-events: none;
+      background: rgba(10, 14, 26, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(245, 208, 118, 0.48); border-radius: 12px;
       padding: 8px 12px; font-size: 11.5px; font-weight: 700; color: #fef3c7; line-height: 1.5;
-      text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.24s, transform 0.24s;
+      text-align: center; opacity: 0; transform: translateY(6px); transition: opacity 0.24s, transform 0.24s, bottom 0.22s;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.08);
     }
     .int-bubble.show { opacity: 1; transform: translateY(0); }
@@ -465,15 +481,33 @@
     .int-voice-eq i:nth-child(3) { animation-delay: 0.32s; background: #38bdf8; }
     @keyframes eqBounce { from{height:3px} to{height:10px} }
 
+    .int-bottom-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 14;
+      padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      background: linear-gradient(0deg, rgba(4, 6, 12, 0.90) 45%, rgba(4, 6, 12, 0) 100%);
+      transition: opacity 0.22s, transform 0.22s;
+    }
     .int-skin-bar { display: none; gap: 5px; margin-bottom: 7px; overflow-x: auto; padding-bottom: 1px; }
-    .int-skin-chip { flex: 1; min-width: 82px; background: rgba(14, 20, 36, 0.9); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; border-radius: 10px; padding: 6px 7px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; text-align: center; }
+    .int-skin-chip { flex: 1; min-width: 82px; background: rgba(14, 20, 36, 0.82); backdrop-filter: blur(8px); border: 1px solid rgba(148, 163, 184, 0.32); color: #cbd5e1; border-radius: 10px; padding: 6px 7px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; text-align: center; }
     .int-skin-chip.active { background: linear-gradient(135deg, rgba(190, 24, 93, 0.9), rgba(107, 33, 168, 0.9)); border-color: var(--gold); color: #fef3c7; box-shadow: 0 3px 12px rgba(190, 24, 93, 0.35); }
     .int-skin-chip.locked { border-style: dashed; border-color: rgba(148, 163, 184, 0.4); color: #94a3b8; }
 
     .int-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .int-mini { width: 42px; height: 42px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.3); background: #0b101e; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.58; transition: opacity 0.15s, border-color 0.15s; }
-    .int-mini.active { border-color: var(--gold); opacity: 1; box-shadow: 0 0 10px rgba(245, 208, 118, 0.35); }
+    .int-mini { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid rgba(148, 163, 184, 0.35); background: #0b101e; overflow: hidden; flex-shrink: 0; cursor: pointer; opacity: 0.65; transition: opacity 0.15s, border-color 0.15s; }
+    .int-mini.active { border-color: var(--gold); opacity: 1; box-shadow: 0 0 10px rgba(245, 208, 118, 0.45); }
 
+    /* 純享模式：隱藏所有按鈕，只留右上恢復鈕與台詞 */
+    #interactModal.ui-hidden .sheet-head,
+    #interactModal.ui-hidden .int-top-left,
+    #interactModal.ui-hidden .int-bottom-dock { opacity: 0; pointer-events: none; }
+    #interactModal.ui-hidden .int-bubble { bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); }
+    .int-restore-btn {
+      display: none; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 20;
+      background: rgba(10, 14, 26, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 208, 118, 0.55); color: #fef3c7;
+      border-radius: 99px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    #interactModal.ui-hidden .int-restore-btn { display: block; }
     .skin-tag-pill { display: inline-block; background: linear-gradient(90deg, #9333ea, #db2777); color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; margin-left: 3px; vertical-align: middle; }
 
     /* 📋 每日活躍進度條 & 寶箱 */
@@ -875,13 +909,9 @@
   </div>
 </div>
 
-<!-- 💖 典藏級平面立繪互動室（preload="none" 避免預先佔用硬體解碼器） -->
-<div class="modal center" id="interactModal" onclick="if(event.target===this)closeModals()">
-  <div class="sheet" style="padding-bottom:12px;">
-    <div class="sheet-head" style="margin-bottom:7px;">
-      <span class="sheet-title" id="intTitle">💖 女武神互動</span>
-      <button class="close-btn" onclick="closeModals()">關閉</button>
-    </div>
+<!-- 💖 典藏級滿屏互動室 -->
+<div class="modal" id="interactModal">
+  <div class="sheet">
     <div class="int-stage" id="intStage">
       <div class="int-aura" id="intAura"></div>
       <div class="int-zoom-layer" id="intZoomLayer">
@@ -900,16 +930,28 @@
       </div>
 
       <div class="int-top-right" id="intTopRight">
-        <button class="int-mode-pill live2d" id="intModeBtn" onclick="event.stopPropagation();toggleInteractRenderMode()">🖼️ 平面立繪</button>
+        <button class="int-mode-pill" id="intModeBtn" style="display:none;" onclick="event.stopPropagation();toggleInteractRenderMode()">🎬 動態演出</button>
       </div>
 
       <div class="int-bubble" id="intBubble"></div>
     </div>
-    <div class="int-skin-bar" id="intSkinBar"></div>
-    <div class="int-strip" id="intHeroList"></div>
+
+    <div class="sheet-head">
+      <span class="sheet-title" id="intTitle">💖 女武神互動</span>
+      <div class="int-head-acts">
+        <button class="close-btn" onclick="toggleIntUiHide(true)">👁️ 純享</button>
+        <button class="close-btn" onclick="closeModals()">關閉</button>
+      </div>
+    </div>
+    <button class="int-restore-btn" onclick="toggleIntUiHide(false)">👁️ 顯示介面</button>
+
+    <div class="int-bottom-dock">
+      <div class="int-skin-bar" id="intSkinBar"></div>
+      <div class="int-strip" id="intHeroList"></div>
+    </div>
   </div>
 </div>
-
+  
 <!-- 🔊 音樂與音效設定 -->
 <div class="modal center" id="audioModal" onclick="if(event.target===this)closeModals()">
   <div class="sheet">
@@ -2257,45 +2299,72 @@ function playSfx(type, pitch = 1) {
   else if (type === 'legend') [392, 494, 587, 784, 1046].forEach((f, i) => chime(f, f * 1.01, 0.28, 'sine', 0.11, i * 0.06));
   else if (type === 'lvup') [523, 659, 784, 1046].forEach((f, i) => chime(f, f, 0.15, 'sine', 0.10, i * 0.06));
 }
-  // ================= 5. 💖 典藏級互動室（零 localStorage 讀取＋解碼器釋放防黑屏） =================
-const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.48;
+// ================= 5. 💖 典藏級滿屏互動室（滿屏對齊＋破快取自動抓片＋防閃舊圖） =================
+const MEDIA_VER = 'v75';          // 每次覆蓋新影片把數字 +1，LINE 就會強制抓最新檔
+const ENABLE_REACT_VIDEO = false; // 舊 *_heart.mp4 刪完並換成同臉新片後，再改 true
+const VID_OBJ_POS_X = 0.50, VID_OBJ_POS_Y = 0.12; // 必須與 CSS object-position: 50% 12% 一致
 const ZOOM_MIN = 1.0, ZOOM_MAX = 2.6;
 
 const TOUCH_ZONES = {
-  H10: [
-    { part: 'head',  b: [0.26, 0.13, 0.56, 0.30] },
-    { part: 'hand',  b: [0.54, 0.24, 0.69, 0.38] },
-    { part: 'hand',  b: [0.24, 0.40, 0.42, 0.54] },
-    { part: 'chest', b: [0.32, 0.30, 0.56, 0.43] },
-    { part: 'waist', b: [0.38, 0.43, 0.56, 0.54] },
-    { part: 'legs',  b: [0.44, 0.39, 0.86, 0.60] },
-    { part: 'legs',  b: [0.46, 0.58, 0.94, 0.92] },
-    { part: 'wing',  b: [0.02, 0.04, 0.32, 0.34] },
-    { part: 'wing',  b: [0.54, 0.04, 0.90, 0.32] }
-  ],
+  // 盛夏緋紅泳裝（紅髮海灘立姿）
   H10_swim: [
-    { part: 'head',  b: [0.36, 0.14, 0.66, 0.33] }, { part: 'hand',  b: [0.60, 0.27, 0.80, 0.44] },
-    { part: 'hand',  b: [0.30, 0.37, 0.46, 0.52] }, { part: 'chest', b: [0.40, 0.33, 0.62, 0.44] },
-    { part: 'waist', b: [0.39, 0.44, 0.63, 0.57] }, { part: 'legs',  b: [0.31, 0.57, 0.69, 0.94] },
-    { part: 'wing',  b: [0.04, 0.18, 0.36, 0.64] }, { part: 'wing',  b: [0.64, 0.18, 0.96, 0.58] }
+    { part: 'head',  b: [0.32, 0.02, 0.58, 0.19] },
+    { part: 'chest', b: [0.34, 0.19, 0.62, 0.34] },
+    { part: 'hand',  b: [0.18, 0.22, 0.35, 0.50] },
+    { part: 'hand',  b: [0.58, 0.24, 0.78, 0.52] },
+    { part: 'waist', b: [0.35, 0.34, 0.58, 0.47] },
+    { part: 'legs',  b: [0.26, 0.47, 0.68, 0.96] },
+    { part: 'wing',  b: [0.02, 0.16, 0.22, 0.68] },
+    { part: 'wing',  b: [0.74, 0.16, 0.98, 0.68] }
   ],
+  // 學院 JK 黑絲（仰角長腿構圖）
   H10_jk: [
-    { part: 'head',  b: [0.37, 0.14, 0.67, 0.33] }, { part: 'hand',  b: [0.33, 0.35, 0.50, 0.48] },
-    { part: 'hand',  b: [0.60, 0.41, 0.77, 0.57] }, { part: 'chest', b: [0.41, 0.33, 0.63, 0.45] },
-    { part: 'waist', b: [0.38, 0.45, 0.64, 0.59] }, { part: 'legs',  b: [0.30, 0.59, 0.70, 0.95] },
-    { part: 'wing',  b: [0.04, 0.18, 0.37, 0.64] }, { part: 'wing',  b: [0.64, 0.18, 0.96, 0.56] }
+    { part: 'head',  b: [0.34, 0.00, 0.66, 0.16] },
+    { part: 'chest', b: [0.35, 0.16, 0.65, 0.31] },
+    { part: 'waist', b: [0.32, 0.31, 0.66, 0.46] },
+    { part: 'hand',  b: [0.14, 0.18, 0.35, 0.46] },
+    { part: 'hand',  b: [0.64, 0.18, 0.85, 0.44] },
+    { part: 'legs',  b: [0.22, 0.46, 0.78, 0.98] },
+    { part: 'wing',  b: [0.02, 0.10, 0.16, 0.56] },
+    { part: 'wing',  b: [0.84, 0.10, 0.98, 0.56] }
   ],
+  // 原版緋紅龍女帝（紅髮教堂立姿）
+  H10: [
+    { part: 'head',  b: [0.34, 0.03, 0.60, 0.21] },
+    { part: 'chest', b: [0.35, 0.21, 0.64, 0.38] },
+    { part: 'hand',  b: [0.20, 0.26, 0.37, 0.56] },
+    { part: 'hand',  b: [0.62, 0.26, 0.80, 0.56] },
+    { part: 'waist', b: [0.36, 0.38, 0.62, 0.54] },
+    { part: 'legs',  b: [0.24, 0.54, 0.72, 0.96] },
+    { part: 'wing',  b: [0.02, 0.14, 0.22, 0.72] },
+    { part: 'wing',  b: [0.78, 0.14, 0.98, 0.72] }
+  ],
+  // 迅雷影女忍（屋頂蹲姿）
+  H4: [
+    { part: 'head',  b: [0.34, 0.04, 0.60, 0.24] },
+    { part: 'chest', b: [0.32, 0.24, 0.62, 0.43] },
+    { part: 'hand',  b: [0.16, 0.30, 0.34, 0.58] },
+    { part: 'hand',  b: [0.58, 0.32, 0.82, 0.64] },
+    { part: 'waist', b: [0.30, 0.43, 0.60, 0.56] },
+    { part: 'legs',  b: [0.16, 0.56, 0.74, 0.95] },
+    { part: 'wing',  b: [0.58, 0.06, 0.96, 0.38] }
+  ],
+  // 全角色 9:16 滿屏立姿通用（H1 / H2 / H3 / H5 / H7 / H8 / H9）
   default: [
-    { part: 'head',  b: [0.36, 0.14, 0.64, 0.35] }, { part: 'chest', b: [0.38, 0.35, 0.62, 0.48] },
-    { part: 'hand',  b: [0.24, 0.38, 0.40, 0.58] }, { part: 'hand',  b: [0.60, 0.38, 0.78, 0.58] },
-    { part: 'waist', b: [0.38, 0.48, 0.62, 0.61] }, { part: 'legs',  b: [0.30, 0.61, 0.70, 0.95] },
-    { part: 'wing',  b: [0.04, 0.18, 0.35, 0.68] }, { part: 'wing',  b: [0.65, 0.18, 0.96, 0.68] }
+    { part: 'head',  b: [0.34, 0.02, 0.66, 0.20] },
+    { part: 'chest', b: [0.34, 0.20, 0.66, 0.36] },
+    { part: 'hand',  b: [0.18, 0.24, 0.35, 0.54] },
+    { part: 'hand',  b: [0.65, 0.24, 0.82, 0.54] },
+    { part: 'waist', b: [0.34, 0.36, 0.66, 0.50] },
+    { part: 'legs',  b: [0.24, 0.50, 0.76, 0.96] },
+    { part: 'wing',  b: [0.02, 0.10, 0.20, 0.65] },
+    { part: 'wing',  b: [0.80, 0.10, 0.98, 0.65] }
   ]
 };
 
 const INT = {
   open: false, bgPaused: false, rafId: 0, lastTs: 0,
-  renderMode: 'video',
+  renderMode: 'video', loadingVideo: false,
   px: 0.5, py: 0.5, dragging: false, moved: false, downX: 0, downY: 0, lastClientX: 0, lastClientY: 0,
   pointers: new Map(), pinching: false, pinchDist: 0, pinchMidX: 0, pinchMidY: 0,
   lastTouchMs: 0, lastPart: '', lastPartMs: 0, reactStartTs: 0,
@@ -2308,9 +2377,12 @@ const INT = {
   cam: { zoom: 1, targetZoom: 1, panX: 0, panY: 0, targetPanX: 0, targetPanY: 0 },
   p: { tilt: 0, tiltV: 0, offX: 0, offXV: 0, offY: 0, offYV: 0, scale: 1, scaleV: 0, blush: 0, blushTimer: 0 }
 };
-try { const sm = localStorage.getItem('valk_int_mode_v74'); if (sm === 'live2d' || sm === 'video') INT.renderMode = sm; } catch (e) {}
 
-// 釋放瀏覽器影片硬體解碼器，防止 iOS/LINE 切畫面黑屏當機
+function toggleIntUiHide(hide) {
+  const m = document.getElementById('interactModal');
+  if (m) m.classList.toggle('ui-hidden', !!hide);
+}
+
 function releaseVideoEl(v) {
   if (!v) return;
   try { v.pause(); } catch (e) {}
@@ -2320,34 +2392,13 @@ function releaseVideoEl(v) {
   try { v.load(); } catch (e) {}
 }
 
-function isVideoRenderActive() { return INT.renderMode === 'video' && INT.hasVideo; }
+function isVideoRenderActive() { return !!INT.hasVideo; }
 
 function updateRenderModeUI() {
-  const btn = document.getElementById('intModeBtn'), rigEl = document.getElementById('intVidRig');
-  if (btn) {
-    const isFlat = INT.renderMode === 'live2d';
-    btn.classList.toggle('live2d', isFlat);
-    btn.textContent = isFlat ? '🖼️ 平面立繪' : '🎬 動態演出';
-  }
+  const rigEl = document.getElementById('intVidRig');
   if (rigEl) rigEl.style.display = isVideoRenderActive() ? 'block' : 'none';
 }
-
-function toggleInteractRenderMode() {
-  initAudio();
-  INT.renderMode = INT.renderMode === 'live2d' ? 'video' : 'live2d';
-  try { localStorage.setItem('valk_int_mode_v74', INT.renderMode); } catch (e) {}
-  INT.staticBackdropDrawn = false;
-  const [vA, vB] = getIntVideos();
-  if (INT.renderMode === 'live2d') {
-    releaseVideoEl(vA); releaseVideoEl(vB);
-    INT.mode = 'base'; INT.switching = false;
-    showToast('🖼️ 已切換【典藏平面立繪】高清無損＋語音情境特效');
-  } else {
-    initHeroStageVideos(G.interactHeroId);
-    showToast('🎬 正在切換【動態演出模式】');
-  }
-  updateRenderModeUI();
-}
+function toggleInteractRenderMode() { updateRenderModeUI(); }
 
 function getActiveVideoEl() {
   const [vA, vB] = getIntVideos();
@@ -2362,7 +2413,12 @@ function getActiveMediaRect(stageW, stageH) {
     const vw = v.videoWidth > 0 ? v.videoWidth : vr.width, vh = v.videoHeight > 0 ? v.videoHeight : vr.height;
     const coverScale = Math.max(vr.width / vw, vr.height / vh);
     const dispW = vw * coverScale, dispH = vh * coverScale;
-    return { isVideo: true, left: (vr.left - sr.left) + (vr.width - dispW) * VID_OBJ_POS_X, top: (vr.top - sr.top) + (vr.height - dispH) * VID_OBJ_POS_Y, w: dispW, h: dispH };
+    return {
+      isVideo: true,
+      left: (vr.left - sr.left) + (vr.width - dispW) * VID_OBJ_POS_X,
+      top: (vr.top - sr.top) + (vr.height - dispH) * VID_OBJ_POS_Y,
+      w: dispW, h: dispH
+    };
   }
   const cr = INT.charRect;
   if (cr.w <= 10 || cr.h <= 10) return null;
@@ -2372,8 +2428,10 @@ function detectTouchPart(tx, ty, stageW, stageH) {
   const rect = getActiveMediaRect(stageW, stageH);
   if (!rect) return null;
   let nx, ny;
-  if (rect.isVideo) { nx = (tx - rect.left) / rect.w; ny = (ty - rect.top) / rect.h; }
-  else {
+  if (rect.isVideo) {
+    nx = (tx - rect.left) / rect.w;
+    ny = (ty - rect.top) / rect.h;
+  } else {
     const c = INT.cam, cx0 = stageW * 0.5, cy0 = stageH * 0.5;
     const lx = (tx - c.panX - cx0) / c.zoom + cx0, ly = (ty - c.panY - cy0) / c.zoom + cy0;
     nx = (lx - rect.left) / rect.w; ny = (ly - rect.top) / rect.h;
@@ -2381,7 +2439,16 @@ function detectTouchPart(tx, ty, stageW, stageH) {
   if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
   const sid = getEquippedSkinId(G.interactHeroId);
   const zones = TOUCH_ZONES[sid] || TOUCH_ZONES[G.interactHeroId] || TOUCH_ZONES.default;
-  for (const z of zones) if (nx >= z.b[0] && nx <= z.b[2] && ny >= z.b[1] && ny <= z.b[3]) return z.part;
+  for (const z of zones) {
+    if (nx >= z.b[0] && nx <= z.b[2] && ny >= z.b[1] && ny <= z.b[3]) return z.part;
+  }
+  // 人物中軸線容錯：避免點在部位交界小縫隙時沒反應
+  if (nx >= 0.24 && nx <= 0.76) {
+    if (ny < 0.20) return 'head';
+    if (ny < 0.36) return 'chest';
+    if (ny < 0.50) return 'waist';
+    return 'legs';
+  }
   return null;
 }
 function clampCamPan(stageW, stageH) {
@@ -2406,7 +2473,6 @@ function stepSpring(obj, key, target, k, d, dt) {
   obj[key] += obj[vk] * dt;
 }
 
-// ★ 好感度改為純記憶體讀取＋雲端同步（完全消除每秒 6000 次 localStorage 卡頓）
 function migrateLocalAffection() {
   if (!G.data || !UID) return;
   ensureSkinStruct(G.data);
@@ -2666,7 +2732,7 @@ function seekVideoToZero(v, timeoutMs = 450) {
     setTimeout(finish, timeoutMs);
   });
 }
-function waitVideoFirstFrame(v, timeoutMs = 950, requireNearStart = false) {
+function waitVideoFirstFrame(v, timeoutMs = 1100, requireNearStart = false) {
   return new Promise(resolve => {
     let done = false;
     const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
@@ -2682,7 +2748,7 @@ function waitVideoFirstFrame(v, timeoutMs = 950, requireNearStart = false) {
 }
 
 async function enterReactVideo() {
-  if (!INT.open || !isVideoRenderActive() || !INT.reactUrl || INT.mode === 'react' || INT.switching) return;
+  if (!ENABLE_REACT_VIDEO || !INT.open || !isVideoRenderActive() || !INT.reactUrl || INT.mode === 'react' || INT.switching) return;
   const [vA, vB] = getIntVideos(); if (!vA || !vB) return;
   INT.switching = true; clearTimeout(INT.fadeTimer); const seq = INT.loadSeq;
   if (vB.getAttribute('data-src') !== INT.reactUrl) {
@@ -2719,6 +2785,7 @@ function returnToBaseVideo() {
 async function initHeroStageVideos(hid) {
   const seq = ++INT.loadSeq;
   clearTimeout(INT.fadeTimer);
+  INT.loadingVideo = true;
   INT.baseUrl = ''; INT.reactUrl = ''; INT.hasVideo = false; INT.mode = 'base'; INT.switching = false;
   INT.staticBackdropDrawn = false;
   const [vA, vB] = getIntVideos(), stage = document.getElementById('intStage');
@@ -2728,31 +2795,47 @@ async function initHeroStageVideos(hid) {
 
   const sid = getEquippedSkinId(hid), sk = sid ? getSkinInfo(sid) : null;
   const prefix = (sk && sk.videoPrefix) ? sk.videoPrefix : hid;
-  const [hasDance, hasHeart] = await Promise.all([
-    probeMedia(`video/${prefix}_dance.mp4`),
-    probeMedia(`video/${prefix}_heart.mp4`)
-  ]);
-  let base = hasDance ? `video/${prefix}_dance.mp4` : '';
-  let react = hasHeart ? `video/${prefix}_heart.mp4` : '';
-  if (!base && await probeMedia(`video/${prefix}_idle.mp4`)) base = `video/${prefix}_idle.mp4`;
-  if (!react && base && await probeMedia(`video/${prefix}_shy.mp4`)) react = `video/${prefix}_shy.mp4`;
+  const lowerPrefix = prefix.toLowerCase();
+  const baseCandidates = [
+    `video/${prefix}_dance.mp4`,
+    `video/${prefix}_idle.mp4`,
+    ...(lowerPrefix !== prefix ? [`video/${lowerPrefix}_dance.mp4`, `video/${lowerPrefix}_idle.mp4`] : [])
+  ];
+  const baseChecks = await Promise.all(baseCandidates.map(p => probeMedia(`${p}?v=${MEDIA_VER}`)));
+  let base = '';
+  for (let i = 0; i < baseCandidates.length; i++) {
+    if (baseChecks[i]) { base = `${baseCandidates[i]}?v=${MEDIA_VER}`; break; }
+  }
+
+  let react = '';
+  if (ENABLE_REACT_VIDEO) {
+    const reactCandidates = [`video/${prefix}_heart.mp4`, `video/${prefix}_shy.mp4`];
+    const reactChecks = await Promise.all(reactCandidates.map(p => probeMedia(`${p}?v=${MEDIA_VER}`)));
+    for (let i = 0; i < reactCandidates.length; i++) {
+      if (reactChecks[i]) { react = `${reactCandidates[i]}?v=${MEDIA_VER}`; break; }
+    }
+  }
   if (!INT.open || seq !== INT.loadSeq) return;
 
-  INT.baseUrl = base;
-  INT.reactUrl = react;
-  if (!INT.baseUrl && !INT.reactUrl) return;
-  if (!INT.baseUrl) INT.baseUrl = INT.reactUrl;
+  INT.baseUrl = base || react;
+  INT.reactUrl = (react && react !== INT.baseUrl) ? react : '';
+  if (!INT.baseUrl) {
+    INT.loadingVideo = false;
+    updateRenderModeUI();
+    return;
+  }
 
   DIAG.mp4Ready = true;
   INT.hasVideo = true;
-  if (INT.renderMode === 'live2d') { updateRenderModeUI(); return; }
+  updateRenderModeUI();
 
-  // 僅在動態模式才載入 vA，vB 等點擊互動時才按需掛載，將硬體解碼佔用壓到最低
   vA.muted = true; vA.playsInline = true; vA.loop = true;
   vA.setAttribute('data-src', INT.baseUrl); vA.src = INT.baseUrl; vA.load();
   try { await vA.play(); } catch (e) {}
-  const okFrame = await waitVideoFirstFrame(vA, 1100, false);
-  if (!okFrame || !INT.open || seq !== INT.loadSeq || INT.renderMode !== 'video') return;
+  const okFrame = await waitVideoFirstFrame(vA, 1400, false);
+  if (!INT.open || seq !== INT.loadSeq) return;
+  INT.loadingVideo = false;
+  if (!okFrame) { INT.hasVideo = false; updateRenderModeUI(); return; }
 
   vA.classList.add('active'); INT.staticBackdropDrawn = false;
   if (stage) stage.classList.add('pose-dance');
@@ -2770,12 +2853,12 @@ function pickPartLine(hid, part) {
 }
 function triggerPartImpulse(part, xRatio) {
   const p = INT.p, side = xRatio < 0.5 ? -1 : 1;
-  if (part === 'head')      { p.offYV += 42; p.tiltV += side * 0.22; p.scaleV -= 0.14; p.blushTimer = 4.2; }
-  else if (part === 'chest'){ p.scaleV += 0.22; p.offYV -= 24; p.tiltV -= side * 0.16; p.blushTimer = 4.2; }
-  else if (part === 'hand') { p.offXV += side * 38; p.tiltV += side * 0.20; p.scaleV += 0.12; p.blushTimer = 3.5; }
-  else if (part === 'wing') { p.offXV -= side * 44; p.tiltV -= side * 0.24; p.scaleV += 0.12; }
-  else if (part === 'waist'){ p.offXV -= side * 46; p.tiltV += side * 0.26; p.scaleV += 0.14; p.blushTimer = 3.5; }
-  else                      { p.offYV += 30; p.tiltV += side * 0.14; p.scaleV += 0.10; }
+  if (part === 'head')      { p.offYV += 32; p.tiltV += side * 0.16; p.scaleV -= 0.10; p.blushTimer = 4.2; }
+  else if (part === 'chest'){ p.scaleV += 0.16; p.offYV -= 18; p.tiltV -= side * 0.12; p.blushTimer = 4.2; }
+  else if (part === 'hand') { p.offXV += side * 28; p.tiltV += side * 0.14; p.scaleV += 0.09; p.blushTimer = 3.5; }
+  else if (part === 'wing') { p.offXV -= side * 32; p.tiltV -= side * 0.16; p.scaleV += 0.09; }
+  else if (part === 'waist'){ p.offXV -= side * 34; p.tiltV += side * 0.18; p.scaleV += 0.10; p.blushTimer = 3.5; }
+  else                      { p.offYV += 22; p.tiltV += side * 0.10; p.scaleV += 0.08; }
 }
 function triggerBodyTouch(part, tx, ty, xRatio) {
   const now = performance.now();
@@ -2784,7 +2867,7 @@ function triggerBodyTouch(part, tx, ty, xRatio) {
   initAudio();
   if (!part) { spawnIntRipple(tx, ty, 'rgba(255,255,255,0.28)'); return; }
   const meta = PART_META[part] || PART_META.waist;
-  const stage = document.getElementById('intStage'), stageH = stage ? stage.clientHeight : 440;
+  const stage = document.getElementById('intStage'), stageH = stage ? stage.clientHeight : 640;
 
   if (part === INT.lastPart && (isVoiceSpeaking() || (now - INT.lastPartMs) < 1600 || (INT.mode === 'react' && part === 'head'))) {
     triggerPartImpulse(part, xRatio);
@@ -2804,7 +2887,7 @@ function triggerBodyTouch(part, tx, ty, xRatio) {
   const picked = pickPartLine(hid, part);
   showIntSubtitle(picked.line, part, true);
   speakHeroLine(hid, picked.line, part, picked.num, picked.skinId, () => finishSubtitleSmoothly(picked.line, part));
-  if (isVideoRenderActive() && part === 'head' && INT.reactUrl && INT.reactUrl !== INT.baseUrl && INT.mode !== 'react' && !INT.switching) {
+  if (ENABLE_REACT_VIDEO && isVideoRenderActive() && part === 'head' && INT.reactUrl && INT.reactUrl !== INT.baseUrl && INT.mode !== 'react' && !INT.switching) {
     enterReactVideo();
   }
 }
@@ -2881,7 +2964,7 @@ function bindInteractStageEvents() {
   stage.addEventListener('pointercancel', endPtr);
   stage.addEventListener('wheel', e => {
     e.preventDefault();
-    const w = stage.clientWidth || 340, h = stage.clientHeight || 420;
+    const w = stage.clientWidth || 340, h = stage.clientHeight || 640;
     INT.cam.targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, INT.cam.targetZoom + (e.deltaY < 0 ? 0.2 : -0.2)));
     clampCamPan(w, h);
   }, { passive: false });
@@ -2889,15 +2972,15 @@ function bindInteractStageEvents() {
 
 function drawFlatPortrait(w, h, dpr, sec, vLvl) {
   const cvs = document.getElementById('intCharCanvas'); if (!cvs) return;
-  const vidOn = isVideoRenderActive();
-  if (vidOn && INT.staticBackdropDrawn) return;
+  const hideStatic = isVideoRenderActive() || INT.loadingVideo;
+  if (hideStatic && INT.staticBackdropDrawn) return;
   if (cvs.width !== Math.floor(w * dpr) || cvs.height !== Math.floor(h * dpr)) {
     cvs.width = Math.floor(w * dpr); cvs.height = Math.floor(h * dpr);
   }
   const cctx = cvs.getContext('2d');
   cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cctx.clearRect(0, 0, w, h);
-  if (vidOn) { INT.staticBackdropDrawn = true; return; }
+  if (hideStatic) { INT.staticBackdropDrawn = true; return; }
 
   const url = getHeroVisualUrl(G.interactHeroId), img = loadImg(url);
   if (!img) return;
@@ -2906,12 +2989,12 @@ function drawFlatPortrait(w, h, dpr, sec, vLvl) {
 
   let drawW, drawH, baseX, baseTop;
   if (isFullBleed) {
-    const sc = Math.max(w / sw, h / sh) * 1.04;
+    const sc = Math.max(w / sw, h / sh) * 1.02;
     drawW = sw * sc; drawH = sh * sc; baseX = w * 0.5; baseTop = (h - drawH) * VID_OBJ_POS_Y;
   } else {
-    drawH = h * 0.94; drawW = drawH * aspect;
-    if (drawW > w * 0.96) { drawW = w * 0.96; drawH = drawW / aspect; }
-    baseX = w * 0.5; baseTop = h * 0.98 - drawH;
+    drawH = h * 0.78; drawW = drawH * aspect;
+    if (drawW > w * 0.94) { drawW = w * 0.94; drawH = drawW / aspect; }
+    baseX = w * 0.5; baseTop = h * 0.84 - drawH;
   }
   INT.charRect.left = baseX - drawW * 0.5; INT.charRect.top = baseTop; INT.charRect.w = drawW; INT.charRect.h = drawH;
 
@@ -2925,16 +3008,6 @@ function drawFlatPortrait(w, h, dpr, sec, vLvl) {
   const sc = Math.max(0.95, Math.min(1.06, p.scale * breathScale));
   cctx.scale(sc, sc);
   cctx.drawImage(img, -drawW * 0.5, baseTop - pivotY, drawW, drawH);
-
-  if (p.blush > 0.02) {
-    const by = (baseTop + drawH * 0.25) - pivotY;
-    cctx.globalAlpha = p.blush * 0.45;
-    [-1, 1].forEach(dir => {
-      const cx = dir * drawW * 0.062, rg = cctx.createRadialGradient(cx, by, 1, cx, by, 18);
-      rg.addColorStop(0, 'rgba(244,63,94,0.85)'); rg.addColorStop(1, 'transparent');
-      cctx.fillStyle = rg; cctx.beginPath(); cctx.arc(cx, by, 18, 0, Math.PI * 2); cctx.fill();
-    });
-  }
   cctx.restore();
 }
 
@@ -2957,8 +3030,8 @@ function drawInteractFxLoop(ts) {
   if (zoomLayer) zoomLayer.style.transform = `translate3d(${c.panX.toFixed(2)}px, ${c.panY.toFixed(2)}px, 0) scale(${c.zoom.toFixed(4)})`;
 
   const p = INT.p, dragX = (INT.dragging && c.targetZoom <= 1.03) ? (INT.px - 0.5) : 0;
-  stepSpring(p, 'tilt', dragX * 0.045, 110, 12, dt);
-  stepSpring(p, 'offX', dragX * 8,     100, 12, dt);
+  stepSpring(p, 'tilt', dragX * 0.035, 110, 12, dt);
+  stepSpring(p, 'offX', dragX * 6,     100, 12, dt);
   stepSpring(p, 'offY', 0,             120, 12, dt);
   stepSpring(p, 'scale', 1,            130, 13, dt);
   if (p.blushTimer > 0) { p.blushTimer = Math.max(0, p.blushTimer - dt); p.blush = damp(p.blush, 1, 8, dt); }
@@ -2966,9 +3039,9 @@ function drawInteractFxLoop(ts) {
 
   const vidRig = document.getElementById('intVidRig');
   if (vidRig && isVideoRenderActive()) {
-    const vx = Math.max(-8, Math.min(8, p.offX * 0.35));
-    const vy = Math.max(-8, Math.min(8, Math.sin(sec * 2.1) * 1.4 + p.offY * 0.25));
-    const sc = Math.max(0.98, Math.min(1.035, p.scale + vLvl * 0.01));
+    const vx = Math.max(-6, Math.min(6, p.offX * 0.30));
+    const vy = Math.max(-6, Math.min(6, Math.sin(sec * 2.1) * 1.1 + p.offY * 0.20));
+    const sc = Math.max(0.99, Math.min(1.03, p.scale + vLvl * 0.008));
     vidRig.style.transform = `translate3d(${vx.toFixed(2)}px, ${vy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
   }
 
@@ -3023,7 +3096,8 @@ function resumeInteractFromBg() {
   if (!INT.rafId) INT.rafId = requestAnimationFrame(drawInteractFxLoop);
 }
 function stopInteractAnim() {
-  INT.open = false; INT.bgPaused = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0; INT.lastPart = '';
+  INT.open = false; INT.bgPaused = false; INT.loadingVideo = false; INT.loadSeq++; INT.switching = false; INT.lastTs = 0; INT.lastPart = '';
+  toggleIntUiHide(false);
   clearTimeout(INT.bubTimer); clearTimeout(INT.fadeTimer);
   if (INT.rafId) { cancelAnimationFrame(INT.rafId); INT.rafId = 0; }
   const [vA, vB] = getIntVideos();
