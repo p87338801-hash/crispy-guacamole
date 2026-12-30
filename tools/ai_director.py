@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 遊戲總監管線（雙引擎防呆版）：
+AI 遊戲總監管線（雙引擎＋多端點自動備援版）：
 - propose 模式：抓熱門遊戲參考 + 抽 video/inbox/ 影格做視覺評估 + 產生提案 JSON & LINE 通知
-  （優先 Gemini API，免費額度受限時自動無縫切換 GitHub Models 免費引擎）
+  （優先 Gemini API，免費額度受限時自動切換 GitHub Models 多端點免費引擎）
 - execute 模式：收到 /approve 後，自動跑 edge-tts 合成語音 + FFmpeg 優化循環影片 + 寫入 data/game-content.json
 """
 import argparse
@@ -27,8 +27,12 @@ CONTENT_PATH = ROOT / "data" / "game-content.json"
 PROPOSAL_DIR = ROOT / "data" / "proposals"
 
 RSS_URL = "https://" + "gnn.gamer.com.tw/rss.xml"
-GH_MODELS_URL = "https://" + "models.github.ai/inference/chat/completions"
 LINE_PUSH_URL = "https://" + "api.line.me/v2/bot/message/push"
+GH_MODEL_CANDIDATES = [
+    ("https://" + "models.github.ai/inference/chat/completions", "openai/gpt-4o-mini"),
+    ("https://" + "models.github.ai/inference/chat/completions", "openai/gpt-4.1-mini"),
+    ("https://" + "models.inference.ai.azure.com/chat/completions", "gpt-4o-mini"),
+]
 
 
 def fetch_trending_games(limit: int = 8) -> list[str]:
@@ -71,7 +75,7 @@ def _parse_json_reply(raw: str) -> dict:
 
 
 def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: list[Path]) -> dict:
-    """使用 GitHub Actions 內建免費 GitHub Models（免綁卡、支援讀圖與 JSON 輸出）"""
+    """使用 GitHub Actions 內建免費 GitHub Models（自動輪詢多端點與模型）"""
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise RuntimeError("缺少 GITHUB_TOKEN，無法呼叫 GitHub Models")
@@ -84,32 +88,55 @@ def call_github_models_director(sys_prompt: str, prompt_text: str, image_paths: 
             "image_url": {"url": f"data:image/jpeg;base64,{b64}"}
         })
 
-    payload = {
-        "model": "openai/gpt-4o-mini",
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": sys_prompt},
-            {"role": "user", "content": user_content if image_paths else f"使用者指令：{prompt_text}"}
-        ]
-    }
-    req = urllib.request.Request(
-        GH_MODELS_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Accept": "application/vnd.github+json",
+    errors = []
+    for endpoint, model_name in GH_MODEL_CANDIDATES:
+        payload = {
+            "model": model_name,
+            "stream": False,
+            "temperature": 0.7,
+            "max_tokens": 2000,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": user_content if image_paths else f"使用者指令：{prompt_text}"}
+            ]
+        }
+        headers = {
+            "Accept": "application/json",
             "Authorization": f"Bearer {token}",
-            "X-GitHub-Api-Version": "2022-11-28",
             "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return _parse_json_reply(data["choices"][0]["message"]["content"])
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="ignore")
-        raise RuntimeError(f"GitHub Models HTTP {e.code}: {err_body}") from e
+            "User-Agent": "RedValkyrie-AI-Director/1.0",
+        }
+        if "models.github.ai" in endpoint:
+            headers["X-GitHub-Api-Version"] = "2022-11-28"
+
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                status = getattr(resp, "status", 200)
+                final_url = resp.geturl()
+                raw_text = resp.read().decode("utf-8", errors="replace").strip()
+
+            if not raw_text:
+                errors.append(f"{model_name}@{endpoint} -> 空回應 (HTTP {status}, final={final_url})")
+                continue
+
+            data = json.loads(raw_text)
+            content = data["choices"][0]["message"]["content"]
+            print(f"✅ 已透過 GitHub Models 成功生成提案：{model_name}")
+            return _parse_json_reply(content)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")[:300]
+            errors.append(f"{model_name}@{endpoint} -> HTTP {e.code}: {err_body}")
+        except Exception as e:
+            errors.append(f"{model_name}@{endpoint} -> {type(e).__name__}: {e}")
+
+    raise RuntimeError("所有 GitHub Models 端點皆失敗：\n" + "\n".join(errors))
 
 
 def call_gemini_director(prompt_text: str, image_paths: list[Path], trending: list[str]) -> dict:
